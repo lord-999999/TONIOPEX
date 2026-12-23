@@ -1,0 +1,3157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>The Commons</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiZ0dyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMxZTMyMmIiIC8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMTYyNDFmIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJnb2xkR3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2UzYjY2YiIgLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNjOTkzM2UiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIGZpbGw9InVybCgjYmdHcmFkKSIgLz48cmVjdCB4PSIyNCIgeT0iMjQiIHdpZHRoPSI0NjQiIGhlaWdodD0iNDY0IiByeD0iMTA0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmMmVkZTIiIHN0cm9rZS1vcGFjaXR5PSIwLjEiIHN0cm9rZS13aWR0aD0iNCIgLz48cGF0aCBkPSJNMjEwIDE1NGgxMzZjMjguNyAwIDUyIDIzLjMgNTIgNTJ2NzhjMCAyOC43LTIzLjMgNTItNTIgNTJoLTE4bDMwIDM0YzQuNSA1LjEuOSAxMy01LjkgMTNoLTY2LjFjLTE0LjIgMC0yNy43LTUuNy0zNy41LTE1LjhsLTEwLjUtMTAuOCIgZmlsbD0iIzI0MzkyZiIgc3Ryb2tlPSIjZjJlZGUyIiBzdHJva2Utd2lkdGg9IjE2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+PHBhdGggZD0iTTE2NiAxOTZoMTMyYzI2LjUgMCA0OCAyMS41IDQ4IDQ4djcyYzAgMjYuNS0yMS41IDQ4LTQ4IDQ4SDE4NmwtNDQgMzhjLTUuMiA0LjUtMTMuMi44LTEzLjItNi4xVjM1OGMtNi44LTguMi0xMC44LTE4LjctMTAuOC0zMHYtODRjMC0yNi41IDIxLjUtNDggNDgtNDh6IiBmaWxsPSJ1cmwoI2dvbGRHcmFkKSIgLz48Y2lyY2xlIGN4PSIxOTIiIGN5PSIyODAiIHI9IjEzIiBmaWxsPSIjMTYyNDFmIiAvPjxjaXJjbGUgY3g9IjIzMiIgY3k9IjI4MCIgcj0iMTMiIGZpbGw9IiMxNjI0MWYiIC8+PGNpcmNsZSBjeD0iMjcyIiBjeT0iMjgwIiByPSIxMyIgZmlsbD0iIzE2MjQxZiIgLz48cGF0aCBkPSJNMzg4IDExMmMyLjUgMTggOCAyMy41IDI2IDI2LTE4IDIuNS0yMy41IDgtMjYgMjYtMi41LTE4LTgtMjMuNS0yNi0yNiAxOC0yLjUgMjMuNS04IDI2LTI2eiIgZmlsbD0iI2YyZWRlMiIgLz48L3N2Zz4=" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="manifest" href="manifest.json" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="The Commons" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+
+<meta name="theme-color" content="#16241f" />
+
+<style>
+  :root {
+    --ink: #16241f;
+    --panel: #1e322b;
+    --panel-2: #24392f;
+    --paper: #f2ede2;
+    --paper-dim: #a9b9ae;
+    --gold: #d7a454;
+    --gold-dim: rgba(215, 164, 84, 0.16);
+    --line: rgba(242, 237, 226, 0.12);
+    --coral: #e08a6c;
+    --good: #86b897;
+    --font-display: "Fraunces", serif;
+    --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  
+  html, body { 
+    height: 100%; 
+    width: 100%;
+    margin: 0; 
+    padding: 0;
+    overflow: hidden; 
+  }
+  
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  
+  button, input, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--gold-dim), 0 0 0 1px var(--gold);
+    border-radius: 6px;
+  }
+
+  .btn { border: none; border-radius: 8px; padding: 0.65rem 1.1rem; font-weight: 600; transition: filter 0.15s ease, opacity 0.15s ease; }
+  .btn-primary { background: var(--gold); color: #211405; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; filter: none; }
+  .btn-ghost { background: transparent; border: 1px solid var(--line); color: var(--paper-dim); }
+  .btn-ghost:hover { border-color: var(--paper-dim); color: var(--paper); }
+  .btn-sm { padding: 0.45rem 0.7rem; font-size: 0.8rem; border-radius: 7px; }
+  .btn-danger { background: var(--coral); color: #2a0f06; }
+  .btn-danger:hover { filter: brightness(1.08); }
+  .btn-danger:disabled { opacity: 0.55; cursor: not-allowed; filter: none; }
+  .danger-link { width: 100%; margin-top: 0.5rem; color: var(--coral); border-color: rgba(224, 138, 108, 0.4); }
+  .danger-link:hover { border-color: var(--coral); color: var(--coral); }
+
+  /* ---------- Auth screen ---------- */
+  .auth-screen {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    background: radial-gradient(480px 380px at 50% 18%, var(--gold-dim), transparent 70%), var(--ink);
+    overflow-y: auto;
+    z-index: 100;
+  }
+  .auth-card {
+    width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 2.25rem 2rem; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.55);
+    animation: rise 0.5s ease both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .auth-wordmark { font-family: var(--font-display); font-size: 1.8rem; margin: 0; }
+  .auth-tag { margin: 0.25rem 0 1.75rem; color: var(--paper-dim); font-size: 0.9rem; }
+  .auth-tabs { display: flex; gap: 1.25rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+  .auth-tab {
+    background: none; border: none; padding: 0 0 0.6rem; color: var(--paper-dim);
+    font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .auth-tab.is-active { color: var(--paper); border-bottom-color: var(--gold); }
+  .auth-form { display: flex; flex-direction: column; gap: 1rem; }
+  .field { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.85rem; color: var(--paper-dim); }
+  .field input {
+    background: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+    padding: 0.6rem 0.75rem; color: var(--paper); width: 100%;
+  }
+  .field input:focus-visible { box-shadow: 0 0 0 3px var(--gold-dim), 0 0 0 1px var(--gold); }
+  .auth-error { margin: 0; color: var(--coral); font-size: 0.85rem; }
+  .setup-note { color: var(--paper-dim); font-size: 0.9rem; line-height: 1.6; }
+
+    /* ---------- App shell (Desktop & Mobile Fixed) ---------- */
+  .app { 
+    display: grid; 
+    grid-template-columns: 300px minmax(0, 1fr); 
+    grid-template-rows: minmax(0, 1fr);
+    height: 100vh; 
+    height: 100dvh; 
+    width: 100vw; 
+    overflow: hidden; 
+  }
+  .app.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .app.sidebar-collapsed .sidebar { display: none; }
+  .app[hidden] { display: none !important; }
+
+
+  .sidebar-backdrop { display: none; }
+
+  .sidebar {
+    background: var(--panel); 
+    border-right: 1px solid var(--line); 
+    padding: 1.25rem 1rem;
+    display: flex; 
+    flex-direction: column; 
+    overflow: hidden; 
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+  }
+  .brand-word { font-family: var(--font-display); font-size: 1.35rem; margin: 0; padding: 0 0.4rem; flex: none; }
+  .brand-sub { margin: 0.2rem 0 1.25rem; color: var(--paper-dim); font-size: 0.78rem; padding: 0 0.4rem; flex: none; }
+
+  .chat-actions { display: flex; gap: 0.4rem; padding: 0 0.4rem 0.9rem; flex-wrap: wrap; flex: none; }
+  .chat-actions .btn { flex: 1; min-width: 70px; text-align: center; padding: 0.5rem 0.4rem; }
+
+  .chat-list { 
+    list-style: none; 
+    margin: 0; 
+    padding: 0; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 0.2rem;
+    overflow-y: auto; 
+    flex: 1 1 auto; 
+    min-height: 0; 
+    -webkit-overflow-scrolling: touch; 
+  }
+  .ai-btn:disabled {
+    background-color: rgba(36, 57, 47, 0.5);
+    border: 1px solid rgba(16, 37, 27, 0.7);
+  }
+  .ai-btn:hover {
+    background-color: rgba(36, 57, 47, 0.2);
+    border: 1px solid rgba(16, 37, 27, 0.3);
+  }
+  .chat-item {
+    display: flex; align-items: center; gap: 0.65rem; padding: 0.6rem 0.5rem; border-radius: 9px;
+    border: none; background: none; width: 100%; text-align: left; color: var(--paper); position: relative;
+    transition: background 0.15s ease;
+  }
+  .chat-item:hover { background: var(--panel-2); }
+  .chat-item.is-active { background: var(--gold-dim); }
+  .chat-empty { color: var(--paper-dim); font-size: 0.82rem; padding: 0.4rem 0.5rem; }
+
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; background: var(--panel-2); color: var(--paper);
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem;
+    flex: none; position: relative; text-transform: uppercase;
+  }
+  .avatar.group { background: var(--gold-dim); color: var(--gold); }
+  .status-dot {
+    position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--paper-dim); border: 2px solid var(--panel);
+  }
+  .status-dot.online { background: var(--good); }
+
+  .chat-meta { min-width: 0; flex: 1; }
+  .chat-meta .cname { font-weight: 600; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .chat-meta .cpreview { font-size: 0.76rem; color: var(--paper-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .chat-meta.has-unread .cname, .chat-meta.has-unread .cpreview { color: var(--paper); font-weight: 600; }
+
+  .unread-badge {
+    flex: none; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+    background: var(--gold); color: #211405; font-size: 0.7rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .notify-row { padding: 0.5rem 0.4rem; flex: none; }
+  .notify-btn {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.6rem;
+    color: var(--paper-dim); font-size: 0.78rem; font-weight: 600;
+  }
+  .notify-btn:hover { border-color: var(--paper-dim); color: var(--paper); }
+  .notify-btn.is-on { color: var(--good); border-color: var(--good); }
+
+  .me { 
+    margin-top: 0.25rem; 
+    padding-top: 0.75rem; 
+    border-top: 1px solid var(--line); 
+    padding-left: 0.4rem; 
+    padding-right: 0.4rem; 
+    flex: none;
+  }
+  .me-name-row { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem; }
+  .me-name-row .me-name { margin: 0; flex: 1; min-width: 0; font-weight: 600; font-size: 0.9rem; word-break: break-word; }
+  .me-edit-btn { background: none; border: none; color: var(--paper-dim); font-size: 0.8rem; flex: none; padding: 0.2rem; }
+  .me-edit-btn:hover { color: var(--gold); }
+  .me-name-edit { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; }
+  .me-name-edit input {
+    flex: 1; min-width: 0; background: var(--ink); border: 1px solid var(--line); border-radius: 7px;
+    padding: 0.4rem 0.55rem; color: var(--paper); font-size: 0.85rem;
+  }
+  .me-name-error { color: var(--coral); font-size: 0.76rem; margin: -0.3rem 0 0.5rem; }
+  .me .btn-ghost { width: 100%; margin-top: 0.2rem; }
+
+  /* ---------- Main Room ---------- */
+  .room { 
+    display: flex; 
+    flex-direction: column; 
+    min-width: 0; 
+    min-height: 0;
+    height: 100%; 
+    width: 100%;
+    background: var(--ink); 
+    position: relative; 
+  }
+  .room-header {
+    display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1.5rem;
+    border-bottom: 1px solid var(--line); flex: none; background: var(--ink); z-index: 5;
+  }
+    .icon-btn {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #ffe7a6;
+    background: linear-gradient(135deg, #ffe18a, #ffae24 55%, #e76a16);
+    box-shadow: 0 7px 20px rgba(245, 158, 11, 0.25), 0 4px 14px rgba(0, 0, 0, 0.45);
+    color: #111;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .icon-btn:hover { filter: brightness(1.06); }
+  .icon-btn:active { transform: scale(0.94); }
+
+  .room-header-info { flex: 1; min-width: 0; }
+  .room-title { font-family: var(--font-display); font-size: 1.2rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .room-sub { margin: 0; color: var(--paper-dim); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  
+  .room-actions { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; flex: none; }
+
+  .feed { 
+    flex: 1 1 auto; 
+    min-height: 0;
+    overflow-y: auto; 
+    padding: 1.5rem 1.25rem; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 0.5rem; 
+    -webkit-overflow-scrolling: touch; 
+  }
+  .feed-inner { max-width: 820px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 0.65rem; flex: 1; }
+  .empty-state { margin: auto; text-align: center; color: var(--paper-dim); font-family: var(--font-display); font-size: 1.1rem; padding: 2rem; }
+
+  /* ---------- Chat bubbles & Swipe & Actions ---------- */
+  .msg-swipe-wrap { position: relative; width: 100%; display: flex; }
+  .msg.theirs .msg-swipe-wrap { justify-content: flex-start; }
+  .msg.mine .msg-swipe-wrap { justify-content: flex-end; }
+  .msg-swipe-inner { display: flex; flex-direction: column; max-width: min(600px, 82%); touch-action: pan-y; transition: transform 0.15s ease; }
+  .reply-affordance {
+    position: absolute; left: 0; top: 50%; transform: translateY(-50%); opacity: 0; font-size: 1.1rem;
+    color: var(--paper-dim); transition: opacity 0.1s ease; pointer-events: none;
+  }
+
+  .msg { display: flex; flex-direction: column; max-width: 100%; margin-bottom: 0.15rem; }
+  .msg.theirs { align-items: flex-start; }
+  .msg.mine { align-items: flex-end; }
+  .msg-name { font-weight: 600; font-size: 0.78rem; color: var(--gold); padding: 0 0.95rem 0.2rem; }
+  .msg-bubble {
+    max-width: 100%; min-width: 84px; border-radius: 16px; padding: 0.65rem 0.95rem;
+    display: flex; flex-direction: column; gap: 0.3rem; word-break: break-word;
+  }
+  .msg.theirs .msg-bubble { background: var(--panel-2); border-bottom-left-radius: 4px; }
+  .msg.mine .msg-bubble { background: var(--gold); color: #211405; border-bottom-right-radius: 4px; }
+  .msg-body { margin: 0; white-space: pre-wrap; word-break: break-word; }
+  
+  .msg-time-row { display: flex; align-items: center; gap: 0.3rem; align-self: flex-end; }
+  .msg-time { font-size: 0.68rem; opacity: 0.7; white-space: nowrap; }
+  .msg.theirs .msg-time { color: var(--paper-dim); }
+  .msg.mine .msg-time { color: #211405; }
+  
+  .msg-ticks { font-size: 0.78rem; letter-spacing: -0.12em; }
+  .msg-ticks.sent { color: rgba(33, 20, 5, 0.55); }
+  .msg-ticks.delivered { color: rgba(33, 20, 5, 0.75); }
+  .msg-ticks.read { color: #1c5fae; }
+
+  .msg-reply-quote {
+    border-left: 3px solid var(--gold); background: rgba(0, 0, 0, 0.15); border-radius: 6px;
+    padding: 0.3rem 0.5rem; font-size: 0.78rem; opacity: 0.85; max-width: 100%;
+  }
+  .msg.mine .msg-reply-quote { background: rgba(33, 20, 5, 0.12); border-left-color: #211405; }
+  .msg-reply-quote .rq-name { font-weight: 700; display: block; }
+  .msg-reply-quote .rq-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+  .msg-actions { display: flex; gap: 0.3rem; margin-top: 0.2rem; flex-wrap: wrap; transition: opacity 0.15s ease; }
+  @media (hover: hover) {
+    .msg-actions { opacity: 0.25; }
+    .msg:hover .msg-actions, .msg:focus-within .msg-actions { opacity: 1; }
+  }
+  .msg-actions button {
+    background: none; border: none; color: var(--paper-dim); font-size: 0.76rem; padding: 0.2rem 0.45rem; border-radius: 5px;
+  }
+  .msg-actions button:hover { color: var(--paper); background: var(--panel-2); }
+  .msg-deleted { font-style: italic; color: var(--paper-dim); }
+  .msg-edited-tag { font-size: 0.68rem; opacity: 0.65; margin-left: 0.3rem; }
+
+  .edit-box { display: flex; flex-direction: column; gap: 0.4rem; min-width: 220px; }
+  .edit-box textarea {
+    background: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem; color: var(--paper);
+    resize: vertical; min-height: 48px; width: 100%;
+  }
+  .edit-box-actions { display: flex; gap: 0.4rem; justify-content: flex-end; }
+  .edit-box-actions button { font-size: 0.76rem; padding: 0.25rem 0.55rem; }
+
+  .msg-attachment img, .msg-attachment video {
+    max-width: min(320px, 100%); max-height: 300px; border-radius: 10px; display: block;
+    border: 1px solid var(--line); object-fit: cover;
+  }
+  .msg-file-card {
+    display: flex; align-items: center; gap: 0.6rem; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 0.6rem 0.75rem; max-width: 300px; text-decoration: none; color: var(--paper);
+  }
+  .msg.mine .msg-file-card {
+    background: rgba(33, 20, 5, 0.12); border-color: rgba(33, 20, 5, 0.25); color: #211405;
+  }
+  .msg-file-card .file-icon { font-size: 1.4rem; flex: none; }
+  .msg-file-card .file-info { min-width: 0; }
+  .msg-file-card .file-name { font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .msg-file-card .file-size { font-size: 0.75rem; color: var(--paper-dim); display: block; }
+
+  .reply-preview {
+    max-width: 820px; margin: 0 auto 0.5rem; background: var(--panel); border: 1px solid var(--line);
+    border-left: 3px solid var(--gold); border-radius: 8px; padding: 0.45rem 0.65rem;
+    display: flex; align-items: center; gap: 0.6rem; width: calc(100% - 2.5rem); flex: none;
+  }
+  .reply-preview .rp-text { flex: 1; min-width: 0; font-size: 0.82rem; }
+  .reply-preview .rp-text .rq-name { font-weight: 700; color: var(--gold); display: block; font-size: 0.76rem; }
+  .reply-preview .rp-text .rq-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .reply-preview .rp-close { flex: none; background: none; border: none; color: var(--paper-dim); font-size: 1rem; padding: 0.2rem; }
+
+  .composer { flex: none; background: var(--panel-2); border-top: 1px solid var(--line); padding: 0.85rem 1.25rem; }
+  .composer-inner { max-width: 820px; margin: 0 auto; display: flex; gap: 0.55rem; align-items: flex-end; }
+  .composer textarea {
+    flex: 1; resize: none; background: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+    padding: 0.65rem 0.85rem; max-height: 140px; overflow-y: auto; line-height: 1.4; width: 100%;
+  }
+  .attach-btn {
+    background: none; border: 1px solid var(--line); border-radius: 8px; width: 40px; height: 40px;
+    flex: none; color: var(--paper-dim); font-size: 1.1rem;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .attach-btn:hover { color: var(--paper); border-color: var(--paper-dim); }
+  .mic-btn.is-listening { color: var(--coral); border-color: var(--coral); animation: pulseMic 1s ease-in-out infinite; }
+  @keyframes pulseMic { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  #fileInput { display: none; }
+  #importFileInput { display: none; }
+  .upload-status { max-width: 820px; margin: 0 auto; font-size: 0.78rem; color: var(--paper-dim); padding: 0.4rem 0; text-align: center; flex: none; }
+
+  /* ---------- Modals ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center;
+    justify-content: center; z-index: 50; padding: 1rem; overflow-y: auto;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem;
+    width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; display: flex; flex-direction: column;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+  }
+  .modal-card h3 { font-family: var(--font-display); margin: 0 0 1rem; font-size: 1.2rem; }
+  .modal-card .field { margin-bottom: 1rem; }
+  .user-pick-list { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; max-height: 240px; overflow-y: auto; }
+  .user-pick-item {
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem; border-radius: 8px; cursor: pointer; border: none;
+    background: none; width: 100%; text-align: left; color: var(--paper);
+  }
+  .user-pick-item:hover { background: var(--panel-2); }
+  .user-pick-item input[type="checkbox"] { accent-color: var(--gold); flex: none; width: 18px; height: 18px; }
+  .user-pick-item .upn { font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .member-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem; border-radius: 8px; }
+  .member-row .upn { font-size: 0.88rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .member-tag { font-size: 0.7rem; color: var(--paper-dim); border: 1px solid var(--line); border-radius: 6px; padding: 0.1rem 0.4rem; flex: none; }
+  .member-remove {
+    flex: none; background: none; border: 1px solid var(--line); border-radius: 6px; color: var(--coral);
+    font-size: 0.75rem; padding: 0.25rem 0.5rem;
+  }
+  .member-remove:hover { border-color: var(--coral); }
+  .modal-actions { display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 0.25rem; }
+  .modal-empty { color: var(--paper-dim); font-size: 0.85rem; padding: 0.5rem; text-align: center; }
+
+  /* ---------- Show / hide password ---------- */
+  .pw-wrap { position: relative; display: block; }
+  .pw-wrap input { width: 100%; padding-right: 2.8rem; }
+  .pw-toggle {
+    position: absolute; top: 50%; right: 0.35rem; transform: translateY(-50%);
+    width: 2.2rem; height: 2.2rem; display: inline-flex; align-items: center; justify-content: center;
+    background: none; border: none; border-radius: 8px; color: var(--paper-dim); cursor: pointer; padding: 0;
+  }
+  .pw-toggle:hover, .pw-toggle.is-on { color: var(--gold); }
+  .pw-toggle:focus-visible { outline: 2px solid var(--gold); }
+  .pw-toggle .eye-off { display: none; }
+  .pw-toggle.is-on .eye-on { display: none; }
+  .pw-toggle.is-on .eye-off { display: block; }
+
+  /* ---------- Backup / restore ---------- */
+  .opt-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.25rem; font-size: 0.88rem; cursor: pointer; color: var(--paper); }
+  .opt-row input { accent-color: var(--gold); width: 18px; height: 18px; flex: none; }
+  .opt-row small { display: block; color: var(--paper-dim); font-size: 0.75rem; margin-top: 0.1rem; }
+  .backup-note { color: var(--paper-dim); font-size: 0.8rem; margin: 0.25rem 0 1rem; line-height: 1.45; }
+  .import-list .upn { white-space: normal; line-height: 1.35; }
+  .backup-row { display: flex; flex-direction: column; gap: 0.35rem; padding-top: 0; }
+  .drop-overlay {
+    position: fixed; inset: 10px; z-index: 80; display: none; align-items: center; justify-content: center;
+    background: rgba(22, 36, 31, 0.92); color: var(--paper); font-family: var(--font-display); font-size: 1.4rem;
+    border: 3px dashed var(--gold); border-radius: 16px; pointer-events: none; text-align: center; padding: 1rem;
+  }
+  .drop-overlay.show { display: flex; }
+  .msg.is-archived .msg-time::before { content: "📁 "; }
+
+  /* ---------- Responsive Mobile Drawer ---------- */
+  @media (max-width: 768px) {
+    .app { grid-template-columns: minmax(0, 1fr); position: relative; }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; width: 285px; max-width: 85vw; z-index: 30;
+      transform: translateX(-100%); transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+    }
+    .sidebar.is-open { transform: translateX(0); }
+    .sidebar-backdrop.is-open { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 25; backdrop-filter: blur(2px); }
+    .icon-btn { display: inline-flex; }
+    .room-header { padding: 0.75rem 1rem; }
+    .feed { padding: 1rem; }
+    .composer { padding: 0.75rem 1rem; }
+    .reply-preview { width: calc(100% - 2rem); }
+    .room-actions .btn-ghost { padding: 0.4rem 0.5rem; font-size: 0.75rem; }
+    .msg-swipe-inner { max-width: 88%; }
+  }
+</style>
+</head>
+<body>
+<div id="palsider-config" style="display:none;"
+     data-name="The commons AI™"
+     data-creator="Alamin Opemipo Abisiga / PALMEGA"
+     data-purpose="Helpful assistant for 'the-commons' website"
+     data-specs="Friendly, concise, code-capable"
+     data-theme="rgb(102, 155, 94)">
+  The Commons is a messaging web application similar to whatsapp. You are it's current AI mode and chat bot, and its users will use you. You will answer  their questions, make them template, images, video and all they ask for, and assist them with any task they have.
+</div>
+
+<!-- for offline loading -->
+<script src="palsider.js" onerror="alert('Failed to load Palsider AI');"></script>
+<!-- <script src="https://lord-999999.github.io/Palsider/palsider.js"></script> -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <p class="auth-wordmark">The Commons</p>
+      <p class="auth-tag">Private chats, groups, and files — all in one place.</p>
+      <p id="authNotice" class="setup-note" hidden></p>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab is-active" data-mode="signin">Sign in</button>
+        <button type="button" class="auth-tab" data-mode="signup">Create account</button>
+      </div>
+
+      <form id="authForm" class="auth-form" novalidate>
+        <label class="field" id="nameField" hidden>
+          <span>Name</span>
+          <input type="text" id="nameInput" autocomplete="name" maxlength="40" />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="emailInput" autocomplete="email" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <span class="pw-wrap"><input type="password" id="passwordInput" autocomplete="current-password" required minlength="6" />
+          <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false" title="Show password">
+            <svg class="eye-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>
+          </button></span>
+        </label>
+        <p id="authError" class="auth-error" hidden></p>
+        <button type="submit" id="authSubmit" class="btn btn-primary">Sign in</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <aside id="sidebar" class="sidebar">
+      <p class="brand-word">The Commons</p>
+      <p class="brand-sub">Chats &amp; groups</p>
+
+      <div class="chat-actions">
+        <button id="newDmBtn" type="button" class="btn btn-ghost btn-sm">+ Chat</button>
+        <button id="newGroupBtn" type="button" class="btn btn-ghost btn-sm">+ Group</button>
+        <button id="newAiBtn" type="button" class="btn btn-ghost btn-sm ai-btn" disabled="disabled" title="This feature is currently not available, please use the AI orb to access AI on the page or try again later">✨ AI</button>
+      </div>
+
+      <ul id="chatList" class="chat-list">
+        <li class="chat-empty">Loading your chats…</li>
+      </ul>
+
+      <div class="notify-row">
+        <button id="notifyBtn" type="button" class="notify-btn">🔔 Turn on notifications</button>
+      </div>
+      <div class="notify-row backup-row">
+        <button id="backupAllBtn" type="button" class="notify-btn" title="Save every chat to a file">💾 Back up all chats</button>
+        <button id="restoreBtn" type="button" class="notify-btn" title="Load chats from a backup file">📂 Restore from file</button>
+      </div>
+
+      <div class="me">
+        <div class="me-name-row">
+          <p id="meName" class="me-name"></p>
+          <button id="editNameBtn" type="button" class="me-edit-btn" title="Change your username">✏️</button>
+        </div>
+        <div id="nameEditRow" class="me-name-edit" hidden>
+          <input type="text" id="newNameInput" maxlength="40" />
+          <button id="saveNameBtn" type="button" class="btn btn-primary btn-sm">Save</button>
+          <button id="cancelNameBtn" type="button" class="btn btn-ghost btn-sm">✕</button>
+        </div>
+        <p id="nameEditError" class="me-name-error" hidden></p>
+        <button id="signOutBtn" type="button" class="btn btn-ghost btn-sm">Sign out</button>
+        <button id="deleteAccountBtn" type="button" class="btn btn-ghost btn-sm danger-link">Delete account</button>
+      </div>
+    </aside>
+
+    <main class="room">
+            <header class="room-header">
+        <button id="menuBtn" type="button" class="icon-btn" aria-label="Toggle Chats" aria-expanded="true">
+          <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true">
+            <path d="M3 9h20M3 17h13" stroke="#111" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <div class="room-header-info">
+          <p id="roomTitle" class="room-title">Select a chat</p>
+          <p id="roomSub" class="room-sub">Start a new conversation or pick one on the left</p>
+        </div>
+        <div class="room-actions">
+          <button id="membersBtn" type="button" class="btn btn-ghost btn-sm" hidden>Members</button>
+          <button id="addPeopleBtn" type="button" class="btn btn-ghost btn-sm" hidden>+ Add</button>
+          <button id="removeImportedBtn" type="button" class="btn btn-ghost btn-sm danger-link" title="Remove this imported chat from this device" hidden>🗑 Remove</button>
+          <button id="exportBtn" type="button" class="btn btn-ghost btn-sm" title="Export this chat (or all chats) to a file" disabled>⬇ Export</button>
+          <button id="importBtn" type="button" class="btn btn-ghost btn-sm" title="Import chats from a backup file">⬆ Import</button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,application/json" multiple />
+      </header>
+
+      <div id="feed" class="feed" aria-live="polite">
+        <div class="feed-inner" id="feedInner">
+          <p id="emptyState" class="empty-state">Pick a chat, or start a new one, to say something.</p>
+        </div>
+      </div>
+
+      <p id="uploadStatus" class="upload-status" hidden></p>
+      <div id="replyPreview" class="reply-preview" hidden>
+        <div class="rp-text">
+          <span class="rq-name" id="replyPreviewName"></span>
+          <span class="rq-text" id="replyPreviewText"></span>
+        </div>
+        <button type="button" id="replyPreviewClose" class="rp-close">✕</button>
+      </div>
+      <form id="composerForm" class="composer">
+        <div class="composer-inner">
+          <button type="button" id="attachBtn" class="attach-btn" title="Attach an image, video or file" disabled>📎</button>
+          <input type="file" id="fileInput" />
+          <button type="button" id="micBtn" class="attach-btn mic-btn" title="Voice to text" disabled hidden>🎤</button>
+          <textarea id="messageInput" placeholder="Say something…" rows="1" maxlength="2000" disabled></textarea>
+          <button type="submit" class="btn btn-primary" id="sendBtn" disabled>Send</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- Delete account modal -->
+  <div id="deleteAccountModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>Delete your account</h3>
+      <p class="setup-note">
+        This permanently deletes your profile and signs you out of every device. You'll be removed
+        from all chats and groups. This cannot be undone.
+      </p>
+      <label class="field">
+        <span>Confirm your password</span>
+        <span class="pw-wrap"><input type="password" id="deleteAccountPassword" autocomplete="current-password" />
+          <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false" title="Show password">
+            <svg class="eye-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>
+          </button></span>
+      </label>
+      <p id="deleteAccountError" class="auth-error" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal="deleteAccountModal">Cancel</button>
+        <button type="button" id="confirmDeleteAccountBtn" class="btn btn-danger">Delete my account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New DM modal -->
+  <div id="dmModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>Start a private chat</h3>
+      <label class="field">
+        <span>Find someone</span>
+        <input type="text" id="dmSearch" placeholder="Search by name or email" />
+      </label>
+      <ul id="dmUserList" class="user-pick-list"></ul>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal="dmModal">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add people to group modal -->
+  <div id="addPeopleModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>Add people</h3>
+      <label class="field">
+        <span>Find someone</span>
+        <input type="text" id="addPeopleSearch" placeholder="Search by name or email" />
+      </label>
+      <ul id="addPeopleUserList" class="user-pick-list"></ul>
+      <p id="addPeopleError" class="auth-error" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal="addPeopleModal">Cancel</button>
+        <button type="button" id="confirmAddPeopleBtn" class="btn btn-primary">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group members modal -->
+  <div id="membersModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>Group members &amp; Settings</h3>
+      <label class="field" style="margin-bottom: 1rem; flex-direction: row; align-items: center; justify-content: space-between;">
+        <span>Allow any member to add people</span>
+        <input type="checkbox" id="allowMembersAddToggle" style="accent-color: var(--gold); width: 18px; height: 18px;" />
+      </label>
+      <ul id="membersList" class="user-pick-list"></ul>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal="membersModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New group modal -->
+  <div id="groupModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>Create a group</h3>
+      <label class="field">
+        <span>Group name</span>
+        <input type="text" id="groupNameInput" maxlength="60" placeholder="e.g. Weekend plans" />
+      </label>
+      <label class="field" style="flex-direction: row; align-items: center; justify-content: space-between;">
+        <span>Allow any member to add others</span>
+        <input type="checkbox" id="groupAllowAddToggle" checked style="accent-color: var(--gold); width: 18px; height: 18px;" />
+      </label>
+      <label class="field">
+        <span>Add people</span>
+        <input type="text" id="groupSearch" placeholder="Search by name or email" />
+      </label>
+      <ul id="groupUserList" class="user-pick-list"></ul>
+      <p id="groupError" class="auth-error" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal="groupModal">Cancel</button>
+        <button type="button" id="createGroupBtn" class="btn btn-primary">Create group</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export modal -->
+  <div id="exportModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>Export chats</h3>
+      <label class="opt-row"><input type="radio" name="expScope" id="expScopeThis" /><span>This chat<small id="expThisLabel"></small></span></label>
+      <label class="opt-row"><input type="radio" name="expScope" id="expScopeAll" /><span>All my chats<small>Everything saved on this device</small></span></label>
+      <label class="opt-row"><input type="checkbox" id="expMedia" checked /><span>Include photos, videos &amp; files<small id="expMediaInfo"></small></span></label>
+      <label class="opt-row" id="expServerRow" hidden><input type="checkbox" id="expServer" checked /><span>Also fetch older messages from the server<small>Uses Firestore reads (this chat only)</small></span></label>
+      <p class="backup-note">A backup is a plain .json file — anyone who has it can read these chats, so keep it somewhere private.</p>
+      <p id="expStatus" class="backup-note" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal="exportModal">Cancel</button>
+        <button type="button" id="expGoBtn" class="btn btn-primary">Export</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import modal -->
+  <div id="importModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>Import from file</h3>
+      <p id="impSummary" class="backup-note"></p>
+      <ul id="impList" class="user-pick-list import-list"></ul>
+      <p class="backup-note">Imports are saved on this device only — nothing is uploaded. Chats you're still in are merged into the live chat; any others appear as read-only archives you can remove later.</p>
+      <p id="impStatus" class="backup-note" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal="importModal">Cancel</button>
+        <button type="button" id="impGoBtn" class="btn btn-primary">Import selected</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dropOverlay" class="drop-overlay">Drop a Commons backup (.json) to import it</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
+    import {
+      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      signOut, onAuthStateChanged, updateProfile, deleteUser,
+      reauthenticateWithCredential, EmailAuthProvider
+    } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, getDocs, serverTimestamp,
+      query, where, orderBy, limit, onSnapshot, arrayUnion, arrayRemove, increment,
+      getDoc, Bytes, Timestamp
+    } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+
+    import {
+      getAI, getGenerativeModel, GoogleAIBackend
+    } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-ai.js";
+    
+    const firebaseConfig = {
+      apiKey: "AIzaSyDilQNezZbvO8EErbHULaxTAxHWLvj-ycs",
+      authDomain: "the-commons-2d54a.firebaseapp.com",
+      projectId: "the-commons-2d54a",
+      storageBucket: "the-commons-2d54a.firebasestorage.app",
+      messagingSenderId: "631140497420",
+      appId: "1:631140497420:web:a8b3f0b37c17a936f39629",
+      measurementId: "G-PBJ5MMF5G1"
+    };
+
+    // Spark-plan friendly limits. Files travel through Firestore in small chunks (1 doc = max 1 MiB),
+    // are saved to IndexedDB on every device, then the chunks are deleted from Firestore.
+    const MAX_FILE_BYTES = 10 * 1024 * 1024;   // 10 MB per file 
+    const CHUNK_BYTES = 700 * 1000;            // ~700 KB per Firestore document
+    const CHUNK_TTL_MS = 7 * 24 * 60 * 60 * 1000; // safety expiry for chunks nobody collected (used by optional TTL policy)
+
+    const authScreen = document.getElementById("authScreen");
+
+    function needsSetup() {
+      return !firebaseConfig.apiKey || firebaseConfig.apiKey.includes("PASTE");
+    }
+
+    if (needsSetup()) {
+      authScreen.innerHTML = `
+        <div class="auth-card">
+          <p class="auth-wordmark">The Commons</p>
+          <p class="auth-tag">Almost there</p>
+          <p class="setup-note">This page needs your Firebase config.</p>
+        </div>`;
+    } else {
+      initApp();
+    }
+
+    function initApp() {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      const ai = getAI(app, { backend: new GoogleAIBackend() });
+      const model = getGenerativeModel(ai, { model: "gemini-2.5-flash" });
+
+      window.askAI = async (prompt) => {
+        const result = await model.generateContent(prompt);
+        return result.response.text();
+      };
+    
+      const appEl = document.getElementById("app");
+      const authForm = document.getElementById("authForm");
+      const authTabs = document.querySelectorAll(".auth-tab");
+      const nameField = document.getElementById("nameField");
+      const nameInput = document.getElementById("nameInput");
+      const emailInput = document.getElementById("emailInput");
+      const passwordInput = document.getElementById("passwordInput");
+      const authError = document.getElementById("authError");
+      const authSubmit = document.getElementById("authSubmit");
+      const signOutBtn = document.getElementById("signOutBtn");
+      const deleteAccountBtn = document.getElementById("deleteAccountBtn");
+      const deleteAccountModal = document.getElementById("deleteAccountModal");
+      const deleteAccountPassword = document.getElementById("deleteAccountPassword");
+      const deleteAccountError = document.getElementById("deleteAccountError");
+      const confirmDeleteAccountBtn = document.getElementById("confirmDeleteAccountBtn");
+      const authNotice = document.getElementById("authNotice");
+      const meName = document.getElementById("meName");
+      const editNameBtn = document.getElementById("editNameBtn");
+      const nameEditRow = document.getElementById("nameEditRow");
+      const newNameInput = document.getElementById("newNameInput");
+      const saveNameBtn = document.getElementById("saveNameBtn");
+      const cancelNameBtn = document.getElementById("cancelNameBtn");
+      const nameEditError = document.getElementById("nameEditError");
+
+      const sidebar = document.getElementById("sidebar");
+      const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+      const menuBtn = document.getElementById("menuBtn");
+      const chatList = document.getElementById("chatList");
+      const roomTitle = document.getElementById("roomTitle");
+      const roomSub = document.getElementById("roomSub");
+      const feed = document.getElementById("feed");
+      const feedInner = document.getElementById("feedInner");
+      const emptyState = document.getElementById("emptyState");
+      const composerForm = document.getElementById("composerForm");
+      const messageInput = document.getElementById("messageInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const attachBtn = document.getElementById("attachBtn");
+      const fileInput = document.getElementById("fileInput");
+      const uploadStatus = document.getElementById("uploadStatus");
+      const notifyBtn = document.getElementById("notifyBtn");
+
+      const newDmBtn = document.getElementById("newDmBtn");
+      const newGroupBtn = document.getElementById("newGroupBtn");
+      const dmModal = document.getElementById("dmModal");
+      const dmSearch = document.getElementById("dmSearch");
+      const dmUserList = document.getElementById("dmUserList");
+      const groupModal = document.getElementById("groupModal");
+      const groupNameInput = document.getElementById("groupNameInput");
+      const groupAllowAddToggle = document.getElementById("groupAllowAddToggle");
+      const groupSearch = document.getElementById("groupSearch");
+      const groupUserList = document.getElementById("groupUserList");
+      const groupError = document.getElementById("groupError");
+      const createGroupBtn = document.getElementById("createGroupBtn");
+      const addPeopleBtn = document.getElementById("addPeopleBtn");
+      const membersBtn = document.getElementById("membersBtn");
+      const membersModal = document.getElementById("membersModal");
+      const membersList = document.getElementById("membersList");
+      const allowMembersAddToggle = document.getElementById("allowMembersAddToggle");
+      const addPeopleModal = document.getElementById("addPeopleModal");
+      const addPeopleSearch = document.getElementById("addPeopleSearch");
+      const addPeopleUserList = document.getElementById("addPeopleUserList");
+      const addPeopleError = document.getElementById("addPeopleError");
+      const confirmAddPeopleBtn = document.getElementById("confirmAddPeopleBtn");
+
+      const exportBtn = document.getElementById("exportBtn");
+      const importBtn = document.getElementById("importBtn");
+      const importFileInput = document.getElementById("importFileInput");
+      const removeImportedBtn = document.getElementById("removeImportedBtn");
+      const backupAllBtn = document.getElementById("backupAllBtn");
+      const restoreBtn = document.getElementById("restoreBtn");
+      const exportModal = document.getElementById("exportModal");
+      const expScopeThis = document.getElementById("expScopeThis");
+      const expScopeAll = document.getElementById("expScopeAll");
+      const expThisLabel = document.getElementById("expThisLabel");
+      const expMedia = document.getElementById("expMedia");
+      const expMediaInfo = document.getElementById("expMediaInfo");
+      const expServerRow = document.getElementById("expServerRow");
+      const expServer = document.getElementById("expServer");
+      const expStatus = document.getElementById("expStatus");
+      const expGoBtn = document.getElementById("expGoBtn");
+      const importModal = document.getElementById("importModal");
+      const impSummary = document.getElementById("impSummary");
+      const impList = document.getElementById("impList");
+      const impStatus = document.getElementById("impStatus");
+      const impGoBtn = document.getElementById("impGoBtn");
+      const dropOverlay = document.getElementById("dropOverlay");
+      const replyPreview = document.getElementById("replyPreview");
+      const replyPreviewName = document.getElementById("replyPreviewName");
+      const replyPreviewText = document.getElementById("replyPreviewText");
+      const replyPreviewClose = document.getElementById("replyPreviewClose");
+      const micBtn = document.getElementById("micBtn");
+
+      // Eye button: tap to show or hide the password next to it
+      function setPasswordVisible(btn, visible) {
+        const input = btn.parentElement.querySelector("input");
+        if (!input) return;
+        input.type = visible ? "text" : "password";
+        btn.classList.toggle("is-on", visible);
+        btn.setAttribute("aria-pressed", String(visible));
+        const label = visible ? "Hide password" : "Show password";
+        btn.setAttribute("aria-label", label);
+        btn.title = label;
+      }
+      document.querySelectorAll(".pw-toggle").forEach((btn) => {
+        btn.addEventListener("mousedown", (e) => e.preventDefault()); // keep the keyboard open
+        btn.addEventListener("click", () => setPasswordVisible(btn, btn.getAttribute("aria-pressed") !== "true"));
+      });
+      const hideAllPasswords = () => document.querySelectorAll(".pw-toggle").forEach((b) => setPasswordVisible(b, false));
+      authForm.addEventListener("reset", hideAllPasswords);
+      document.querySelectorAll("[data-close-modal=deleteAccountModal]").forEach((b) => b.addEventListener("click", hideAllPasswords));
+
+      let mode = "signin";
+      authTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          mode = tab.dataset.mode;
+          authTabs.forEach((t) => t.classList.toggle("is-active", t === tab));
+          nameField.hidden = mode === "signin";
+          passwordInput.autocomplete = mode === "signin" ? "current-password" : "new-password";
+          authSubmit.textContent = mode === "signin" ? "Sign in" : "Create account";
+          authError.hidden = true;
+          authNotice.hidden = true;
+        });
+      });
+
+      authForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        authError.hidden = true;
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        const name = nameInput.value.trim();
+        authSubmit.disabled = true;
+        try {
+          if (mode === "signup") {
+            if (!name) throw { code: "custom/name-required" };
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            await updateProfile(cred.user, { displayName: name });
+            await setDoc(doc(db, "users", cred.user.uid), {
+              displayName: name, email, createdAt: serverTimestamp()
+            });
+          } else {
+            await signInWithEmailAndPassword(auth, email, password);
+          }
+        } catch (err) {
+          authError.textContent = friendlyAuthError(err);
+          authError.hidden = false;
+        } finally {
+          authSubmit.disabled = false;
+        }
+      });
+
+      function friendlyAuthError(err) {
+        switch (err && err.code) {
+          case "custom/name-required": return "Tell us what to call you.";
+          case "auth/email-already-in-use": return "That email already has an account — try signing in instead.";
+          case "auth/invalid-email": return "That email doesn't look right.";
+          case "auth/weak-password": return "Passwords need at least 6 characters.";
+          case "auth/invalid-credential":
+          case "auth/wrong-password":
+          case "auth/user-not-found": return "Wrong email or password.";
+          case "auth/too-many-requests": return "Too many tries — wait a bit and try again.";
+          default: return "Something went wrong. Try again.";
+        }
+      }
+
+      signOutBtn.addEventListener("click", () => signOut(auth));
+
+      editNameBtn.addEventListener("click", () => {
+        newNameInput.value = currentUser ? (currentUser.displayName || "") : "";
+        nameEditError.hidden = true;
+        nameEditRow.hidden = false;
+        newNameInput.focus();
+      });
+      cancelNameBtn.addEventListener("click", () => { nameEditRow.hidden = true; nameEditError.hidden = true; });
+      saveNameBtn.addEventListener("click", async () => {
+        const newName = newNameInput.value.trim();
+        nameEditError.hidden = true;
+        if (!newName) { nameEditError.textContent = "Enter a name."; nameEditError.hidden = false; return; }
+        if (newName === currentUser.displayName) { nameEditRow.hidden = true; return; }
+        const taken = Array.from(usersMap.entries()).some(
+          ([uid, u]) => uid !== currentUser.uid && (u.displayName || "").toLowerCase() === newName.toLowerCase()
+        );
+        if (taken) { nameEditError.textContent = "That name is already taken."; nameEditError.hidden = false; return; }
+        saveNameBtn.disabled = true;
+        try {
+          await updateProfile(currentUser, { displayName: newName });
+          await setDoc(doc(db, "users", currentUser.uid), { displayName: newName }, { merge: true });
+          meName.textContent = newName;
+          nameEditRow.hidden = true;
+        } catch (err) {
+          nameEditError.textContent = "Something went wrong. Try again.";
+          nameEditError.hidden = false;
+        } finally {
+          saveNameBtn.disabled = false;
+        }
+      });
+
+      deleteAccountBtn.addEventListener("click", () => {
+        deleteAccountPassword.value = "";
+        deleteAccountError.hidden = true;
+        deleteAccountModal.classList.remove("hidden");
+        deleteAccountPassword.focus();
+      });
+
+      confirmDeleteAccountBtn.addEventListener("click", async () => {
+        deleteAccountError.hidden = true;
+        const password = deleteAccountPassword.value;
+        if (!password) {
+          deleteAccountError.textContent = "Enter your password to confirm.";
+          deleteAccountError.hidden = false;
+          return;
+        }
+        confirmDeleteAccountBtn.disabled = true;
+        try {
+          const cred = EmailAuthProvider.credential(currentUser.email, password);
+          await reauthenticateWithCredential(currentUser, cred);
+          const uid = currentUser.uid;
+          const convoQ = query(collection(db, "conversations"), where("members", "array-contains", uid));
+          const convoSnap = await getDocs(convoQ);
+          await Promise.all(convoSnap.docs.map((d) => updateDoc(d.ref, { members: arrayRemove(uid) }).catch(() => {})));
+          await deleteDoc(doc(db, "presence", uid)).catch(() => {});
+          await deleteDoc(doc(db, "users", uid)).catch(() => {});
+          justDeletedAccount = true;
+          await wipeLocalData(uid);
+          await deleteUser(currentUser);
+          deleteAccountModal.classList.add("hidden");
+        } catch (err) {
+          justDeletedAccount = false;
+          deleteAccountError.textContent = "Wrong password or something went wrong.";
+          deleteAccountError.hidden = false;
+        } finally {
+          confirmDeleteAccountBtn.disabled = false;
+        }
+      });
+
+      let notifyEnabled = localStorage.getItem("commons_notify_enabled") === "true";
+      function updateNotifyBtnUI() {
+        const on = notifyEnabled && "Notification" in window && Notification.permission === "granted";
+        notifyBtn.classList.toggle("is-on", on);
+        notifyBtn.textContent = on ? "🔔 Notifications on" : "🔔 Turn on notifications";
+      }
+      notifyBtn.addEventListener("click", async () => {
+        if (!("Notification" in window)) { alert("This browser doesn't support notifications."); return; }
+        if (notifyEnabled) {
+          notifyEnabled = false;
+        } else {
+          let perm = Notification.permission;
+          if (perm === "default") perm = await Notification.requestPermission();
+          notifyEnabled = perm === "granted";
+        }
+        localStorage.setItem("commons_notify_enabled", String(notifyEnabled));
+        updateNotifyBtnUI();
+      });
+      updateNotifyBtnUI();
+
+            menuBtn.addEventListener("click", () => {
+        if (window.innerWidth <= 768) {
+          const open = sidebar.classList.toggle("is-open");
+          sidebarBackdrop.classList.toggle("is-open", open);
+          menuBtn.setAttribute("aria-expanded", String(open));
+        } else {
+          const collapsed = appEl.classList.toggle("sidebar-collapsed");
+          menuBtn.setAttribute("aria-expanded", String(!collapsed));
+        }
+      });
+      sidebarBackdrop.addEventListener("click", () => {
+        sidebar.classList.remove("is-open");
+        sidebarBackdrop.classList.remove("is-open");
+        menuBtn.setAttribute("aria-expanded", "false");
+      });
+      function closeSidebarOnMobile() {
+        sidebar.classList.remove("is-open");
+        sidebarBackdrop.classList.remove("is-open");
+        if (window.innerWidth <= 768) menuBtn.setAttribute("aria-expanded", "false");
+      }
+
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById(btn.dataset.closeModal).classList.add("hidden");
+        });
+      });
+
+      let currentUser = null;
+      let usersMap = new Map();
+      let presenceMap = new Map();
+      let convoMetaMap = new Map();
+      let currentConvoId = null;
+      let currentConvoType = null;
+      let justDeletedAccount = false;
+      const seenConvoTimestamps = new Map();
+      let convosBootstrapped = false;
+      let replyTarget = null;
+      const localArchiveMap = new Map();
+      const importedConvos = new Map();   // read-only archive chats created by importing a backup
+      let lastLiveMsgsByConvo = new Map();
+      let lastRenderedConvoId = null;
+
+      let unsubUsers = null;
+      let unsubPresence = null;
+      let unsubConvos = null;
+      let unsubMessages = null;
+      let presenceTimer = null;
+
+      // =====================================================================
+      //  Local storage (IndexedDB): messages, media, chat list, people list
+      //  One database per signed-in account, so accounts never mix on a device.
+      // =====================================================================
+      let localDB = null;
+      const localMsgsCache = new Map();   // convoId -> Map(id -> { key, convoId, id, hidden, data })
+      const localLoaders = new Map();     // convoId -> Promise<Map>
+      const blobKeys = new Set();         // "convoId/msgId" that have a file saved on this device
+      const blobUrls = new Map();         // key -> object URL (for <img>/<video>/<a>)
+      const mediaJobs = new Map();        // key -> { status: downloading|failed|gone, pct }
+      const pendingMedia = new Set();     // files still to fetch (survives app restarts)
+      const bgListeners = new Map();      // convoId -> { token, unsub }
+      const cleanupStarted = new Set();
+      let bgToken = 0;
+      let renderToken = 0;
+      let renderTimer = null;
+      let dirTimer = null;
+
+      // Firestore Timestamps <-> plain JSON, so they can live in IndexedDB
+      function plain(v) {
+        if (v instanceof Timestamp) return { __ts: v.toMillis() };
+        if (Array.isArray(v)) return v.map(plain);
+        if (v && typeof v === "object") {
+          const o = {};
+          for (const k in v) o[k] = plain(v[k]);
+          return o;
+        }
+        return v;
+      }
+      function revive(v) {
+        if (Array.isArray(v)) return v.map(revive);
+        if (v && typeof v === "object") {
+          if (typeof v.__ts === "number" && Object.keys(v).length === 1) return Timestamp.fromMillis(v.__ts);
+          const o = {};
+          for (const k in v) o[k] = revive(v[k]);
+          return o;
+        }
+        return v;
+      }
+
+      function openLocalDB(uid) {
+        return new Promise((resolve) => {
+          if (!("indexedDB" in window)) return resolve(null);
+          let req;
+          try { req = indexedDB.open("commons_" + uid, 1); } catch (e) { return resolve(null); }
+          req.onupgradeneeded = () => {
+            const d = req.result;
+            const m = d.createObjectStore("messages", { keyPath: "key" });
+            m.createIndex("byConvo", "convoId");
+            d.createObjectStore("blobs", { keyPath: "key" });
+            d.createObjectStore("kv", { keyPath: "key" });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+          req.onblocked = () => resolve(null);
+        });
+      }
+      function idbReq(store, mode, fn) {
+        return new Promise((resolve, reject) => {
+          if (!localDB) return resolve(null);
+          let out = null;
+          try {
+            const t = localDB.transaction(store, mode);
+            const r = fn(t.objectStore(store));
+            if (r) r.onsuccess = () => { out = r.result; };
+            t.oncomplete = () => resolve(out);
+            t.onerror = () => reject(t.error);
+            t.onabort = () => reject(t.error);
+          } catch (e) { reject(e); }
+        });
+      }
+      const dbPut = (s, v) => idbReq(s, "readwrite", (st) => st.put(v));
+      const dbGet = (s, k) => idbReq(s, "readonly", (st) => st.get(k));
+      const dbDel = (s, k) => idbReq(s, "readwrite", (st) => st.delete(k));
+      const dbKeys = (s) => idbReq(s, "readonly", (st) => st.getAllKeys());
+      const dbByConvo = (cid) => idbReq("messages", "readonly", (st) => st.index("byConvo").getAll(cid));
+
+      function getLocal(convoId) {
+        if (!localLoaders.has(convoId)) {
+          localLoaders.set(convoId, (async () => {
+            const m = new Map();
+            const rows = (await dbByConvo(convoId).catch(() => null)) || [];
+            rows.forEach((r) => m.set(r.id, { key: r.key, convoId: r.convoId, id: r.id, hidden: !!r.hidden, imported: !!r.imported, data: revive(r.data) }));
+            localMsgsCache.set(convoId, m);
+            return m;
+          })());
+        }
+        return localLoaders.get(convoId);
+      }
+
+      function setPending(key, on) {
+        const had = pendingMedia.has(key);
+        if (on && !had) pendingMedia.add(key);
+        else if (!on && had) pendingMedia.delete(key);
+        else return;
+        dbPut("kv", { key: "pendingMedia", value: Array.from(pendingMedia) }).catch(() => {});
+      }
+
+      async function purgeLocalBlob(key) {
+        await dbDel("blobs", key).catch(() => {});
+        blobKeys.delete(key);
+        const u = blobUrls.get(key);
+        if (u) { try { URL.revokeObjectURL(u); } catch (e) {} blobUrls.delete(key); }
+        setPending(key, false);
+      }
+
+      async function primeBlobUrls(convoId, msgs) {
+        for (const m of msgs) {
+          if (!m.data || !m.data.media || m.data.deleted) continue;
+          const key = convoId + "/" + m.id;
+          if (blobUrls.has(key) || !blobKeys.has(key)) continue;
+          const rec = await dbGet("blobs", key).catch(() => null);
+          if (rec && rec.blob) blobUrls.set(key, URL.createObjectURL(rec.blob));
+        }
+      }
+
+      function scheduleRender(convoId) {
+        if (currentConvoId !== convoId) return;
+        clearTimeout(renderTimer);
+        renderTimer = setTimeout(() => renderFeed(convoId, lastLiveMsgsByConvo.get(convoId) || []), 150);
+      }
+
+      // Save a message (text and media info) on this device
+      async function ingestMessage(convoId, id, data) {
+        if (!currentUser) return;
+        const local = await getLocal(convoId);
+        const prev = local.get(id);
+        if (prev && prev.hidden) return; // removed from this device by the user
+        const key = convoId + "/" + id;
+        local.set(id, { key, convoId, id, hidden: false, data });
+        dbPut("messages", { key, convoId, id, hidden: false, data: plain(data) }).catch(() => {});
+
+        if (data.deleted) { await purgeLocalBlob(key); return; }
+        if (data.media) {
+          maybeCleanupMedia(convoId, id, data);
+          if (data.uid !== currentUser.uid && !blobKeys.has(key) && !data.mediaCleaned) {
+            setPending(key, true);
+            fetchMedia(convoId, id, data);
+          }
+        }
+      }
+
+      // Download a file's chunks from Firestore -> save on this device -> tell everyone we have it
+      async function fetchMedia(convoId, id, data) {
+        const key = convoId + "/" + id;
+        const m = data.media;
+        if (!m || blobKeys.has(key)) return;
+        const existing = mediaJobs.get(key);
+        if (existing && (existing.status === "downloading" || existing.status === "gone")) return;
+        mediaJobs.set(key, { status: "downloading", pct: 0 });
+        scheduleRender(convoId);
+        try {
+          const parts = new Array(m.chunks);
+          let next = 0, done = 0;
+          const worker = async () => {
+            while (true) {
+              const i = next++;
+              if (i >= m.chunks) return;
+              const snap = await getDoc(doc(db, "conversations", convoId, "chunks", id + "_" + i));
+              if (!snap.exists()) throw { code: "custom/gone" };
+              parts[i] = snap.data().data.toUint8Array();
+              done++;
+              mediaJobs.set(key, { status: "downloading", pct: Math.round(done / m.chunks * 100) });
+              scheduleRender(convoId);
+            }
+          };
+          await Promise.all([worker(), worker(), worker()]);
+          const blob = new Blob(parts, { type: m.mime || "application/octet-stream" });
+          await dbPut("blobs", { key, convoId, id, blob, name: m.name, size: m.size, mime: m.mime });
+          blobKeys.add(key);
+          mediaJobs.delete(key);
+          setPending(key, false);
+          updateDoc(doc(db, "conversations", convoId, "messages", id), {
+            mediaReceivedBy: arrayUnion(currentUser.uid)
+          }).catch(() => {});
+        } catch (err) {
+          if (err && err.code === "custom/gone") { mediaJobs.set(key, { status: "gone" }); setPending(key, false); }
+          else { console.error("Media download failed:", err); mediaJobs.set(key, { status: "failed" }); }
+        }
+        scheduleRender(convoId);
+      }
+
+      // Once every recipient has saved the file, remove it from Firestore to free space
+      function maybeCleanupMedia(convoId, id, data) {
+        if (!data.media || data.mediaCleaned || data.deleted) return;
+        const convo = convoMetaMap.get(convoId);
+        if (!convo) return;
+        const need = (convo.members || []).filter((u) => u !== data.uid);
+        const got = data.mediaReceivedBy || [];
+        if (need.every((u) => got.includes(u))) cleanupChunks(convoId, id, data.media.chunks, true);
+      }
+      async function cleanupChunks(convoId, id, total, markDone) {
+        const key = convoId + "/" + id;
+        if (cleanupStarted.has(key)) return;
+        cleanupStarted.add(key);
+        for (let i = 0; i < total; i++) {
+          await deleteDoc(doc(db, "conversations", convoId, "chunks", id + "_" + i)).catch(() => {});
+        }
+        if (markDone) {
+          updateDoc(doc(db, "conversations", convoId, "messages", id), { mediaCleaned: true }).catch(() => {});
+        }
+      }
+
+      async function retryPendingMedia() {
+        for (const key of Array.from(pendingMedia)) {
+          const rec = await dbGet("messages", key).catch(() => null);
+          if (!rec || rec.hidden) { setPending(key, false); continue; }
+          const data = revive(rec.data);
+          if (data.deleted || data.mediaCleaned || blobKeys.has(key)) { setPending(key, false); continue; }
+          fetchMedia(rec.convoId, rec.id, data);
+        }
+      }
+      window.addEventListener("online", () => {
+        mediaJobs.forEach((j, k) => { if (j.status === "failed") mediaJobs.delete(k); });
+        retryPendingMedia();
+      });
+
+      // Remove one message from this device only (the other person keeps theirs)
+      async function removeLocalMessage(convoId, id) {
+        const local = await getLocal(convoId);
+        const rec = local.get(id);
+        const key = convoId + "/" + id;
+        const createdAt = rec && rec.data ? rec.data.createdAt : Timestamp.now();
+        const tomb = { key, convoId, id, hidden: true, data: { createdAt } };
+        local.set(id, tomb);
+        await dbPut("messages", { key, convoId, id, hidden: true, data: plain(tomb.data) }).catch(() => {});
+        await purgeLocalBlob(key);
+        // If I never saved this file, still tell the sender I'm done so it can be cleaned from Firestore
+        if (rec && rec.data && rec.data.media && rec.data.uid !== currentUser.uid && !rec.data.mediaCleaned) {
+          updateDoc(doc(db, "conversations", convoId, "messages", id), { mediaReceivedBy: arrayUnion(currentUser.uid) }).catch(() => {});
+        }
+        scheduleRender(convoId);
+      }
+
+      // Keep chat list + people list on the device so the app opens offline
+      function saveDirectoryLater() {
+        clearTimeout(dirTimer);
+        dirTimer = setTimeout(() => {
+          if (!localDB) return;
+          dbPut("kv", { key: "users", value: plain(Array.from(usersMap.entries())) }).catch(() => {});
+          dbPut("kv", { key: "convos", value: plain(Array.from(convoMetaMap.entries())) }).catch(() => {});
+        }, 600);
+      }
+      async function loadCachedDirectory() {
+        const u = await dbGet("kv", "users").catch(() => null);
+        const c = await dbGet("kv", "convos").catch(() => null);
+        if (u && u.value) usersMap = new Map(revive(u.value));
+        if (c && c.value) convoMetaMap = new Map(revive(c.value));
+        const ic = await dbGet("kv", "importedConvos").catch(() => null);
+        importedConvos.clear();
+        if (ic && ic.value) revive(ic.value).forEach(([k, v]) => importedConvos.set(k, v));
+        renderChatList();
+      }
+
+      // Background listeners: save new messages/files for chats you don't have open
+      function startBg(convoId) {
+        if (bgListeners.has(convoId)) return;
+        const token = ++bgToken;
+        bgListeners.set(convoId, { token, unsub: null });
+        (async () => {
+          const local = await getLocal(convoId);
+          let maxMs = 0;
+          local.forEach((r) => {
+            if (r.imported) return;
+            const c = r.data && r.data.createdAt;
+            if (c && c.toMillis) maxMs = Math.max(maxMs, c.toMillis());
+          });
+          const entry = bgListeners.get(convoId);
+          if (!entry || entry.token !== token) return;
+          const q = query(
+            collection(db, "conversations", convoId, "messages"),
+            where("createdAt", ">=", Timestamp.fromMillis(maxMs)),
+            orderBy("createdAt", "desc"),
+            limit(200)
+          );
+          let chain = Promise.resolve();
+          entry.unsub = onSnapshot(q, (snap) => {
+            chain = chain.then(async () => {
+              for (const ch of snap.docChanges()) {
+                if (ch.type === "removed" || ch.doc.metadata.hasPendingWrites) continue;
+                await ingestMessage(convoId, ch.doc.id, ch.doc.data({ serverTimestamps: "estimate" }));
+              }
+            }).catch((e) => console.error(e));
+          }, () => {});
+        })();
+      }
+      function stopBg(convoId) {
+        const e = bgListeners.get(convoId);
+        bgListeners.delete(convoId);
+        if (e && e.unsub) e.unsub();
+      }
+      function refreshBg() {
+        convoMetaMap.forEach((_, id) => { if (id !== currentConvoId) startBg(id); });
+        Array.from(bgListeners.keys()).forEach((id) => {
+          if (id === currentConvoId || !convoMetaMap.has(id)) stopBg(id);
+        });
+      }
+
+      function resetLocalState() {
+        bgListeners.forEach((e) => { if (e.unsub) e.unsub(); });
+        bgListeners.clear();
+        localMsgsCache.clear();
+        localLoaders.clear();
+        importedConvos.clear();
+        blobKeys.clear();
+        blobUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) {} });
+        blobUrls.clear();
+        mediaJobs.clear();
+        pendingMedia.clear();
+        cleanupStarted.clear();
+        if (localDB) { try { localDB.close(); } catch (e) {} localDB = null; }
+      }
+      async function wipeLocalData(uid) {
+        resetLocalState();
+        await new Promise((res) => {
+          try {
+            const r = indexedDB.deleteDatabase("commons_" + uid);
+            r.onsuccess = r.onerror = r.onblocked = () => res();
+          } catch (e) { res(); }
+        });
+      }
+
+      function withTimeout(p, ms) {
+        return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ code: "custom/timeout" }), ms))]);
+      }
+
+      // Shrink big photos before sending (saves your Firestore quota)
+      async function compressImageIfNeeded(file) {
+        const t = file.type;
+        if ((t !== "image/jpeg" && t !== "image/png") || file.size < 900 * 1024 || !window.createImageBitmap) return file;
+        try {
+          const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+          const scale = Math.min(1, 1920 / Math.max(bmp.width, bmp.height));
+          const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(bmp, 0, 0, w, h);
+          if (bmp.close) bmp.close();
+          const outType = t === "image/jpeg" ? "image/jpeg" : "image/webp";
+          const blob = await new Promise((r) => c.toBlob(r, outType, 0.82));
+          if (!blob || blob.type !== outType || blob.size >= file.size) return file;
+          const base = file.name.replace(/\.[^.]+$/, "");
+          return new File([blob], base + (outType === "image/jpeg" ? ".jpg" : ".webp"), { type: outType });
+        } catch (e) { return file; }
+      }
+
+      // Send a file: save it here first, upload chunks, then post the message
+      async function sendMediaFile(convoId, file) {
+        const mime = file.type || "application/octet-stream";
+        const kind = mime.startsWith("image/") ? "image" : mime.startsWith("video/") ? "video" : "file";
+        const msgRef = doc(collection(db, "conversations", convoId, "messages"));
+        const mid = msgRef.id;
+        const key = convoId + "/" + mid;
+
+        await dbPut("blobs", { key, convoId, id: mid, blob: new Blob([file], { type: mime }), name: file.name, size: file.size, mime });
+        blobKeys.add(key);
+
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const total = Math.max(1, Math.ceil(bytes.length / CHUNK_BYTES));
+        const expireAt = Timestamp.fromMillis(Date.now() + CHUNK_TTL_MS);
+        let next = 0, done = 0;
+        const worker = async () => {
+          while (true) {
+            const i = next++;
+            if (i >= total) return;
+            await withTimeout(setDoc(doc(db, "conversations", convoId, "chunks", mid + "_" + i), {
+              mid, i, uid: currentUser.uid, expireAt,
+              data: Bytes.fromUint8Array(bytes.subarray(i * CHUNK_BYTES, (i + 1) * CHUNK_BYTES))
+            }), 60000);
+            done++;
+            uploadStatus.textContent = "Sending " + file.name + "… " + Math.round(done / total * 100) + "%";
+          }
+        };
+        try {
+          await Promise.all([worker(), worker(), worker()]);
+          const payload = {
+            kind, fileName: file.name, fileSize: file.size,
+            media: { name: file.name, size: file.size, mime, kind, chunks: total },
+            mediaReceivedBy: []
+          };
+          if (replyTarget) payload.replyTo = { ...replyTarget };
+          clearReplyTarget();
+          await sendMessage(payload, { convoId, msgId: mid, rethrow: true });
+        } catch (err) {
+          await purgeLocalBlob(key);
+          cleanupStarted.delete(key);
+          await cleanupChunks(convoId, mid, total, false);
+          throw err;
+        }
+      }
+
+      function friendlyUploadError(err) {
+        const c = err && err.code;
+        if (c === "permission-denied") return "Firestore rules blocked the file. Add the new 'chunks' rule (see the instructions).";
+        if (c === "custom/timeout") return "Upload timed out. Check your connection and try again.";
+        if (c === "resource-exhausted") return "Firestore's free daily limit has been reached. Try again later.";
+        return "Couldn't send the file. Try again.";
+      }
+
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          currentUser = user;
+          authScreen.hidden = true;
+          appEl.hidden = false;
+          meName.textContent = user.displayName || user.email;
+          resetLocalState();
+          localDB = await openLocalDB(user.uid);
+          if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(() => {}); }
+          (await dbKeys("blobs").catch(() => null) || []).forEach((k) => blobKeys.add(k));
+          const pend = await dbGet("kv", "pendingMedia").catch(() => null);
+          if (pend && pend.value) pend.value.forEach((k) => pendingMedia.add(k));
+          await loadCachedDirectory();
+          setDoc(doc(db, "users", user.uid), {
+            displayName: user.displayName || user.email, email: user.email
+          }, { merge: true }).catch(() => {});
+          retryPendingMedia();
+          startPresence(user);
+          listenUsersDirectory();
+          listenConversations(user);
+        } else {
+          currentUser = null;
+          appEl.hidden = true;
+          authScreen.hidden = false;
+          authForm.reset();
+          if (unsubMessages) unsubMessages();
+          if (unsubConvos) unsubConvos();
+          if (unsubPresence) unsubPresence();
+          if (unsubUsers) unsubUsers();
+          if (presenceTimer) clearInterval(presenceTimer);
+          chatList.innerHTML = "";
+          feedInner.innerHTML = "";
+          currentConvoId = null;
+          usersMap = new Map();
+          convoMetaMap = new Map();
+          seenConvoTimestamps.clear();
+          convosBootstrapped = false;
+          localArchiveMap.clear();
+          resetLocalState();
+          resetRoomHeader();
+
+          if (justDeletedAccount) {
+            justDeletedAccount = false;
+            mode = "signup";
+            authTabs.forEach((t) => t.classList.toggle("is-active", t.dataset.mode === "signup"));
+            nameField.hidden = false;
+            authSubmit.textContent = "Create account";
+            authNotice.textContent = "Your account has been deleted.";
+            authNotice.hidden = false;
+          }
+        }
+      });
+
+      function resetRoomHeader() {
+        roomTitle.textContent = "Select a chat";
+        roomSub.textContent = "Start a new conversation or pick one on the left";
+        addPeopleBtn.hidden = true;
+        membersBtn.hidden = true;
+        exportBtn.disabled = true;
+        removeImportedBtn.hidden = true;
+        messageInput.placeholder = "Say something…";
+        currentConvoType = null;
+        messageInput.disabled = true;
+        sendBtn.disabled = true;
+        attachBtn.disabled = true;
+        micBtn.disabled = true;
+        clearReplyTarget();
+        feedInner.innerHTML = "";
+        emptyState.hidden = false;
+        emptyState.textContent = "Pick a chat, or start a new one, to say something.";
+        feedInner.appendChild(emptyState);
+      }
+
+      function startPresence(user) {
+        const pref = doc(db, "presence", user.uid);
+        const beat = () => setDoc(pref, { lastSeen: serverTimestamp() });
+        beat();
+        presenceTimer = setInterval(beat, 25000);
+
+        unsubPresence = onSnapshot(collection(db, "presence"), (snap) => {
+          presenceMap = new Map();
+          const now = Date.now();
+          snap.forEach((d) => {
+            const data = d.data();
+            const seenAt = data.lastSeen && data.lastSeen.toMillis ? data.lastSeen.toMillis() : 0;
+            if (now - seenAt < 90000) presenceMap.set(d.id, seenAt);
+          });
+          renderChatList();
+          renderDmUserList();
+          renderGroupUserList();
+          renderAddPeopleList();
+        });
+      }
+
+      function isOnline(uid) { return presenceMap.has(uid); }
+
+      function listenUsersDirectory() {
+        unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
+          if (snap.metadata.fromCache && snap.empty) return; // offline: keep the saved list
+          usersMap = new Map();
+          snap.forEach((d) => usersMap.set(d.id, d.data()));
+          saveDirectoryLater();
+          renderChatList();
+          renderDmUserList();
+          renderGroupUserList();
+          renderAddPeopleList();
+        });
+      }
+
+      function userName(uid) {
+        if (uid === currentUser.uid) return "You";
+        const u = usersMap.get(uid);
+        return (u && u.displayName) || "Someone";
+      }
+
+      function initialsFor(name) {
+        return (name || "?").trim().slice(0, 1).toUpperCase();
+      }
+
+      function listenConversations(user) {
+        const q = query(collection(db, "conversations"), where("members", "array-contains", user.uid));
+        unsubConvos = onSnapshot(q, (snap) => {
+          if (snap.metadata.fromCache && snap.empty) return; // offline: keep the saved chats
+          convoMetaMap = new Map();
+          snap.forEach((d) => convoMetaMap.set(d.id, d.data()));
+          saveDirectoryLater();
+
+          if (convosBootstrapped) {
+            snap.docChanges().forEach((change) => {
+              if (change.type !== "added" && change.type !== "modified") return;
+              const data = change.doc.data();
+              const ts = data.lastMessageAt && data.lastMessageAt.toMillis ? data.lastMessageAt.toMillis() : 0;
+              const prevTs = seenConvoTimestamps.get(change.doc.id) || 0;
+              if (ts <= prevTs) return;
+              seenConvoTimestamps.set(change.doc.id, ts);
+              const fromMe = data.lastMessageSenderUid === user.uid;
+              const chatOpenHere = currentConvoId === change.doc.id && !document.hidden;
+              if (!fromMe && !chatOpenHere && notifyEnabled && "Notification" in window && Notification.permission === "granted") {
+                try { new Notification(convoTitle(change.doc.id, data), { body: data.lastMessage || "New message", tag: change.doc.id }); } catch (e) {}
+              }
+            });
+          } else {
+            snap.forEach((d) => {
+              const data = d.data();
+              const ts = data.lastMessageAt && data.lastMessageAt.toMillis ? data.lastMessageAt.toMillis() : 0;
+              seenConvoTimestamps.set(d.id, ts);
+            });
+            convosBootstrapped = true;
+          }
+
+          renderChatList();
+          refreshBg();
+          if (currentConvoId) {
+            if (convoMetaMap.has(currentConvoId)) {
+              applyRoomHeader(currentConvoId);
+            } else if (!importedConvos.has(currentConvoId)) {
+              currentConvoId = null;
+              resetRoomHeader();
+            }
+          }
+        });
+      }
+
+      function convoTitle(id, convo) {
+        if (convo.type === "imported") return convo.name || "Imported chat";
+        if (convo.type === "group" || convo.type === "ai") return convo.name || "Chat";
+        const otherUid = (convo.members || []).find((m) => m !== currentUser.uid);
+        return otherUid ? userName(otherUid) : "Direct message";
+      }
+
+      function renderChatList() {
+        const allConvos = new Map(convoMetaMap);
+        importedConvos.forEach((v, k) => { if (!allConvos.has(k)) allConvos.set(k, v); });
+        const items = Array.from(allConvos.entries()).sort((a, b) => {
+          const ta = a[1].lastMessageAt && a[1].lastMessageAt.toMillis ? a[1].lastMessageAt.toMillis() : 0;
+          const tb = b[1].lastMessageAt && b[1].lastMessageAt.toMillis ? b[1].lastMessageAt.toMillis() : 0;
+          return tb - ta;
+        });
+
+        chatList.innerHTML = "";
+        if (items.length === 0) {
+          const li = document.createElement("li");
+          li.className = "chat-empty";
+          li.textContent = "No chats yet — start a new one above.";
+          chatList.appendChild(li);
+          return;
+        }
+
+        items.forEach(([id, convo]) => {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chat-item" + (id === currentConvoId ? " is-active" : "");
+
+          const avatar = document.createElement("span");
+          const title = convoTitle(id, convo);
+          avatar.className = "avatar" + (convo.type === "group" ? " group" : "");
+          avatar.textContent = convo.type === "group" ? "#" : convo.type === "imported" ? "📁" : initialsFor(title);
+          if (convo.type === "dm") {
+            const otherUid = (convo.members || []).find((m) => m !== currentUser.uid);
+            const dot = document.createElement("span");
+            dot.className = "status-dot" + (otherUid && isOnline(otherUid) ? " online" : "");
+            avatar.appendChild(dot);
+          }
+
+          const unreadCount = (convo.unread && convo.unread[currentUser.uid]) || 0;
+
+          const meta = document.createElement("span");
+          meta.className = "chat-meta" + (unreadCount > 0 ? " has-unread" : "");
+          const nameEl = document.createElement("span");
+          nameEl.className = "cname";
+          nameEl.textContent = title;
+          const preview = document.createElement("span");
+          preview.className = "cpreview";
+          preview.textContent = convo.lastMessage || "No messages yet";
+          meta.append(nameEl, preview);
+
+          btn.append(avatar, meta);
+          if (unreadCount > 0) {
+            const badge = document.createElement("span");
+            badge.className = "unread-badge";
+            badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+            btn.appendChild(badge);
+          }
+
+          btn.addEventListener("click", () => {
+            selectConversation(id);
+            closeSidebarOnMobile();
+          });
+          li.appendChild(btn);
+          chatList.appendChild(li);
+        });
+      }
+
+      function selectConversation(id) {
+        currentConvoId = id;
+        clearReplyTarget();
+        renderChatList();
+        const archiveOnly = isImportedOnly(id);
+        messageInput.disabled = archiveOnly;
+        sendBtn.disabled = archiveOnly;
+        attachBtn.disabled = archiveOnly;
+        micBtn.disabled = archiveOnly;
+        messageInput.placeholder = archiveOnly ? "Imported backup — read-only" : "Say something…";
+        exportBtn.disabled = false;
+        applyRoomHeader(id);
+        refreshBg();
+        renderFeed(id, lastLiveMsgsByConvo.get(id) || []); // instantly from this device, even offline
+        if (archiveOnly) {
+          if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+          return;
+        }
+        listenConversationMessages(id);
+        updateDoc(doc(db, "conversations", id), { [`unread.${currentUser.uid}`]: 0 }).catch(() => {});
+      }
+
+      function applyRoomHeader(id) {
+        if (id !== currentConvoId) return;
+        const convo = convoMetaMap.get(id) || importedConvos.get(id);
+        if (!convo) {
+          roomTitle.textContent = "Opening chat…";
+          roomSub.textContent = "";
+          addPeopleBtn.hidden = true;
+          membersBtn.hidden = true;
+          currentConvoType = null;
+          return;
+        }
+        currentConvoType = convo.type === "imported" ? (convo.origType || "dm") : convo.type;
+        removeImportedBtn.hidden = !isImportedOnly(id);
+        roomTitle.textContent = convoTitle(id, convo);
+        if (convo.type === "imported") {
+          roomSub.textContent = "📁 Imported backup • read-only • saved on this device";
+          addPeopleBtn.hidden = true;
+          membersBtn.hidden = true;
+        } else if (convo.type === "group") {
+          roomSub.textContent = (convo.members || []).length + " members";
+          const isCreator = convo.createdBy === currentUser.uid;
+          const allowAdd = convo.allowMembersAdd !== false;
+          addPeopleBtn.hidden = !(isCreator || allowAdd);
+          membersBtn.hidden = false;
+        } else if (convo.type === "ai") {
+          roomSub.textContent = "Always online • Powered by Gemini";
+          addPeopleBtn.hidden = true;
+          membersBtn.hidden = true;
+        } else {
+          const otherUid = (convo.members || []).find((m) => m !== currentUser.uid);
+          roomSub.textContent = otherUid && isOnline(otherUid) ? "Online" : "Offline";
+          addPeopleBtn.hidden = true;
+          membersBtn.hidden = true;
+        }
+      }
+
+      function listenConversationMessages(convoId) {
+        if (unsubMessages) unsubMessages();
+        const q = query(
+          collection(db, "conversations", convoId, "messages"),
+          orderBy("createdAt", "desc"),
+          limit(200)
+        );
+        let chain = Promise.resolve();
+        unsubMessages = onSnapshot(q, (snap) => {
+          chain = chain.then(async () => {
+            if (snap.metadata.fromCache && snap.empty) return; // offline: what's saved on this device stays on screen
+            const liveMsgs = [];
+            snap.docs.slice().reverse().forEach((docSnap) => {
+              liveMsgs.push({ id: docSnap.id, data: docSnap.data({ serverTimestamps: "estimate" }), archived: false });
+            });
+
+            // Save every new / changed message on this device
+            for (const ch of snap.docChanges()) {
+              if (ch.type === "removed" || ch.doc.metadata.hasPendingWrites) continue;
+              await ingestMessage(convoId, ch.doc.id, ch.doc.data({ serverTimestamps: "estimate" }));
+            }
+
+            snap.forEach((docSnap) => {
+              if (docSnap.metadata.hasPendingWrites) return;
+              const data = docSnap.data();
+              if (data.uid !== currentUser.uid && !data.deleted) {
+                const delivered = data.deliveredTo || [];
+                const read = data.readBy || [];
+                if (!delivered.includes(currentUser.uid) || !read.includes(currentUser.uid)) {
+                  updateDoc(doc(db, "conversations", convoId, "messages", docSnap.id), {
+                    deliveredTo: arrayUnion(currentUser.uid),
+                    readBy: arrayUnion(currentUser.uid)
+                  }).catch(() => {});
+                }
+              }
+            });
+            lastLiveMsgsByConvo.set(convoId, liveMsgs);
+            if (currentConvoId === convoId) await renderFeed(convoId, liveMsgs);
+            updateDoc(doc(db, "conversations", convoId), { [`unread.${currentUser.uid}`]: 0 }).catch(() => {});
+          }).catch((e) => console.error(e));
+        }, () => {});
+      }
+
+      async function renderFeed(convoId, liveMsgs) {
+        if (!convoId) return;
+        const token = ++renderToken;
+        const local = await getLocal(convoId);
+        const archived = (localArchiveMap.get(convoId) || []).map((m) => ({ id: m.id, data: m.data, archived: true }));
+        const map = new Map();
+        archived.forEach((m) => map.set(m.id, m));
+        local.forEach((rec) => { if (!rec.hidden) map.set(rec.id, { id: rec.id, data: rec.data, archived: !!rec.imported }); });
+        (liveMsgs || []).forEach((m) => {
+          const rec = local.get(m.id);
+          if (rec && rec.hidden) { map.delete(m.id); return; }
+          map.set(m.id, m);
+        });
+        const merged = Array.from(map.values());
+        merged.sort((a, b) => millisOf(a.data.createdAt) - millisOf(b.data.createdAt));
+        await primeBlobUrls(convoId, merged);
+        if (token !== renderToken || currentConvoId !== convoId) return;
+
+        const prevTop = feed.scrollTop;
+        const wasNearBottom = feed.scrollHeight - prevTop - feed.clientHeight < 150;
+        const sameConvo = lastRenderedConvoId === convoId;
+        lastRenderedConvoId = convoId;
+
+        feedInner.innerHTML = "";
+        if (merged.length === 0) {
+          emptyState.hidden = false;
+          emptyState.textContent = "No one's said anything yet. Be the first.";
+          feedInner.appendChild(emptyState);
+        } else {
+          emptyState.hidden = true;
+          merged.forEach((m) => renderMessage(m.data, m.id, convoId, m.archived));
+        }
+        if (!sameConvo || wasNearBottom) feed.scrollTop = feed.scrollHeight;
+        else feed.scrollTop = prevTop;
+      }
+
+      function renderFeedFromCache() { renderFeed(lastRenderedConvoId, lastLiveMsgsByConvo.get(lastRenderedConvoId) || []); }
+
+      function millisOf(ts) {
+        if (!ts) return Date.now();
+        if (ts.toMillis) return ts.toMillis();
+        if (typeof ts === "number") return ts;
+        const parsed = Date.parse(ts);
+        return isNaN(parsed) ? Date.now() : parsed;
+      }
+
+      const EDIT_WINDOW_MS = 15 * 60 * 1000;
+      function withinEditWindow(msg) { return Date.now() - millisOf(msg.createdAt) < EDIT_WINDOW_MS; }
+
+      function replySnippet(msg) {
+        if (msg.deleted) return "Message deleted";
+        if (msg.text) return msg.text.slice(0, 80);
+        if (msg.kind === "image") return "📷 Photo";
+        if (msg.kind === "video") return "🎞️ Video";
+        if (msg.fileURL || msg.media) return "📄 " + (msg.fileName || "File");
+        return "Message";
+      }
+
+      function setReplyTarget(id, msg) {
+        const name = msg.uid === currentUser.uid ? "You" : (msg.displayName || "Someone");
+        replyTarget = { id, text: replySnippet(msg), displayName: name };
+        replyPreviewName.textContent = name;
+        replyPreviewText.textContent = replyTarget.text;
+        replyPreview.hidden = false;
+        messageInput.focus();
+      }
+      function clearReplyTarget() { replyTarget = null; replyPreview.hidden = true; }
+      replyPreviewClose.addEventListener("click", clearReplyTarget);
+
+      function attachSwipeToReply(innerEl, wrapEl, msg, id) {
+        let startX = 0, startY = 0, dragging = false, moved = false;
+        const affordance = document.createElement("span");
+        affordance.className = "reply-affordance";
+        affordance.textContent = "↩";
+        wrapEl.insertBefore(affordance, wrapEl.firstChild);
+
+        innerEl.addEventListener("pointerdown", (e) => {
+          dragging = true; moved = false; startX = e.clientX; startY = e.clientY;
+          try { innerEl.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        innerEl.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX, dy = e.clientY - startY;
+          if (!moved && Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          if (Math.abs(dy) > Math.abs(dx)) return;
+          moved = true;
+          const clamped = Math.max(0, Math.min(70, dx));
+          innerEl.style.transform = "translateX(" + clamped + "px)";
+          affordance.style.opacity = String(Math.min(1, clamped / 55));
+        });
+        function endDrag(e) {
+          if (!dragging) return;
+          dragging = false;
+          const dx = e.clientX - startX;
+          innerEl.style.transform = "translateX(0)";
+          affordance.style.opacity = "0";
+          if (moved && dx > 55) setReplyTarget(id, msg);
+        }
+        innerEl.addEventListener("pointerup", endDrag);
+        innerEl.addEventListener("pointercancel", endDrag);
+      }
+
+      function startEditingMessage(bubble, id, msg, convoId) {
+        bubble.innerHTML = "";
+        const box = document.createElement("div");
+        box.className = "edit-box";
+        const ta = document.createElement("textarea");
+        ta.value = msg.text || "";
+        const actionsRow = document.createElement("div");
+        actionsRow.className = "edit-box-actions";
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button"; saveBtn.className = "btn btn-primary btn-sm"; saveBtn.textContent = "Save";
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button"; cancelBtn.className = "btn btn-ghost btn-sm"; cancelBtn.textContent = "Cancel";
+        saveBtn.addEventListener("click", async () => {
+          const newText = ta.value.trim();
+          if (!newText) return;
+          saveBtn.disabled = true;
+          try {
+            await updateDoc(doc(db, "conversations", convoId, "messages", id), {
+              text: newText, edited: true, editedAt: serverTimestamp()
+            });
+          } catch (err) { saveBtn.disabled = false; }
+        });
+        cancelBtn.addEventListener("click", renderFeedFromCache);
+        actionsRow.append(cancelBtn, saveBtn);
+        box.append(ta, actionsRow);
+        bubble.appendChild(box);
+        ta.focus();
+      }
+
+      async function deleteMessage(id, convoId) {
+        if (!confirm("Delete this message for everyone?")) return;
+        const local = await getLocal(convoId);
+        const rec = local.get(id);
+        const media = rec && rec.data && rec.data.media;
+        await purgeLocalBlob(convoId + "/" + id);
+        try {
+          await updateDoc(doc(db, "conversations", convoId, "messages", id), {
+            deleted: true, text: "", fileURL: null, fileName: null, fileSize: null, kind: null,
+            media: null, replyTo: null, deletedAt: serverTimestamp()
+          });
+          if (media && !(rec.data.mediaCleaned)) cleanupChunks(convoId, id, media.chunks, false);
+        } catch (err) {}
+        scheduleRender(convoId);
+      }
+
+      function buildAttachment(msg, id, convoId, archived) {
+        const attWrap = document.createElement("div");
+        attWrap.className = "msg-attachment";
+        const meta = msg.media || { kind: msg.kind, name: msg.fileName, size: msg.fileSize };
+        const kind = meta.kind || msg.kind || "file";
+        const name = meta.name || msg.fileName || "File";
+        const key = convoId + "/" + id;
+        const url = msg.media ? (blobUrls.get(key) || null) : msg.fileURL;
+
+        if (!url) {
+          const job = mediaJobs.get(key);
+          const card = document.createElement("div");
+          card.className = "msg-file-card";
+          const icon = document.createElement("span");
+          icon.className = "file-icon";
+          icon.textContent = kind === "image" ? "🖼️" : kind === "video" ? "🎞️" : "📄";
+          const info = document.createElement("span");
+          info.className = "file-info";
+          const fname = document.createElement("span");
+          fname.className = "file-name";
+          fname.textContent = name;
+          const status = document.createElement("span");
+          status.className = "file-size";
+          let canRetry = false;
+          if (job && job.status === "downloading") status.textContent = "Downloading… " + (job.pct || 0) + "%";
+          else if (job && job.status === "failed") { status.textContent = "Download failed — tap to retry"; canRetry = true; }
+          else if (job && job.status === "gone") status.textContent = "No longer available";
+          else if (archived && msg.media) status.textContent = "Not included in this backup";
+          else if (msg.mediaCleaned) status.textContent = "No longer available";
+          else if (msg.uid === (currentUser && currentUser.uid)) status.textContent = "Not saved on this device";
+          else status.textContent = "Waiting to download…";
+          info.append(fname, status);
+          card.append(icon, info);
+          if (canRetry) {
+            card.style.cursor = "pointer";
+            card.addEventListener("click", () => { mediaJobs.delete(key); fetchMedia(convoId, id, msg); });
+          }
+          attWrap.appendChild(card);
+          return attWrap;
+        }
+
+        if (kind === "image") {
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = name;
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.appendChild(img);
+          attWrap.appendChild(link);
+        } else if (kind === "video") {
+          const vid = document.createElement("video");
+          vid.src = url;
+          vid.controls = true;
+          vid.preload = "metadata";
+          attWrap.appendChild(vid);
+        } else {
+          const card = document.createElement("a");
+          card.className = "msg-file-card";
+          card.href = url;
+          if (msg.media) card.download = name; else { card.target = "_blank"; card.rel = "noopener"; }
+          const icon = document.createElement("span");
+          icon.className = "file-icon";
+          icon.textContent = "📄";
+          const info = document.createElement("span");
+          info.className = "file-info";
+          const fname = document.createElement("span");
+          fname.className = "file-name";
+          fname.textContent = name;
+          const fsize = document.createElement("span");
+          fsize.className = "file-size";
+          fsize.textContent = formatBytes(meta.size);
+          info.append(fname, fsize);
+          card.append(icon, info);
+          attWrap.appendChild(card);
+        }
+        return attWrap;
+      }
+
+      function renderMessage(msg, id, convoId, archived) {
+        const mine = !!currentUser && msg.uid === currentUser.uid && msg.uid !== "commons-ai";
+
+        const row = document.createElement("div");
+        row.className = "msg " + (mine ? "mine" : "theirs") + (archived ? " is-archived" : "");
+
+        if (!mine && (currentConvoType === "group" || msg.uid === "commons-ai")) {
+          const name = document.createElement("span");
+          name.className = "msg-name";
+          name.textContent = msg.displayName || "Someone";
+          row.appendChild(name);
+        }
+
+        const wrap = document.createElement("div");
+        wrap.className = "msg-swipe-wrap";
+        const inner = document.createElement("div");
+        inner.className = "msg-swipe-inner";
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+
+        if (msg.deleted) {
+          const body = document.createElement("p");
+          body.className = "msg-body msg-deleted";
+          body.textContent = "This message was deleted";
+          bubble.appendChild(body);
+        } else {
+          if (msg.replyTo) {
+            const rq = document.createElement("div");
+            rq.className = "msg-reply-quote";
+            const rqn = document.createElement("span");
+            rqn.className = "rq-name";
+            rqn.textContent = msg.replyTo.displayName || "Someone";
+            const rqt = document.createElement("span");
+            rqt.className = "rq-text";
+            rqt.textContent = msg.replyTo.text || "";
+            rq.append(rqn, rqt);
+            bubble.appendChild(rq);
+          }
+
+          if (msg.text) {
+            const body = document.createElement("p");
+            body.className = "msg-body";
+            body.textContent = msg.text;
+            if (msg.edited) {
+              const tag = document.createElement("span");
+              tag.className = "msg-edited-tag";
+              tag.textContent = "(edited)";
+              body.appendChild(tag);
+            }
+            bubble.appendChild(body);
+          }
+
+          if (msg.media || msg.fileURL) {
+            bubble.appendChild(buildAttachment(msg, id, convoId, archived));
+          }
+        }
+
+        const timeRow = document.createElement("div");
+        timeRow.className = "msg-time-row";
+        const time = document.createElement("span");
+        time.className = "msg-time";
+        time.textContent = formatTime(msg.createdAt);
+        timeRow.appendChild(time);
+
+        if (mine && !msg.deleted && !archived) {
+          const ticks = document.createElement("span");
+          const delivered = (msg.deliveredTo || []).length > 0;
+          const read = (msg.readBy || []).length > 0;
+          ticks.className = "msg-ticks " + (read ? "read" : delivered ? "delivered" : "sent");
+          ticks.textContent = delivered || read ? "✓✓" : "✓";
+          ticks.title = read ? "Read" : delivered ? "Delivered" : "Sent";
+          timeRow.appendChild(ticks);
+        }
+        bubble.appendChild(timeRow);
+
+        inner.appendChild(bubble);
+        wrap.appendChild(inner);
+        row.appendChild(wrap);
+
+        if (!archived && !msg.deleted) {
+          const actions = document.createElement("div");
+          actions.className = "msg-actions";
+
+          const replyBtn = document.createElement("button");
+          replyBtn.type = "button";
+          replyBtn.textContent = "↩ Reply";
+          replyBtn.addEventListener("click", () => setReplyTarget(id, msg));
+          actions.appendChild(replyBtn);
+
+          if (!mine && msg.text) {
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.textContent = "📋 Copy";
+            copyBtn.addEventListener("click", () => {
+              navigator.clipboard?.writeText(msg.text).then(() => {
+                copyBtn.textContent = "Copied!";
+                setTimeout(() => { copyBtn.textContent = "📋 Copy"; }, 1200);
+              });
+            });
+            const speakBtn = document.createElement("button");
+            speakBtn.type = "button";
+            speakBtn.textContent = "🔊 Speak";
+            speakBtn.addEventListener("click", () => {
+              if (!("speechSynthesis" in window)) return;
+              window.speechSynthesis.cancel();
+              window.speechSynthesis.speak(new SpeechSynthesisUtterance(msg.text));
+            });
+            actions.append(copyBtn, speakBtn);
+          }
+
+          if (!mine) {
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.textContent = "🗑️ Remove";
+            removeBtn.title = "Remove from this device only";
+            removeBtn.addEventListener("click", () => {
+              if (confirm("Remove this message from this device? Other people keep their copy.")) removeLocalMessage(convoId, id);
+            });
+            actions.appendChild(removeBtn);
+          }
+
+          if (mine) {
+            const editable = withinEditWindow(msg) && !!msg.text && !msg.fileURL && !msg.media;
+            if (editable) {
+              const editBtn = document.createElement("button");
+              editBtn.type = "button";
+              editBtn.textContent = "✏️ Edit";
+              editBtn.addEventListener("click", () => startEditingMessage(bubble, id, msg, convoId));
+              actions.appendChild(editBtn);
+            }
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.textContent = "🗑️ Delete";
+            deleteBtn.addEventListener("click", () => deleteMessage(id, convoId));
+            actions.appendChild(deleteBtn);
+          }
+
+          row.appendChild(actions);
+          attachSwipeToReply(inner, wrap, msg, id);
+        }
+
+        feedInner.appendChild(row);
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes) return "";
+        const units = ["B", "KB", "MB", "GB"];
+        let i = 0, n = bytes;
+        while (n >= 1024 && i < units.length - 1) { n /= 1024; i += 1; }
+        return n.toFixed(n < 10 && i > 0 ? 1 : 0) + " " + units[i];
+      }
+
+      function formatTime(ts) {
+        if (!ts) return "sending…";
+        const d = ts.toDate ? ts.toDate() : new Date(millisOf(ts));
+        const now = new Date();
+        const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        if (d.toDateString() === now.toDateString()) return time;
+        return d.toLocaleDateString([], { month: "short", day: "numeric" }) + ", " + time;
+      }
+
+      composerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!currentConvoId) return;
+        const text = messageInput.value.trim();
+        if (!text) return;
+        messageInput.value = "";
+        autoResize();
+        const payload = { text };
+        if (replyTarget) payload.replyTo = { ...replyTarget };
+        clearReplyTarget();
+        await sendMessage(payload);
+      });
+
+      messageInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          composerForm.requestSubmit();
+        }
+      });
+
+      function autoResize() {
+        messageInput.style.height = "auto";
+        messageInput.style.height = Math.min(messageInput.scrollHeight, 140) + "px";
+      }
+      messageInput.addEventListener("input", autoResize);
+
+      attachBtn.addEventListener("click", () => {
+        if (currentConvoId) fileInput.click();
+      });
+
+      fileInput.addEventListener("change", async () => {
+        const picked = fileInput.files[0];
+        fileInput.value = "";
+        if (!picked || !currentConvoId) return;
+        const convoId = currentConvoId;
+        const flash = (text, ms = 3500) => {
+          uploadStatus.hidden = false;
+          uploadStatus.textContent = text;
+          if (ms) setTimeout(() => { uploadStatus.hidden = true; }, ms);
+        };
+        if (!navigator.onLine) { flash("You're offline — connect to send files."); return; }
+        if (!localDB) { flash("This browser blocked local storage, so files can't be sent."); return; }
+        try {
+          flash("Preparing " + picked.name + "…", 0);
+          const file = await compressImageIfNeeded(picked);
+          if (file.size === 0) { flash("That file is empty."); return; }
+          if (file.size > MAX_FILE_BYTES) { flash("That file is too big (" + formatBytes(MAX_FILE_BYTES) + " max)."); return; }
+          await sendMediaFile(convoId, file);
+          uploadStatus.hidden = true;
+        } catch (err) {
+          console.error("File send failed:", err);
+          flash(friendlyUploadError(err), 5000);
+        }
+      });
+
+      // Voice-to-text
+      const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognizer = null, listening = false;
+      if (SpeechRecognitionCtor) {
+        micBtn.hidden = false;
+        recognizer = new SpeechRecognitionCtor();
+        recognizer.continuous = true;
+        recognizer.interimResults = true;
+        let baseText = "";
+        recognizer.addEventListener("start", () => {
+          listening = true;
+          micBtn.classList.add("is-listening");
+          baseText = messageInput.value;
+        });
+        recognizer.addEventListener("result", (e) => {
+          let finalTxt = "", interimTxt = "";
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const r = e.results[i];
+            if (r.isFinal) finalTxt += r[0].transcript;
+            else interimTxt += r[0].transcript;
+          }
+          messageInput.value = (baseText + " " + finalTxt + interimTxt).trim();
+          if (finalTxt) baseText = messageInput.value;
+          autoResize();
+        });
+        recognizer.addEventListener("end", () => { listening = false; micBtn.classList.remove("is-listening"); });
+        recognizer.addEventListener("error", () => { listening = false; micBtn.classList.remove("is-listening"); });
+        micBtn.addEventListener("click", () => {
+          if (!currentConvoId) return;
+          if (listening) recognizer.stop();
+          else recognizer.start();
+        });
+      }
+
+      // =====================================================================
+      //  Backup: export / import / restore from file
+      //  Backup format "the-commons" v2:
+      //    { app, version, exportedAt, exportedBy, includesMedia, chats:[...], media:[...] }
+      //  Older v1 files (a bare message list) can still be imported.
+      //  Imports are saved on THIS device (IndexedDB) only — nothing is uploaded to Firestore,
+      //  so no rules changes and no write quota are used.
+      // =====================================================================
+      const BACKUP_APP = "the-commons";
+      const BACKUP_VERSION = 2;
+      const SAFE_IMAGE_MIME = /^image\/(png|jpe?g|gif|webp|bmp|avif|heic|heif)$/i;
+      const SAFE_VIDEO_MIME = /^video\/(mp4|webm|ogg|quicktime|x-matroska|3gpp)$/i;
+      let pendingImport = [];
+      let toastTimer = null;
+      let dragDepth = 0;
+
+      function toast(text) {
+        uploadStatus.textContent = text;
+        uploadStatus.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { uploadStatus.hidden = true; }, 7000);
+      }
+      function setStatus(el, text) { el.hidden = !text; el.textContent = text || ""; }
+
+      function isImportedOnly(id) { return importedConvos.has(id) && !convoMetaMap.has(id); }
+      function saveImportedConvos() {
+        dbPut("kv", { key: "importedConvos", value: plain(Array.from(importedConvos.entries())) }).catch(() => {});
+      }
+      function memberNameFor(uid, convo) {
+        if (currentUser && uid === currentUser.uid) return currentUser.displayName || currentUser.email || "";
+        const u = usersMap.get(uid);
+        if (u && u.displayName) return u.displayName;
+        return (convo && convo.memberNames && convo.memberNames[uid]) || "";
+      }
+      function blobToB64(blob) {
+        return new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(String(r.result).split(",")[1] || "");
+          r.onerror = () => rej(r.error);
+          r.readAsDataURL(blob);
+        });
+      }
+      function b64ToBlob(b64, mime) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Blob([bytes], { type: mime });
+      }
+      function bulkPut(store, rows) {
+        return new Promise((resolve, reject) => {
+          if (!localDB || !rows.length) return resolve();
+          try {
+            const t = localDB.transaction(store, "readwrite");
+            const st = t.objectStore(store);
+            rows.forEach((r) => st.put(r));
+            t.oncomplete = () => resolve();
+            t.onerror = t.onabort = () => reject(t.error);
+          } catch (e) { reject(e); }
+        });
+      }
+      function slugify(s) { return (s || "chat").replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").toLowerCase() || "chat"; }
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }
+
+      // ---------------------------- Export ----------------------------
+      function exportScopeIds() {
+        if (expScopeAll.checked) return Array.from(new Set([...convoMetaMap.keys(), ...importedConvos.keys()]));
+        return currentConvoId ? [currentConvoId] : [];
+      }
+      async function refreshExportInfo() {
+        const ids = exportScopeIds();
+        let count = 0, bytes = 0;
+        for (const id of ids) {
+          const local = await getLocal(id);
+          local.forEach((r) => {
+            if (r.hidden || !r.data || !r.data.media || r.data.deleted) return;
+            if (blobKeys.has(r.key)) { count++; bytes += Number(r.data.media.size) || 0; }
+          });
+        }
+        expMedia.disabled = !count;
+        if (!count) expMedia.checked = false;
+        expMediaInfo.textContent = count
+          ? count + " file" + (count > 1 ? "s" : "") + " saved on this device (about " + formatBytes(bytes) + ")"
+          : "No saved files in this selection";
+      }
+      function syncExportOptions() {
+        const serverOk = !expScopeAll.checked && !!currentConvoId && convoMetaMap.has(currentConvoId) && navigator.onLine;
+        expServerRow.hidden = !serverOk;
+        refreshExportInfo();
+      }
+      function openExportModal(scope) {
+        const canThis = !!currentConvoId;
+        expScopeThis.disabled = !canThis;
+        expThisLabel.textContent = canThis ? roomTitle.textContent : "Pick a chat first";
+        (scope === "this" && canThis ? expScopeThis : expScopeAll).checked = true;
+        setStatus(expStatus, "");
+        expGoBtn.disabled = false;
+        exportModal.classList.remove("hidden");
+        syncExportOptions();
+      }
+      expScopeThis.addEventListener("change", syncExportOptions);
+      expScopeAll.addEventListener("change", syncExportOptions);
+
+      // Everything on this device for one chat, plus (optionally) older messages still on the server
+      async function collectChat(convoId, opts) {
+        const convo = convoMetaMap.get(convoId) || importedConvos.get(convoId) || {};
+        const local = await getLocal(convoId);
+        const msgs = new Map();
+        local.forEach((r) => { if (!r.hidden && r.data) msgs.set(r.id, r.data); });
+        if (opts.server && convoMetaMap.has(convoId)) {
+          try {
+            const q = query(collection(db, "conversations", convoId, "messages"), orderBy("createdAt", "desc"), limit(5000));
+            const snap = await withTimeout(getDocs(q), 15000);
+            snap.forEach((d) => {
+              const rec = local.get(d.id);
+              if (rec && rec.hidden) return; // you removed it from this device
+              msgs.set(d.id, d.data({ serverTimestamps: "estimate" }));
+            });
+          } catch (e) { console.warn("Server history unavailable; exporting what is on this device.", e); }
+        }
+        const list = Array.from(msgs.entries()).map(([id, data]) => ({ id, data }));
+        list.sort((a, b) => millisOf(a.data.createdAt) - millisOf(b.data.createdAt));
+        const members = convo.members || [];
+        const memberNames = {};
+        members.forEach((u) => { const n = memberNameFor(u, convo); if (n) memberNames[u] = n; });
+        return {
+          id: convoId,
+          title: convoTitle(convoId, convo),
+          type: convo.type === "imported" ? (convo.origType || "dm") : (convo.type || "dm"),
+          createdBy: convo.createdBy || null,
+          members,
+          memberNames,
+          messages: list.map((m) => ({ id: m.id, data: plain(m.data) }))
+        };
+      }
+
+      async function doExport() {
+        const ids = exportScopeIds();
+        if (!ids.length) { setStatus(expStatus, "There are no chats to export yet."); return; }
+        const includeMedia = expMedia.checked && !expMedia.disabled;
+        const server = !expServerRow.hidden && expServer.checked;
+        expGoBtn.disabled = true;
+        try {
+          const chats = [];
+          for (let i = 0; i < ids.length; i++) {
+            setStatus(expStatus, "Collecting chat " + (i + 1) + " of " + ids.length + "…");
+            chats.push(await collectChat(ids[i], { server }));
+          }
+          const head = {
+            app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: new Date().toISOString(),
+            exportedBy: { uid: currentUser.uid, name: currentUser.displayName || currentUser.email || "" },
+            includesMedia: includeMedia, chats
+          };
+          // Stream the (possibly huge) media section in pieces so we never build one giant string
+          const parts = [JSON.stringify(head).slice(0, -1) + ',"media":['];
+          let first = true, n = 0, packed = 0;
+          if (includeMedia) {
+            const todo = [];
+            chats.forEach((c) => c.messages.forEach((m) => {
+              const key = c.id + "/" + m.id;
+              if (m.data.media && !m.data.deleted && blobKeys.has(key)) todo.push(key);
+            }));
+            for (const key of todo) {
+              setStatus(expStatus, "Packing files " + (++n) + " of " + todo.length + "…");
+              const rec = await dbGet("blobs", key).catch(() => null);
+              if (!rec || !rec.blob) continue;
+              const b64 = await blobToB64(rec.blob);
+              parts.push((first ? "" : ",") + JSON.stringify({
+                key, name: rec.name || "", mime: rec.mime || rec.blob.type || "", size: rec.size || rec.blob.size, b64
+              }));
+              first = false;
+              packed++;
+            }
+          }
+          parts.push("]}");
+          const blob = new Blob(parts, { type: "application/json" });
+          const stamp = new Date().toISOString().slice(0, 10);
+          const base = chats.length === 1 ? "commons-" + slugify(chats[0].title) : "commons-backup-all-chats";
+          downloadBlob(blob, base + "-" + stamp + ".json");
+          const msgCount = chats.reduce((s, c) => s + c.messages.length, 0);
+          exportModal.classList.add("hidden");
+          toast("Exported " + chats.length + " chat" + (chats.length > 1 ? "s" : "") + " (" + msgCount + " messages" + (packed ? ", " + packed + " files" : "") + ").");
+        } catch (err) {
+          console.error(err);
+          setStatus(expStatus, "Couldn't create the backup. If it has lots of files, try again without them.");
+        } finally {
+          expGoBtn.disabled = false;
+        }
+      }
+      expGoBtn.addEventListener("click", doExport);
+      exportBtn.addEventListener("click", () => openExportModal("this"));
+      backupAllBtn.addEventListener("click", () => { closeSidebarOnMobile(); openExportModal("all"); });
+
+      // ---------------------------- Import ----------------------------
+      function normalizeDates(data, fallbackMs) {
+        ["createdAt", "editedAt", "updatedAt", "deletedAt"].forEach((k) => {
+          const v = data[k];
+          if (v instanceof Timestamp) return;
+          if (typeof v === "string") {
+            const ms = Date.parse(v);
+            data[k] = Timestamp.fromMillis(isNaN(ms) ? fallbackMs : ms);
+          } else if (typeof v === "number") {
+            data[k] = Timestamp.fromMillis(v);
+          } else if (v && typeof v === "object" && typeof v.seconds === "number") {
+            data[k] = new Timestamp(v.seconds, v.nanoseconds || 0);
+          } else if (k === "createdAt") {
+            data[k] = Timestamp.fromMillis(fallbackMs);
+          }
+        });
+        return data;
+      }
+      // Backup files can come from anywhere, so keep only safe shapes
+      function sanitizeMessage(data) {
+        if (typeof data.fileURL === "string" && !/^https?:\/\//i.test(data.fileURL)) delete data.fileURL;
+        if (data.media && typeof data.media === "object") {
+          const k = data.media.kind;
+          data.media.kind = (k === "image" || k === "video") ? k : "file";
+          data.media.chunks = Number(data.media.chunks) || 0;
+        } else {
+          delete data.media;
+        }
+        if (typeof data.uid !== "string") data.uid = "unknown";
+        return data;
+      }
+
+      function parseBackup(text) {
+        let parsed;
+        try { parsed = JSON.parse(text); } catch (e) { throw new Error("not-json"); }
+        const media = new Map();
+        let rawChats = [];
+        let exportedMs = Date.now();
+        if (parsed && parsed.app === BACKUP_APP && Array.isArray(parsed.chats)) {
+          exportedMs = Date.parse(parsed.exportedAt) || exportedMs;
+          rawChats = parsed.chats;
+          (Array.isArray(parsed.media) ? parsed.media : []).forEach((m) => {
+            if (m && typeof m.key === "string" && typeof m.b64 === "string") media.set(m.key, m);
+          });
+        } else if (Array.isArray(parsed) || (parsed && Array.isArray(parsed.messages))) {
+          // v1 file: just a list of messages
+          const msgs = Array.isArray(parsed) ? parsed : parsed.messages;
+          exportedMs = (parsed && Date.parse(parsed.exportedAt)) || exportedMs;
+          rawChats = [{ id: parsed.convoId || null, title: parsed.title || "Imported chat", messages: msgs }];
+        } else {
+          throw new Error("unrecognised");
+        }
+        const chats = [];
+        let skipped = 0;
+        rawChats.forEach((c) => {
+          if (!c || !Array.isArray(c.messages)) return;
+          const msgs = [];
+          c.messages.forEach((m, i) => {
+            if (!m || typeof m.id !== "string" || !m.id || m.id.includes("/") || !m.data || typeof m.data !== "object") { skipped++; return; }
+            const data = sanitizeMessage(normalizeDates(revive(m.data), exportedMs - (c.messages.length - i) * 1000));
+            msgs.push({ id: m.id, data });
+          });
+          if (!msgs.length) return;
+          msgs.sort((a, b) => millisOf(a.data.createdAt) - millisOf(b.data.createdAt));
+          chats.push({
+            id: (typeof c.id === "string" && c.id && !c.id.includes("/")) ? c.id : null,
+            title: String(c.title || "Imported chat").slice(0, 80),
+            type: ["dm", "group", "ai"].includes(c.type) ? c.type : "dm",
+            members: Array.isArray(c.members) ? c.members.filter((u) => typeof u === "string") : [],
+            memberNames: (c.memberNames && typeof c.memberNames === "object") ? c.memberNames : {},
+            messages: msgs
+          });
+        });
+        if (!chats.length) throw new Error("empty");
+        return { chats, media, skipped };
+      }
+
+      async function handleImportFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length || !currentUser) return;
+        const jsons = files.filter((f) => /\.json$/i.test(f.name) || f.type === "application/json");
+        if (!jsons.length) { alert("Choose a Commons backup file (.json)."); return; }
+        pendingImport = [];
+        let skipped = 0;
+        const bad = [];
+        for (const f of jsons) {
+          try {
+            const parsed = parseBackup(await f.text());
+            skipped += parsed.skipped;
+            parsed.chats.forEach((chat) => pendingImport.push({ chat, media: parsed.media, file: f.name }));
+          } catch (e) { bad.push(f.name); }
+        }
+        if (!pendingImport.length) { alert("That file doesn't look like a valid Commons backup."); return; }
+        // Old single-chat files have no chat id: merge them into the open chat, otherwise make an archive
+        pendingImport.forEach((entry, i) => {
+          if (!entry.chat.id) {
+            entry.chat.id = (currentConvoId && convoMetaMap.has(currentConvoId))
+              ? currentConvoId
+              : "imported-" + Date.now().toString(36) + i;
+          }
+        });
+        showImportModal(skipped, bad, jsons.length);
+      }
+
+      function showImportModal(skipped, bad, fileCount) {
+        impList.innerHTML = "";
+        pendingImport.forEach((entry, i) => {
+          const c = entry.chat;
+          const files = c.messages.filter((m) => m.data.media && entry.media.has(c.id + "/" + m.id)).length;
+          const li = document.createElement("li");
+          const lbl = document.createElement("label");
+          lbl.className = "user-pick-item";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = true;
+          cb.dataset.idx = String(i);
+          const txt = document.createElement("span");
+          txt.className = "upn";
+          txt.textContent = c.title + " — " + c.messages.length + " message" + (c.messages.length === 1 ? "" : "s")
+            + (files ? ", " + files + " file" + (files === 1 ? "" : "s") : "")
+            + (convoMetaMap.has(c.id) ? " · merges into your chat" : " · saved as a read-only archive");
+          lbl.append(cb, txt);
+          li.appendChild(lbl);
+          impList.appendChild(li);
+        });
+        let sum = "Found " + pendingImport.length + " chat" + (pendingImport.length === 1 ? "" : "s") + " in " + fileCount + " file" + (fileCount === 1 ? "" : "s") + ".";
+        if (skipped) sum += " " + skipped + " unreadable message" + (skipped === 1 ? " was" : "s were") + " skipped.";
+        if (bad.length) sum += " Couldn't read: " + bad.join(", ") + ".";
+        impSummary.textContent = sum;
+        setStatus(impStatus, "");
+        impGoBtn.disabled = false;
+        importModal.classList.remove("hidden");
+      }
+
+      async function performImport() {
+        const picked = Array.from(impList.querySelectorAll("input:checked")).map((cb) => pendingImport[Number(cb.dataset.idx)]);
+        if (!picked.length) { setStatus(impStatus, "Pick at least one chat."); return; }
+        if (!localDB) { setStatus(impStatus, "This browser blocked local storage, so imports can't be saved here."); return; }
+        impGoBtn.disabled = true;
+        let msgTotal = 0, fileTotal = 0;
+        const doneIds = [];
+        try {
+          for (const entry of picked) {
+            const c = entry.chat;
+            const convoId = c.id;
+            setStatus(impStatus, "Importing “" + c.title + "”…");
+            const local = await getLocal(convoId);
+
+            // Chats you're no longer in (or from another account) become read-only archives in the sidebar
+            if (!convoMetaMap.has(convoId)) {
+              const last = c.messages[c.messages.length - 1];
+              const prev = importedConvos.get(convoId);
+              const lastMs = millisOf(last.data.createdAt);
+              const keepPrev = prev && prev.lastMessageAt && millisOf(prev.lastMessageAt) > lastMs;
+              const snippet = last.data.text || (last.data.media ? "📎 " + (last.data.media.name || "File") : "");
+              importedConvos.set(convoId, {
+                type: "imported", origType: c.type, name: c.title, members: c.members, memberNames: c.memberNames,
+                importedAt: Timestamp.now(),
+                lastMessageAt: keepPrev ? prev.lastMessageAt : last.data.createdAt,
+                lastMessage: keepPrev ? prev.lastMessage : String(snippet).slice(0, 80)
+              });
+            }
+
+            // Messages: a live copy already on this device always wins
+            const rows = [];
+            for (const m of c.messages) {
+              const ex = local.get(m.id);
+              if (ex && !ex.hidden && !ex.imported) continue;
+              const key = convoId + "/" + m.id;
+              local.set(m.id, { key, convoId, id: m.id, hidden: false, imported: true, data: m.data });
+              rows.push({ key, convoId, id: m.id, hidden: false, imported: true, data: plain(m.data) });
+            }
+            await bulkPut("messages", rows);
+            msgTotal += rows.length;
+
+            // Files (photos, videos, documents)
+            let k = 0;
+            for (const m of c.messages) {
+              const key = convoId + "/" + m.id;
+              const item = entry.media.get(key);
+              if (!item || m.data.deleted || !m.data.media || blobKeys.has(key)) continue;
+              setStatus(impStatus, "Importing “" + c.title + "” — file " + (++k) + "…");
+              try {
+                const kind = m.data.media.kind;
+                const mime = (kind === "image" && SAFE_IMAGE_MIME.test(item.mime || "")) ? item.mime
+                  : (kind === "video" && SAFE_VIDEO_MIME.test(item.mime || "")) ? item.mime
+                  : "application/octet-stream";
+                const blob = b64ToBlob(item.b64, mime);
+                await dbPut("blobs", {
+                  key, convoId, id: m.id, blob,
+                  name: String(item.name || m.data.media.name || "file").slice(0, 200), size: blob.size, mime
+                });
+                blobKeys.add(key);
+                const old = blobUrls.get(key);
+                if (old) { try { URL.revokeObjectURL(old); } catch (e) {} blobUrls.delete(key); }
+                fileTotal++;
+              } catch (e) { console.warn("Couldn't import file", key, e); }
+            }
+            doneIds.push(convoId);
+          }
+          saveImportedConvos();
+          renderChatList();
+          if (currentConvoId && doneIds.includes(currentConvoId)) renderFeed(currentConvoId, lastLiveMsgsByConvo.get(currentConvoId) || []);
+          importModal.classList.add("hidden");
+          toast("Imported " + msgTotal + " message" + (msgTotal === 1 ? "" : "s") + (fileTotal ? " and " + fileTotal + " file" + (fileTotal === 1 ? "" : "s") : "") + " onto this device.");
+          if (doneIds.length === 1 && isImportedOnly(doneIds[0])) selectConversation(doneIds[0]);
+        } catch (err) {
+          console.error(err);
+          setStatus(impStatus, "Import stopped part-way. Nothing was lost — you can try again.");
+        } finally {
+          impGoBtn.disabled = false;
+        }
+      }
+      impGoBtn.addEventListener("click", performImport);
+
+      importBtn.addEventListener("click", () => importFileInput.click());
+      restoreBtn.addEventListener("click", () => { closeSidebarOnMobile(); importFileInput.click(); });
+      importFileInput.addEventListener("change", () => {
+        const files = Array.from(importFileInput.files || []);
+        importFileInput.value = "";
+        handleImportFiles(files);
+      });
+
+      // Drag a backup file anywhere onto the window to load it
+      const dragHasFiles = (e) => !!e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+      window.addEventListener("dragenter", (e) => { if (!currentUser || !dragHasFiles(e)) return; dragDepth++; dropOverlay.classList.add("show"); });
+      window.addEventListener("dragleave", (e) => { if (!dragHasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) dropOverlay.classList.remove("show"); });
+      window.addEventListener("dragover", (e) => { if (dragHasFiles(e)) e.preventDefault(); });
+      window.addEventListener("drop", (e) => {
+        if (!dragHasFiles(e)) return;
+        e.preventDefault();
+        dragDepth = 0;
+        dropOverlay.classList.remove("show");
+        if (currentUser) handleImportFiles(Array.from(e.dataTransfer.files));
+      });
+
+      // Remove an imported archive chat from this device (your backup file is untouched)
+      removeImportedBtn.addEventListener("click", async () => {
+        const id = currentConvoId;
+        if (!id || !isImportedOnly(id)) return;
+        if (!confirm("Remove this imported chat and its files from this device? Your backup file isn't affected.")) return;
+        const rows = (await dbByConvo(id).catch(() => null)) || [];
+        for (const r of rows) await dbDel("messages", r.key).catch(() => {});
+        for (const key of Array.from(blobKeys)) { if (key.startsWith(id + "/")) await purgeLocalBlob(key); }
+        localMsgsCache.delete(id);
+        localLoaders.delete(id);
+        lastLiveMsgsByConvo.delete(id);
+        importedConvos.delete(id);
+        saveImportedConvos();
+        currentConvoId = null;
+        resetRoomHeader();
+        renderChatList();
+      });
+
+      async function sendMessage(payload, opts = {}) {
+        const user = currentUser;
+        const convoId = opts.convoId || currentConvoId;
+        if (!user || !convoId || isImportedOnly(convoId)) return;
+        const data = {
+          uid: user.uid,
+          displayName: user.displayName || user.email,
+          createdAt: serverTimestamp(),
+          deliveredTo: [],
+          readBy: [],
+          ...payload
+        };
+        try {
+          if (opts.msgId) await setDoc(doc(db, "conversations", convoId, "messages", opts.msgId), data);
+          else await addDoc(collection(db, "conversations", convoId, "messages"), data);
+          const preview = payload.text ? payload.text : (payload.kind === "image" ? "📷 Photo" : payload.kind === "video" ? "🎞️ Video" : "📄 " + (payload.fileName || "File"));
+          const convo = convoMetaMap.get(convoId);
+          const others = ((convo && convo.members) || []).filter((m) => m !== user.uid);
+          const unreadBump = {};
+          others.forEach((uid) => { unreadBump[`unread.${uid}`] = increment(1); });
+          await updateDoc(doc(db, "conversations", convoId), {
+            lastMessage: preview.slice(0, 120),
+            lastMessageAt: serverTimestamp(),
+            lastMessageSenderUid: user.uid,
+            ...unreadBump
+          });
+
+          // Trigger Gemini AI if in dedicated AI chat OR if message starts with "@ai"
+          const isAiRoom = (convo && convo.type === "ai") || convoId.startsWith("ai_");
+          const text = (payload.text || "").trim();
+          const isMention = /^@ai\b/i.test(text);
+
+          if ((isAiRoom || isMention) && text) {
+            const prompt = isMention ? text.replace(/^@ai\b/i, "").trim() : text;
+            if (!prompt) return;
+
+            roomSub.textContent = "✨ Commons AI is thinking…";
+
+            const recent = (lastLiveMsgsByConvo.get(convoId) || [])
+              .slice(-10)
+              .filter((m) => m.data && m.data.text && !m.data.deleted)
+              .map((m) => `${m.data.displayName || "User"}: ${m.data.text}`)
+              .join("\n");
+
+            const fullPrompt = `You are Commons AI, a helpful assistant inside "The Commons" messaging app. Keep replies concise and friendly.\n\nRecent chat context:\n${recent}\n\nUser request: ${prompt}`;
+
+            try {
+              const aiReply = await window.askAI(fullPrompt);
+
+              await addDoc(collection(db, "conversations", convoId, "messages"), {
+                uid: "commons-ai",
+                displayName: "✨ Commons AI",
+                text: aiReply,
+                createdAt: serverTimestamp(),
+                deliveredTo: [user.uid],
+                readBy: []
+              });
+
+              await updateDoc(doc(db, "conversations", convoId), {
+                lastMessage: aiReply.slice(0, 120),
+                lastMessageAt: serverTimestamp(),
+                lastMessageSenderUid: "commons-ai"
+              });
+            } catch (aiErr) {
+              console.error("AI error:", aiErr);
+              alert("Commons AI couldn't reply: " + (aiErr.message || aiErr));
+            } finally {
+              applyRoomHeader(convoId);
+            }
+          }
+        } catch (err) {
+          console.error("Message/AI error:", err);
+          applyRoomHeader(convoId);
+          if (opts.rethrow) throw err;
+        }
+      }
+
+      newDmBtn.addEventListener("click", () => {
+        dmSearch.value = "";
+        renderDmUserList();
+        dmModal.classList.remove("hidden");
+        dmSearch.focus();
+      });
+      dmSearch.addEventListener("input", renderDmUserList);
+
+      function renderDmUserList() {
+        if (!currentUser) return;
+        const term = dmSearch.value.trim().toLowerCase();
+        dmUserList.innerHTML = "";
+        const matches = Array.from(usersMap.entries()).filter(([uid, u]) => {
+          if (uid === currentUser.uid) return false;
+          if (!term) return true;
+          return (u.displayName || "").toLowerCase().includes(term) || (u.email || "").toLowerCase().includes(term);
+        });
+        if (matches.length === 0) {
+          const p = document.createElement("p");
+          p.className = "modal-empty";
+          p.textContent = "No one found.";
+          dmUserList.appendChild(p);
+          return;
+        }
+        matches.forEach(([uid, u]) => {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "user-pick-item";
+          const avatar = document.createElement("span");
+          avatar.className = "avatar";
+          avatar.textContent = initialsFor(u.displayName);
+          const dot = document.createElement("span");
+          dot.className = "status-dot" + (isOnline(uid) ? " online" : "");
+          avatar.appendChild(dot);
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "upn";
+          nameSpan.textContent = u.displayName || u.email || "Someone";
+          btn.append(avatar, nameSpan);
+          btn.addEventListener("click", async () => {
+            dmModal.classList.add("hidden");
+            await startDm(uid);
+          });
+          li.appendChild(btn);
+          dmUserList.appendChild(li);
+        });
+      }
+
+      async function startDm(otherUid) {
+        const id = [currentUser.uid, otherUid].sort().join("_");
+        const convoRef = doc(db, "conversations", id);
+        try {
+          await setDoc(convoRef, {
+            type: "dm",
+            members: [currentUser.uid, otherUid]
+          }, { merge: true });
+        } catch (err) {
+          return;
+        }
+        selectConversation(id);
+        closeSidebarOnMobile();
+      }
+
+      document.getElementById("newAiBtn").addEventListener("click", async () => {
+        if (!currentUser) return;
+        const aiConvoId = `ai_${currentUser.uid}`;
+        await setDoc(doc(db, "conversations", aiConvoId), {
+          type: "ai",
+          name: "✨ Commons AI",
+          members: [currentUser.uid]
+        }, { merge: true });
+        selectConversation(aiConvoId);
+        closeSidebarOnMobile();
+      });
+
+      let selectedGroupMembers = new Set();
+      newGroupBtn.addEventListener("click", () => {
+        groupNameInput.value = "";
+        groupSearch.value = "";
+        groupAllowAddToggle.checked = true;
+        groupError.hidden = true;
+        selectedGroupMembers = new Set();
+        renderGroupUserList();
+        groupModal.classList.remove("hidden");
+        groupNameInput.focus();
+      });
+      groupSearch.addEventListener("input", renderGroupUserList);
+
+      function renderGroupUserList() {
+        if (!currentUser) return;
+        const term = groupSearch.value.trim().toLowerCase();
+        groupUserList.innerHTML = "";
+        const matches = Array.from(usersMap.entries()).filter(([uid, u]) => {
+          if (uid === currentUser.uid) return false;
+          if (!term) return true;
+          return (u.displayName || "").toLowerCase().includes(term) || (u.email || "").toLowerCase().includes(term);
+        });
+        if (matches.length === 0) {
+          const p = document.createElement("p");
+          p.className = "modal-empty";
+          p.textContent = "No one found.";
+          groupUserList.appendChild(p);
+          return;
+        }
+        matches.forEach(([uid, u]) => {
+          const li = document.createElement("li");
+          const label = document.createElement("label");
+          label.className = "user-pick-item";
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = selectedGroupMembers.has(uid);
+          checkbox.addEventListener("change", () => {
+            if (checkbox.checked) selectedGroupMembers.add(uid);
+            else selectedGroupMembers.delete(uid);
+          });
+          const avatar = document.createElement("span");
+          avatar.className = "avatar";
+          avatar.textContent = initialsFor(u.displayName);
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "upn";
+          nameSpan.textContent = u.displayName || u.email || "Someone";
+          label.append(checkbox, avatar, nameSpan);
+          li.appendChild(label);
+          groupUserList.appendChild(li);
+        });
+      }
+
+      createGroupBtn.addEventListener("click", async () => {
+        const name = groupNameInput.value.trim();
+        const allowMembersAdd = groupAllowAddToggle.checked;
+        groupError.hidden = true;
+        if (!name) {
+          groupError.textContent = "Give the group a name.";
+          groupError.hidden = false;
+          return;
+        }
+        if (selectedGroupMembers.size === 0) {
+          groupError.textContent = "Pick at least one person to add.";
+          groupError.hidden = false;
+          return;
+        }
+        const members = Array.from(selectedGroupMembers);
+        members.push(currentUser.uid);
+        createGroupBtn.disabled = true;
+        try {
+          const docRef = await addDoc(collection(db, "conversations"), {
+            type: "group",
+            name,
+            members,
+            allowMembersAdd,
+            createdBy: currentUser.uid,
+            createdAt: serverTimestamp(),
+            lastMessageAt: serverTimestamp(),
+            lastMessage: ""
+          });
+          groupModal.classList.add("hidden");
+          selectConversation(docRef.id);
+          closeSidebarOnMobile();
+        } catch (err) {
+          groupError.textContent = "Something went wrong. Try again.";
+          groupError.hidden = false;
+        } finally {
+          createGroupBtn.disabled = false;
+        }
+      });
+
+      // Add people to existing group
+      let selectedNewMembers = new Set();
+      addPeopleBtn.addEventListener("click", () => {
+        if (!currentConvoId || currentConvoType !== "group") return;
+        addPeopleSearch.value = "";
+        addPeopleError.hidden = true;
+        selectedNewMembers = new Set();
+        renderAddPeopleList();
+        addPeopleModal.classList.remove("hidden");
+        addPeopleSearch.focus();
+      });
+      addPeopleSearch.addEventListener("input", renderAddPeopleList);
+
+      function renderAddPeopleList() {
+        if (!currentUser || !currentConvoId) return;
+        const convo = convoMetaMap.get(currentConvoId);
+        const existingMembers = new Set((convo && convo.members) || []);
+        const term = addPeopleSearch.value.trim().toLowerCase();
+        addPeopleUserList.innerHTML = "";
+        const matches = Array.from(usersMap.entries()).filter(([uid, u]) => {
+          if (existingMembers.has(uid)) return false;
+          if (!term) return true;
+          return (u.displayName || "").toLowerCase().includes(term) || (u.email || "").toLowerCase().includes(term);
+        });
+        if (matches.length === 0) {
+          const p = document.createElement("p");
+          p.className = "modal-empty";
+          p.textContent = "No one left to add.";
+          addPeopleUserList.appendChild(p);
+          return;
+        }
+        matches.forEach(([uid, u]) => {
+          const li = document.createElement("li");
+          const label = document.createElement("label");
+          label.className = "user-pick-item";
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = selectedNewMembers.has(uid);
+          checkbox.addEventListener("change", () => {
+            if (checkbox.checked) selectedNewMembers.add(uid);
+            else selectedNewMembers.delete(uid);
+          });
+          const avatar = document.createElement("span");
+          avatar.className = "avatar";
+          avatar.textContent = initialsFor(u.displayName);
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "upn";
+          nameSpan.textContent = u.displayName || u.email || "Someone";
+          label.append(checkbox, avatar, nameSpan);
+          li.appendChild(label);
+          addPeopleUserList.appendChild(li);
+        });
+      }
+
+      confirmAddPeopleBtn.addEventListener("click", async () => {
+        if (!currentConvoId) return;
+        addPeopleError.hidden = true;
+        if (selectedNewMembers.size === 0) {
+          addPeopleError.textContent = "Pick at least one person to add.";
+          addPeopleError.hidden = false;
+          return;
+        }
+        confirmAddPeopleBtn.disabled = true;
+        try {
+          await updateDoc(doc(db, "conversations", currentConvoId), {
+            members: arrayUnion(...Array.from(selectedNewMembers))
+          });
+          addPeopleModal.classList.add("hidden");
+        } catch (err) {
+          addPeopleError.textContent = "Something went wrong. Try again.";
+          addPeopleError.hidden = false;
+        } finally {
+          confirmAddPeopleBtn.disabled = false;
+        }
+      });
+
+      // Group members modal & creator permissions
+      membersBtn.addEventListener("click", () => {
+        if (!currentConvoId || currentConvoType !== "group") return;
+        renderMembersList();
+        membersModal.classList.remove("hidden");
+      });
+
+      function renderMembersList() {
+        const convo = convoMetaMap.get(currentConvoId);
+        if (!convo) return;
+        const members = convo.members || [];
+        const amCreator = convo.createdBy === currentUser.uid;
+
+        allowMembersAddToggle.checked = convo.allowMembersAdd !== false;
+        allowMembersAddToggle.disabled = !amCreator;
+        allowMembersAddToggle.onchange = async () => {
+          if (!amCreator) return;
+          try {
+            await updateDoc(doc(db, "conversations", currentConvoId), {
+              allowMembersAdd: allowMembersAddToggle.checked
+            });
+          } catch (e) {}
+        };
+
+        membersList.innerHTML = "";
+        members.forEach((uid) => {
+          const li = document.createElement("li");
+          const row = document.createElement("div");
+          row.className = "member-row";
+
+          const avatar = document.createElement("span");
+          avatar.className = "avatar";
+          avatar.textContent = initialsFor(userName(uid));
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "upn";
+          nameSpan.textContent = userName(uid);
+
+          row.append(avatar, nameSpan);
+
+          if (uid === convo.createdBy) {
+            const tag = document.createElement("span");
+            tag.className = "member-tag";
+            tag.textContent = "Creator";
+            row.appendChild(tag);
+          } else if (amCreator) {
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "member-remove";
+            removeBtn.textContent = "Remove";
+            removeBtn.addEventListener("click", () => removeMember(uid));
+            row.appendChild(removeBtn);
+          }
+
+          li.appendChild(row);
+          membersList.appendChild(li);
+        });
+      }
+
+      async function removeMember(uid) {
+        if (!currentConvoId) return;
+        try {
+          await updateDoc(doc(db, "conversations", currentConvoId), {
+            members: arrayRemove(uid)
+          });
+          renderMembersList();
+        } catch (e) {}
+      }
+    }
+  </script>
+    <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.error("Service worker registration failed:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
