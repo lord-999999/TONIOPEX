@@ -159,7 +159,7 @@ footer{text-align:center}
   <main id="stage">
     <section class="pane show" id="home"><div class="bento" id="bento"></div></section>
   </main>
-  <footer>Made by Alamin Opemipo Abisiga (@lord-999999) and PALMEGA AI</footer>
+  <footer>Made by Alamin Opemipo Abisiga (<a href="https://lord-999999/lord-999999" target="_blank">@lord-999999</a>), Bello Maryam Tonica(<a href="https://www.youtube.com/Tonicab005">@Tonicab005 on Youtube</a>) and PALMEGA</footer>
 </div>
 
 <script>
@@ -221,12 +221,26 @@ const CATEGORIES = {
 
 
       
-  tools: { label:'Utilities & More', icon:'M14 6a4 4 0 005 5l-9 9-4-4 9-9z', apps:[
-    {id:'Html5 Code Editor', name:'HTML5 Editor', path:'apps/tools/html5_Editor.html', desc:'Split-screen offline HTML5 markup writer with HTML export.'},
-    {id:'tool-md', name:'Markdown Editor', path:'apps/tools/markdown.html', desc:'Split-screen offline Markdown writer with HTML export.'},
-    {id:'tool-calc', name:'Scientific Calculator', path:'apps/tools/calc.html', desc:'Offline math and unit converter.'}
+    tools: { label:'Utilities & More', icon:'M14 6a4 4 0 005 5l-9 9-4-4 9-9z', apps:[
+    {id:'Html5 Code Editor', name:'HTML5 Editor', path:'apps/tools/html5_Editor.html', desc:'An offline HTML5 editor you can use anytime, anywhere with an in-built console for mobiles.'},
+    {id:'logo forge encoder', name:'Logo Forge Encoder', path:'apps/tools/logo-forge-encoder.html', desc:'An offline SVG base64 encoder for icons and more.'},
+    {id:'logo forge', name:'Logo Forge', path:'apps/tools/logo-forge.html', desc:'An offline logo making tool.'},
+    {id:'tool-md', name:'Markdown Editor', path:'apps/tools/markdown.html', desc:'An offline Markdown editor you can use anytime, anywhere with an in-built console for mobiles.'},
+    {id:'tool-calc', name:'Scientific Calculator', path:'apps/tools/calc.html', desc:'An offline calculator with graphing abilities and 3D sandbox.'},
+    {id:'Gloo Strike Customiser', name:'Gloo Strike Customiser', path:'apps/tools/gloo-strike-character-customize.html', desc:"A tool that helps you customise your Gloo Strike character's face looks and more in both singleplayer and multiplayer modes!"}
+  ]},
+
+
+      
+
+   learning: { label:'Learning', icon:'M2 10l10-5 10 5-10 5zM6 12v5c3 3 9 3 12 0v-5', apps:[
+    {id:'code quest', name:'code quest', path:'apps/learn/code-quest.html', desc:'Interactive offline HTML tutorials, tags reference, and examples.'},
+    {id:'Learn html5', name:'Learn html5', path:'apps/learn/Learn_HTML5.html', desc:'Learn to write code in html5, take test, and unlock higher levels along the way'}
   ]}
 };
+
+
+      
 const APPS = Object.values(CATEGORIES).flatMap(c => c.apps.map(a => ({...a, cat:c})));
 const find = id => APPS.find(a => a.id === id);
 
