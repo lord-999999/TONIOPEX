@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Games Launcher</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --card-bg: #131b2e;
+            --card-border: #1e293b;
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.4);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.4);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #172038 0%, var(--bg-dark) 70%);
+            color: var(--text-main);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        /* Top Header & Back Button */
+        .header-bar {
+            width: 100%;
+            max-width: 960px;
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            font-size: 1rem;
+        }
+
+        /* Mode Selection Cards */
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .mode-card {
+            background: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 16px;
+            padding: 36px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            color: var(--text-main);
+        }
+
+        .mode-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        .mode-card.selected {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.12);
+            box-shadow: 0 0 25px var(--primary-glow);
+        }
+
+        .mode-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .mode-card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .mode-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Action Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-launch-mode {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            display: flex;
+            padding: 16px;
+            font-size: 1.1rem;
+            background: var(--success);
+            color: #fff;
+            box-shadow: 0 4px 20px var(--success-glow);
+        }
+
+        .btn-launch-mode:disabled {
+            background: #1e293b;
+            color: #64748b;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .btn-back {
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+        }
+
+        .btn-back:hover {
+            border-color: var(--primary);
+        }
+
+        /* Game Cards Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 20px;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-4px);
+            border-color: #334155;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #60a5fa;
+            background: rgba(59, 130, 246, 0.15);
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .game-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .game-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .card-actions .btn {
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #2563eb;
+        }
+
+        .btn-primary:disabled {
+            background: #1e293b;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid #334155;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-bar">
+        <button id="back-btn" class="btn btn-back hidden" onclick="backToChooseMode()">
+            ← Change Game Mode
+        </button>
+    </div>
+
+    <!-- Mode Selection View -->
+    <div id="mode-selection-page" class="container">
+        <h1 class="page-title">Game Launcher</h1>
+        <p class="page-subtitle">Select a mode below to browse available titles</p>
+
+        <div class="mode-grid">
+            <div id="card-online" class="mode-card" onclick="selectMode('online')">
+                <span class="mode-icon">🌐</span>
+                <h2>Online Games</h2>
+                <p>Multiplayer battles, rankings, and live play with friends.</p>
+            </div>
+
+            <div id="card-offline" class="mode-card" onclick="selectMode('offline')">
+                <span class="mode-icon">🎮</span>
+                <h2>Offline Games</h2>
+                <p>Single-player adventures, AI matches, and local 2-player fun.</p>
+            </div>
+        </div>
+
+        <button id="load-btn" class="btn btn-launch-mode" onclick="loadMode()" disabled>
+            Select a Mode First
+        </button>
+    </div>
+
+    <!-- Games Display View -->
+    <div id="games-page" class="container hidden">
+        <h1 id="games-page-title" class="page-title">Available Games</h1>
+        <p id="games-page-subtitle" class="page-subtitle">Choose a game to start playing</p>
+        <div id="games-container" class="games-grid"></div>
+    </div>
+          <!-- Fullscreen Game Modal -->
+    <div id="game-modal" class="hidden" style="position: fixed; inset: 0; background: #090d16; z-index: 9999; display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: #131b2e; border-bottom: 1px solid #1e293b;">
+            <span id="modal-game-title" style="font-weight: 700; font-size: 1.1rem; color: #f8fafc;">Playing Game</span>
+            <button class="btn btn-back" onclick="closeGameModal()" style="padding: 8px 16px; background: #ef4444; border: none; color: white;">
+                ✕ Close Game
+            </button>
+        </div>
+        <iframe id="game-frame" src="" style="flex: 1; width: 100%; border: none; background: #000;"></iframe>
+    </div>
+
+    <script>
+        let selectedMode = null;
+
+        const GAME_LIBRARY = {
+            offline: [
+                {
+                    name: 'QuizBlitz',
+                    category: 'Trivia • Singleplayer',
+                    desc: 'A fast-paced single-player quiz game that is sure to get your brain and neurons firing.',
+                    path: 'singleplayer/QuizBlitz.html',
+                    disableSameTab: false
+                },
+                {
+                    name: 'Loyalty',
+                    category: 'Action • Defense',
+                    desc: 'Features random enemies of varying difficulties spawning unpredictably. Protect the core and prove your LOYALTY!',
+                    path: 'singleplayer/loyalty.html',
+                    disableSameTab: false
+                },
+                {
+                    name: 'Chessy',
+                    category: 'Strategy • 1P / 2P',
+                    desc: 'Play against an intelligent AI offline or challenge your friends in local 2-player mode completely offline.',
+                    path: 'singleplayer/chessy.html',
+                    disableSameTab: false
+                },
+                {
+                    name: 'Gloo Strike',
+                    category: 'Shooter • Singleplayer',
+                    desc: 'Third-person shooter with cool perks and accessories. All progress transfers seamlessly to Gloo Strike Multiplayer!',
+                    path: 'singleplayer/Gloo-strike-op-max-v2.2.0.html',
+                    disableSameTab: true
+                },
+                {
+                    name: 'Zorvane Rift',
+                    category: 'Shooter • PvP Ranked',
+                    desc: 'Zorvane Rift is a free, instant-play 3D third-person shooter and battle royale browser game where you parachute onto massive islands, deploy tactical gloo walls, drive vehicles, and battle solo or online in 4v4 Team Deathmatch, 1v1 duels, and traitor modes using unique character powers and pets.',
+                    path: 'multiplayer/ZORVANE-RIFT.html',
+                    disableSameTab: true
+                }
+            ],
+            online: [
+                {
+                    name: 'Gloo Strike Multiplayer',
+                    category: 'Shooter • PvP Ranked',
+                    desc: 'Third-person multiplayer shooter with perks and upgrades. Win matches to rank up to Grand Master and play with friends anywhere!',
+                    path: 'multiplayer/Gloo-Strike-Multiplayer.html',
+                    disableSameTab: true
+                },
+                {
+                    name: 'Zorvane Rift',
+                    category: 'Shooter • PvP Ranked',
+                    desc: 'Zorvane Rift is a free, instant-play 3D third-person shooter and battle royale browser game where you parachute onto massive islands, deploy tactical gloo walls, drive vehicles, and battle solo or online in 4v4 Team Deathmatch, 1v1 duels, and traitor modes using unique character powers and pets.',
+                    path: 'multiplayer/ZORVANE-RIFT.html',
+                    disableSameTab: true
+                }
+            ]
+        };
+
+        function selectMode(mode) {
+            selectedMode = mode;
+
+            // Update card visual selection
+            document.getElementById('card-online').classList.toggle('selected', mode === 'online');
+            document.getElementById('card-offline').classList.toggle('selected', mode === 'offline');
+
+            // Enable and update launch button
+            const loadBtn = document.getElementById('load-btn');
+            loadBtn.disabled = false;
+            loadBtn.textContent = `Launch ${mode === 'online' ? 'Online' : 'Offline'} Library →`;
+        }
+
+        function loadMode() {
+            if (!selectedMode) return;
+
+            document.getElementById('mode-selection-page').classList.add('hidden');
+            document.getElementById('games-page').classList.remove('hidden');
+            document.getElementById('back-btn').classList.remove('hidden');
+
+            const isOnline = selectedMode === 'online';
+            document.getElementById('games-page-title').textContent = isOnline ? 'Online Games' : 'Offline Games';
+            document.getElementById('games-page-subtitle').textContent = isOnline
+                ? 'Connect and compete in multiplayer arenas'
+                : 'Ready to play anytime without an internet connection';
+
+            renderGames(GAME_LIBRARY[selectedMode]);
+        }
+
+        function backToChooseMode() {
+            document.getElementById('games-page').classList.add('hidden');
+            document.getElementById('back-btn').classList.add('hidden');
+            document.getElementById('mode-selection-page').classList.remove('hidden');
+        }
+
+           function renderGames(games) {
+            const container = document.getElementById('games-container');
+            container.innerHTML = '';
+
+            games.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'game-card';
+
+                const launchBtnAttr = game.disableSameTab
+                    ? `disabled title="Use Play Here to launch this game"`
+                    : `onclick="window.location.href='${game.path}'"`;
+
+                card.innerHTML = `
+                    <div>
+                        <span class="badge">${game.category}</span>
+                        <h3>${game.name}</h3>
+                        <p>${game.desc}</p>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-primary" ${launchBtnAttr}>Launch</button>
+                        <button class="btn btn-outline" onclick="openGameModal('${game.name}', '${game.path}')">Play Here ▶</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openGameModal(title, path) {
+            document.getElementById('modal-game-title').textContent = title;
+            document.getElementById('game-frame').src = path;
+            document.getElementById('game-modal').classList.remove('hidden');
+        }
+
+        function closeGameModal() {
+            document.getElementById('game-modal').classList.add('hidden');
+            document.getElementById('game-frame').src = ''; // Stops game audio/loop when closed
+        }
+
+    </script>
+</body>
+</html>
