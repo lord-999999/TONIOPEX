@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Players</title>
+    <style>
+        :root {
+            --main-clr: rgb(59, 130, 246);
+            --text-clr: red;
+            --white: #ffffff;
+            --accent: #3b82f6;
+        }
+
+        body {
+            background-color: #0f172a;
+            font-family: sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #page {
+            text-align: center;
+            color: var(--white);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        #topic {
+            margin-top: 20px;
+            background-color: var(--main-clr);
+            display: flex;
+            border: 0px solid var(--main-clr);
+            border-radius: 20px;
+            box-sizing: border-box;
+            margin: 6px auto;
+            padding: 6px;
+            font-family: sans-serif;
+            line-height: 1.6;
+            text-align: center;
+            flex-direction: row;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            font-size: 1rem;
+        }
+
+        #main-head {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        /* Styles added for the dynamically generated cards and buttons */
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 20px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card h3 {
+            margin: 8px 0;
+            font-size: 1.25rem;
+        }
+
+        .card p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--main-clr);
+            color: var(--white);
+            border: none;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--white);
+            border: 1px solid var(--main-clr);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div id="page">
+        <div id="topic">
+            <h1 id="main-head">Here is a list of available music players</h1>
+        </div>
+
+        <div class="options" id="options"></div>
+    </div>
+
+    <script>
+        // Note: Renamed from 'location' to 'optionsContainer' to avoid conflicting with window.location
+        const optionsContainer = document.getElementById('options');
+
+        const OPTIONS = {
+            music: [
+                {
+                    id: 'Crates',
+                    name: 'Crates Offline Music Player',
+                    desc: 'Play your local music library offline. Wuth crates, you can listen to music anytime, anywhere without any limitations. crates acts just like other music player(playing on lockscreens, saving song and more.), but with crates, you can listen to songs without even downloading them)',
+                    path: 'crate—offline%20music%20player.html'
+                },
+                {
+                    id: 'TOGGLE',
+                    name: 'TOGGLE repeat Music Player',
+                    desc: 'With TOGGLE, you can choose to repeat your song as many times as you like and if you dont want to, the next song will be played afterwards.',
+                    path: 'Repeat%20Toggle%20music%20player.html'
+                }
+            ]
+        };
+
+        Object.entries(OPTIONS).forEach(([category, items]) => {
+            items.forEach(app => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div>
+                        <span style="font-size: 0.7rem; color: var(--accent); font-weight: bold; text-transform: uppercase;">${category}</span>
+                        <h3>${app.name}</h3>
+                        <p>${app.desc}</p>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-primary" onclick="window.location.href='${app.path}'">Launch</button>
+                        <a class="btn btn-outline" href="${app.path}" target="_blank">Open Tab</a>
+                    </div>
+                `;
+                optionsContainer.appendChild(card);
+            });
+        });
+    </script>
+</body>
+</html>
