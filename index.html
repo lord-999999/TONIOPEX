@@ -15,7 +15,12 @@ button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;backgrou
 .glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 aside{width:264px;flex:none;display:flex;flex-direction:column;gap:8px;padding:12px;margin:10px 0 10px 10px;border-radius:20px;transition:margin .25s,transform .25s;z-index:5}
 body.closed aside{margin-left:-264px;visibility:hidden}
-.brand{font-size:1.25rem;font-weight:800;padding:4px 8px}
+.brand{display:flex;align-items:center;gap:10px;font-size:1.25rem;font-weight:800;padding:4px 8px}
+.brand__icon{width:26px;height:26px}
+#backdrop{position:fixed;inset:0;z-index:4;background:transparent}
+body.closed #backdrop{display:none}
+
+
 #nav{flex:1;overflow-y:auto}
 .group{margin:14px 8px 4px;color:var(--muted);font-size:.8rem;font-weight:600}
 .row{display:flex;align-items:center;border-radius:10px}
@@ -49,11 +54,14 @@ iframe.pane{background:#fff}
 footer{text-align:center}
 @media(max-width:900px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.hero{grid-column:span 2}}
 @media(max-width:700px){
+ #backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
  aside,body.closed aside{position:fixed;top:0;bottom:0;left:0;margin:0;border-radius:0 20px 20px 0;background:var(--solid);padding-top:max(12px,env(safe-area-inset-top))}
  body.closed aside{transform:translateX(-100%)}
  .shell{padding:6px}
  .tile,.tile.wide,.tile.hero{grid-column:1/-1}
 }
+
+
 @media(max-height:500px){footer{display:none}header{padding:3px 8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -85,10 +93,12 @@ footer{text-align:center}
 </div>
 
   <nav id="nav" aria-label="Modules"></nav>
-  <button class="btn" id="unloadAll">Unload all modules</button>
+    <button class="btn" id="unloadAll">Unload all modules</button>
 </aside>
+<div id="backdrop"></div>
 
 <div class="shell">
+
   <header class="glass">
     <button class="btn" id="menu" aria-label="Toggle sidebar">☰</button>
     <div id="title">Home</div>
@@ -316,6 +326,8 @@ let saved; try { saved = localStorage.getItem('TONIOPEX-theme'); } catch(e){}
 setTheme(saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
 $('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 $('menu').onclick = () => document.body.classList.toggle('closed');
+$('backdrop').onclick = () => document.body.classList.add('closed');
+
 $('reload').onclick = () => reload(current);
 $('unload').onclick = () => unload(current);
 $('unloadAll').onclick = () => { frames.forEach(f => f.remove()); frames.clear(); go(null); };
