@@ -13,7 +13,7 @@
 <div id="authPanel"><h2 id="authHeading">Sign in</h2><form id="authForm"><label for="username">Username</label><input id="username" minlength="3" maxlength="32" autocomplete="username" required pattern="[A-Za-z0-9_.\-]+" title="Use letters, numbers, dots, underscores, or hyphens."><label for="password">Password</label><input id="password" type="password" minlength="6" autocomplete="current-password" required><button id="authButton">Sign in</button><button id="switchMode" class="secondary" type="button">Create account</button></form><p id="authStatus" class="status" role="status"></p><p class="muted">Usernames are case-insensitive; passwords must be at least 6 characters.</p></div>
 <div id="signedIn" class="hidden"><p>Signed in as <strong id="who"></strong> <button id="logout" class="secondary">Sign out</button></p><h2>Post an announcement</h2><form id="postForm"><label for="title">Title</label><input id="title" maxlength="120" required><label for="message">Message</label><textarea id="message" maxlength="5000" required></textarea><button id="postButton">Post announcement</button><p id="formStatus" class="status" role="status"></p></form></div>
 </section><section class="panel"><h2>Announcements</h2><p class="muted">Shared posts and votes refresh automatically. Sign in to post or vote.</p><div id="announcements" aria-live="polite">Connecting…</div></section>
-<details class="panel setup"><summary>Firebase setup and database security</summary><p>This one-file page uses Firebase Authentication and Realtime Database REST endpoints; it requires internet access. The Firebase web app configuration is included in this file. The Realtime Database URL for this project is already configured in this file.</p><ol><li>Create a Firebase project and Realtime Database.</li><li>Enable Authentication → Sign-in method → Email/Password. Confirm the Web API key and ensure Realtime Database is created and enabled.</li><li>This page maps each username to a reserved synthetic email (<code>username@users.bulletin.invalid</code>) for Firebase's email/password provider. No email is sent or needed. Passwords are handled by Firebase Authentication, not stored in the database.</li><li>In Realtime Database → Rules, paste the contents of <code>database.rules.json</code> and publish. Never enable unrestricted public writes. Firebase rules must validate authentication and ownership.</li></ol><p>Firebase Authentication treats these synthetic addresses as account identifiers, not verified contact emails. A trusted server is needed for stronger username policy, moderation, and abuse protection. Browser-only rules cannot securely prevent all spam.</p></details>
+
 </main>
 <script type="module">
 // Firebase SDK initialization.
@@ -29,7 +29,7 @@ const firebaseConfig = {
   appId: "1:430897370237:web:f35cdf957985e88c030d14",
   measurementId: "G-SX2EHE7RSN",
   // Required by this page's Realtime Database REST calls.
-  // Replace with the exact URL shown in Firebase Console → Realtime Database.
+  
   databaseURL: "https://board-9baa1-default-rtdb.firebaseio.com/"
 };
 
