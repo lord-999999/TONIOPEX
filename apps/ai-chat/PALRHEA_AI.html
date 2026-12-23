@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <meta name="description" content="PALRHEA is an ultra-light-weight AI that requires no fees whatsoever. It was created by PALMEGA (Founder: Alamin Opemipo Abisiga (@lord-999999 on github.com).) on October 2026 as a light-weight, free and easy-to-download, easy to use and share, and navigate AI. It was created by Alamin Opemipo Abisiga to bring the premium conveniency and comfort of Artificial Intelligence to the seat of normal, everyday indivuals like you and him for no costs whatsoever." />
+    <meta name="keywords" content="PALRHEA, PALRHEA-AI, PALRHEA_AI, palrhea, palrhea ai, palrheaai, pal rhea, pal rhea ai, palrhea artificial intelligence, palrhea bot, palrhea chatbot, palrhea platform, palrhea app, palrea, palrea ai, palraea, palraea ai, palrhea-ai chatbot, best ai assistant, palrhea agent, palrhea software, palrhea tech, palrhea solution" />
+
+    <meta name="author" content="Alamin Opemipo Abisiga, PALMEGA">
+    <meta name="creator" content="Alamin Opemipo Abisiga">
+    <meta name="publisher" content="PALMEGA">
+    <meta name="copyright" content="PALMEGA - Founded by Alamin Opemipo Abisiga">
+
+    <!-- Search Engine Crawler & Indexing Directives -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="bingbot" content="index, follow">
+    <meta name="rating" content="general">
+    <meta name="language" content="English">
+
+    <!-- PWA & Installable Web App Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Palrhea AI">
+    <meta name="application-name" content="Palrhea AI">
+    <meta name="theme-color" content="#000000">
+
+    <!-- Shortcut & App Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+
+    <!-- Open Graph / Social Media Preview Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PALMEGA">
+    <meta property="og:title" content="Palrhea AI - Intelligent AI Assistant">
+    <meta property="og:description" content="Experience Palrhea AI by PALMEGA. Install as a web app or use directly in your browser.">
+    <meta property="og:image" content="icon-512.png">
+
+    <!-- Twitter / X Card Tags -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Palrhea AI - Intelligent AI Assistant">
+    <meta name="twitter:description" content="Experience Palrhea AI by PALMEGA. Created by Alamin Opemipo Abisiga.">
+    <meta name="twitter:image" content="icon-512.png">
+
+    <!-- Speed Optimization: Preconnect & DNS-Prefetch to AI Endpoints & CDNs -->
+    <link rel="preconnect" href="https://text.pollinations.ai" crossorigin>
+    <link rel="preconnect" href="https://api.llm7.io" crossorigin>
+    <link rel="dns-prefetch" href="https://text.pollinations.ai">
+    <link rel="preconnect" href="https://gen.pollinations.ai" crossorigin>
+    <link rel="dns-prefetch" href="https://gen.pollinations.ai">
+    <link rel="preconnect" href="https://image.pollinations.ai" crossorigin>
+    <link rel="dns-prefetch" href="https://image.pollinations.ai">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
+    <!-- Structured Data (JSON-LD) for Google Rich Results -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Palrhea AI",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "description": "Palrhea AI is an intelligent web-based artificial intelligence assistant developed by Alamin Opemipo Abisiga and PALMEGA.",
+      "author": {
+        "@type": "Person",
+        "name": "Alamin Opemipo Abisiga"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "PALMEGA",
+        "founder": {
+          "@type": "Person",
+          "name": "Alamin Opemipo Abisiga"
+        }
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+    </script>
+
+    <title>PALRHEA AI | Turbo Conversational AI Assistant</title>
+
+    <!-- Deferred Markdown & Sanitizer; Heavy parsers (PDF.js, XLSX, JSZip) lazy-loaded on demand -->
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+
+    <!-- Modern browsers (SVG) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' height='24' viewBox='0 0 24 24' width='24'%3E%3Cg transform='translate(12, 12) scale(-1, 1) translate(-12, -12)'%3E%3Cpath d='M11 2a9 9 0 105.641 16.01.966.966 0 00.152.197l3.5 3.5a1 1 0 101.414-1.414l-3.5-3.5a1 1 0 00-.197-.153A8.96 8.96 0 0020 11a9 9 0 00-9-9Zm0 2a7 7 0 110 14 7 7 0 010-14Z' fill='%2300ffff'/%3E%3C/g%3E%3C/svg%3E">
+
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap');
+:root{--bg:#080b1a;--card:#131833;--text:#eef0ff;--dim:#a3a9cc;--line:#272e55;--acc:#5b5cf0;--hot:#ffb224;--head:'Bricolage Grotesque',system-ui,sans-serif;color-scheme:dark}
+[data-theme=light]{--bg:#f3f4fc;--card:#fff;--text:#14173a;--dim:#555b80;--line:#dcdff2;--hot:#e07800;color-scheme:light}
+[data-theme=cyber]{--bg:#12031f;--card:#220a38;--line:#4c1d6e;--acc:#c01c9c;--hot:#22e4ff}
+[data-theme=emerald]{--bg:#03201a;--card:#0a342b;--line:#155446;--acc:#07845f;--hot:#d6f75a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:42px}
+button,select{cursor:pointer}button:hover,select:hover{border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.pri,#sendBtn,#openRHEA{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+a{color:var(--dim)}h1,h2,h3{font-family:var(--head);line-height:1.15}
+#themeToggleBtn{position:fixed;top:12px;right:12px;z-index:5;width:44px;padding:0}
+#intro{max-width:760px;margin:auto;padding:80px 22px 48px}
+.intro-h1{font-size:clamp(2.2rem,7vw,4.2rem);font-weight:800;letter-spacing:-.02em;margin:0 0 24px}
+.intro-h1::after{content:"";display:block;width:120px;height:8px;margin-top:22px;background:var(--hot);transform:skewX(-35deg)}
+.intro-h2{margin-top:40px}.intro-lead{font-size:1.15rem}.intro-p,.intro-lead,.intro-card-p{color:var(--dim)}
+.intro-card{margin-top:36px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:22px}
+.intro-h3{margin-top:0;font-size:1.4rem}#openRHEA{padding:12px 28px;font-size:1.1rem}
+#ai-page{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:12px max(12px,calc((100% - 820px)/2)) max(8px,env(safe-area-inset-bottom));gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header{padding-right:52px}.row h2{margin:0 auto 0 0;font-size:1.3rem;font-weight:800}
+header h2::before{content:"⚡ ";color:var(--hot)}
+#messages{flex:1;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:14px;padding:8px 2px}
+#messages:empty::before{content:"What can I help you with?";margin:auto;text-align:center;font:800 clamp(1.7rem,5vw,2.8rem)/1.2 var(--head)}
+.msg{max-width:92%;align-self:flex-start;padding:12px 16px;border-radius:6px 20px 20px 20px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere;min-width:0;flex-shrink:0}
+.msg p:first-child{margin-top:0}.msg p:last-child{margin-bottom:0}
+.user{align-self:flex-end;max-width:82%;background:var(--acc);border-color:var(--acc);color:#fff;border-radius:20px 6px 20px 20px;white-space:pre-wrap}
+.msg img,.msg video{display:block;max-width:100%;border-radius:12px;margin-bottom:8px}
+.msg table{display:block;overflow-x:auto}
+pre{overflow:auto;background:#050714;color:#eef0ff;padding:12px;border-radius:12px;font-size:.88rem}
+.msg small{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.msg small button{min-height:32px;font-size:.8rem;padding:2px 10px;background:none}
+#chips{justify-content:center}#chips button{border-radius:999px;font-size:.9rem}
+.composer{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px;flex-wrap:nowrap;align-items:flex-end}
+.composer:focus-within{border-color:var(--acc)}
+.composer button{border:0;min-width:44px}.composer textarea{flex:1;min-width:0;border:0;background:none;resize:none;field-sizing:content;max-height:160px;outline:0}
+.foot{justify-content:center;gap:4px 8px;font-size:.82rem}.foot button{min-height:34px;padding:4px 10px;background:none}
+#sidebar{position:fixed;inset:0 auto 0 0;width:min(300px,85vw);background:var(--card);border-right:1px solid var(--line);padding:14px;overflow:auto;z-index:8;display:flex;flex-direction:column;gap:8px;box-shadow:12px 0 40px #0006}
+#sidebar>*{flex-shrink:0}#list .row{flex-wrap:nowrap}#list button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:20px;width:min(520px,94vw);padding:18px}
+dialog::backdrop{background:#000a}dialog button{margin:4px 6px 0 0}
+dialog input{display:block;width:100%;margin:4px 0 12px;background:var(--bg)}
+iframe{width:100%;height:65vh;background:#fff;border:0;border-radius:12px}
+@media(max-width:600px){
+ header h2{flex:1 0 100%}header{padding-right:0}header select{flex:1;min-width:0}
+ .composer{flex-wrap:wrap}.composer textarea{order:-1;flex:1 0 100%}.composer #sendBtn{margin-left:auto;padding-inline:22px}
+ #chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}#chips button{flex:none}
+ .msg{max-width:100%}.foot{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;white-space:nowrap}
+}
+@media(min-width:1100px){
+ #ai-page:not([hidden]){padding-left:calc(280px + max(20px,(100% - 280px - 820px)/2));padding-right:max(20px,calc((100% - 280px - 820px)/2))}
+ #ai-page:not([hidden])~#sidebar{display:flex!important;width:280px;box-shadow:none}
+ #closeSide,#histBtn{display:none}
+}
+</style>
+</head>
+<body>
+<button id="themeToggleBtn" aria-label="Change theme">🌓</button>
+<div id="intro">
+  <div class="intro-inner">
+    <h1 class="intro-h1">
+      PALRHEA-AI: Your Next-Generation AI Assistant
+    </h1>
+    <p class="intro-lead">
+      Welcome to <strong>PALRHEA-AI</strong>, an ultra-fast conversational platform designed to streamline your daily tasks, answer complex questions, and boost your productivity. Whether you need help brainstorming, coding, or writing, PALRHEA is built to provide instant, accurate responses.
+    </p>
+    <h2 class="intro-h2">
+      Key Features of PALRHEA Chatbot
+    </h2>
+    <p class="intro-p">
+      Powered by a <strong>Turbo Racing Engine</strong> with instant streaming, multi-persona modes, live web/HTML sandbox preview, voice auto-read, and full offline/local file intelligence.
+    </p>
+    <p class="intro-p">
+      Experience the future of artificial intelligence with a platform that learns and grows with you. Discover why users are switching to <strong>PALRHEA</strong> for faster workflows and smarter automation tools.
+    </p>
+    <div class="intro-card">
+      <h3 class="intro-h3">
+        Start Chatting with PALRHEA Today
+      </h3>
+      <p class="intro-card-p">
+        Ready to see what our AI can do? Click the button below to launch the web app and start a live conversation with <strong>PALRHEA-AI</strong> right now.
+      </p>
+      <div style="display: flex; flex-wrap: wrap;">
+        <button type="button" id="openRHEA">
+          Start Chat ⚡
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+      <div id="ai-page" hidden>
+<header class="row"><h2>PALRHEA AI</h2>
+<select id="personaSelect" aria-label="Personality"></select>
+<button id="autoSpeakBtn"></button><button id="clearBtn">🧹 Clear</button></header>
+<div id="messages" aria-live="polite"></div>
+<div class="row" id="chips"></div>
+<div class="row" id="attachBar"></div>
+<div class="row composer"><button id="libBtn" title="Prompt ideas and images">✨</button><button id="attachBtn" title="Attach files">📎</button><button id="micBtn" title="Voice input">🎤</button>
+<textarea id="userInput" rows="1" placeholder="Ask anything, or describe an image or video"></textarea><button id="sendBtn">Send</button></div>
+<div class="row foot"><button id="histBtn">💬 History Menu</button><button id="settingsBtn">⚙ Settings</button><button id="saveBtn">Download Palrhea AI</button><a href="assets/notice.html" target="_blank">Privacy notice &amp; more</a></div>
+<input type="file" id="fileInput" multiple hidden><input type="file" id="importInput" accept=".json" hidden>
+</div>
+<aside id="sidebar" hidden><button id="closeSide">✕ Close</button><button id="newBtn">➕ New Chat Session</button><input type="search" id="search" placeholder="Search chats..."><div class="row"><button id="expBtn">⬇ Export</button><button id="impBtn">⬆ Import</button></div><div id="list"></div></aside>
+<dialog id="dlg"></dialog>
+<script src="https://js.puter.com/v2/"></script>
+<script>
+if(location.protocol.startsWith('http')&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+addEventListener('DOMContentLoaded',()=>{
+const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML, local=!/^https?:$/.test(location.protocol);
+const $=id=>document.getElementById(id), box=$('messages'), input=$('userInput'), dlg=$('dlg');
+const get=(k,d='')=>{try{return localStorage.getItem('palrhea_'+k)||d}catch{return d}};
+const set=(k,v)=>{try{localStorage.setItem('palrhea_'+k,v)}catch{}};
+const el=(t,p,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;p&&p.append(e);return e};
+const P={default:['🤖 Assistant','Be helpful and clear.'],coder:['💻 10x Coder','You are an expert programmer. Give complete working code.'],tutor:['🎓 Smart Tutor','Teach step by step with examples.'],creative:['✨ Creative Genius','Be imaginative.'],roast:['🔥 Witty & Fun','Be witty, playful and kind.'],concise:['⚡ Ultra-Brief','Answer as briefly as possible.']};
+for(const k in P)$('personaSelect').add(new Option(P[k][0],k));
+$('personaSelect').value=get('persona','default');$('personaSelect').onchange=e=>set('persona',e.target.value);
+const themes=['dark','light','cyber','emerald'];let theme=get('theme','dark');document.documentElement.dataset.theme=theme;
+$('themeToggleBtn').onclick=()=>{theme=themes[(themes.indexOf(theme)+1)%4];document.documentElement.dataset.theme=theme;set('theme',theme)};
+const launch=()=>{$('intro').hidden=true;$('ai-page').hidden=false};
+$('openRHEA').onclick=launch;if(matchMedia('(display-mode: standalone)').matches)launch();
+let chats={},id,files=[],busy=false,stop=false,speak=get('autospeak')==='1';
+try{chats=JSON.parse(get('multi_sessions','{}'))||{}}catch{}
+const save=()=>{set('multi_sessions',JSON.stringify(chats));set('active_session_id',id)};
+function newChat(){if(busy)return;id='s'+Date.now();chats[id]={title:'New Conversation',history:[]};show()}
+function md(node,text){
+ if(window.marked&&window.DOMPurify)node.innerHTML=DOMPurify.sanitize(marked.parse(text));else node.textContent=text}
+// ---- Image and video generation ----
+function detectMedia(t){
+ t=t.trim();let m=t.match(/^\/(imagine|image|video)\s+([\s\S]+)/i);
+ if(m)return{kind:m[1].toLowerCase()==='video'?'video':'image',prompt:m[2]};
+ const s=t.replace(/^(?:(?:hey|hi|ok|please|pls|abeg|kindly|now|palrhea)[,\s]+)*(?:(?:can|could|will|would) (?:you|u) |i (?:want|need|would like) (?:you to )?|i'd like (?:you to )?)?(?:(?:please|pls|kindly) )?/i,'');
+ const V='(?:generate|create|make|draw|paint|render|design|produce|show|give|send|get)(?: (?:me|us))?';
+ const N='(video|animation|clip|gif|image|picture|photo|pic|drawing|illustration|painting|art|artwork|logo|wallpaper|poster|portrait|avatar)s?';
+ const re=new RegExp('^(?:'+V+' |(?=(?:an?|the) ))(?:(?:an?|the|some) )?(?:(?!(?:how|code|script|function|app|website|to|for|in|with)\\b)[\\w-]+,? ){0,4}?'+N+'\\b(?! (?:editor|script|game|player|tag|element|generator|upload|code|file|gallery|component|classifier|tutorial))(?=\\s+(?:of|showing|with|for|about|where|in which)\\b|\\s*[:,.!?]|\\s*$)','i');
+ m=s.match(re);
+ if(m&&(/^(?:generate|create|make|draw|paint|render|design|produce|show|give|send|get)\b/i.test(s)||/ (?:of|showing) /i.test(s)))return{kind:/video|animation|clip|gif/i.test(m[1])?'video':'image',prompt:s};
+ if(/^animate (?!(?:this|the|my) (?:div|button|element|text|css))/i.test(s)&&!/\b(css|javascript|code|html)\b/i.test(s))return{kind:'video',prompt:s};
+ if(/^(?:draw|paint|sketch) (?:me )?(?!(?:a |an |the )?(?:conclusion|comparison|line between|distinction|parallel))(?:an? |the |my |some )/i.test(s))return{kind:'image',prompt:s};
+ return null}
+let dbp;
+const db=()=>dbp||(dbp=new Promise((ok,no)=>{const q=indexedDB.open('palrhea_media',1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
+const idb=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const q=fn(d.transaction('m',mode).objectStore('m'));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
+async function generate({kind,prompt}){
+ let src,blob;
+ try{
+  if(kind==='image'&&!get('api_key')){src='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt);const t=await fetch(src);if(!t.ok)throw Error('The free image service is busy. Wait about a minute, then try again.');blob=await t.blob()}
+  else{
+  if(local||!window.puter)throw Error('Videos need a Pollinations API key.');
+  const e=await(kind==='video'?puter.ai.txt2vid(prompt):puter.ai.txt2img(prompt));
+  src=e.src||e.querySelector?.('source')?.src}
+ }catch(err){
+  const key=get('api_key');if(!key)throw err;
+  const r=await fetch('https://gen.pollinations.ai/'+kind+'/'+encodeURIComponent(prompt)+'?key='+encodeURIComponent(key));
+  if(!r.ok)throw Error(kind+' generation failed ('+r.status+').');
+  blob=await r.blob()}
+ if(!src&&!blob)throw Error('No '+kind+' was returned. Try again.');
+ try{blob=blob||await(await fetch(src)).blob()}catch{}
+ const m={role:'assistant',content:'[Generated '+kind+': '+prompt+']',kind};
+ if(blob){m.mediaId='m'+Date.now();try{await idb('readwrite',o=>o.put(blob,m.mediaId))}catch{delete m.mediaId;m.src=URL.createObjectURL(blob)}}else m.src=src;
+ return m}
+async function showMedia(d,m){
+ const e=el(m.kind==='video'?'video':'img',d);if(m.kind==='video'){e.controls=true;e.playsInline=true}else e.alt=m.content;
+ const a=el('a',d,'⬇ Save '+(m.kind||'image'));a.download='palrhea.'+(m.kind==='video'?'mp4':'png');
+ let src=m.src||m.image;
+ if(m.mediaId)try{src=URL.createObjectURL(await idb('readonly',o=>o.get(m.mediaId)))}catch{d.append(' This file is no longer stored on this device.');return}
+ e.src=a.href=src}
+function add(m){
+ const d=el('div',box,'','msg '+(m.role==='user'?'user':'ai'));
+ if(m.role==='user'){d.textContent=m.display||(typeof m.content==='string'?m.content:'[attachment]');return d}
+ if(m.kind||m.image){showMedia(d,m);return d}
+ md(el('div',d),m.content);tools(d,m.content);return d}
+function tools(d,text){
+ const s=el('small',d);
+ el('button',s,'📋 Copy').onclick=()=>{const old=()=>{const t=el('textarea',document.body,text);t.select();document.execCommand('copy');t.remove()};navigator.clipboard?navigator.clipboard.writeText(text).catch(old):old()};
+ el('button',s,'🔊 Read').onclick=()=>say(text);
+ el('button',s,'🔁 Retry').onclick=()=>{if(busy)return;const h=chats[id].history;while(h.length&&h.at(-1).role!=='user')h.pop();if(h.length){show();reply()}};
+ const code=text.match(/```html\s*([\s\S]*?)```/i);
+ if(code)el('button',s,'▶ Preview').onclick=()=>{open_('<iframe sandbox="allow-scripts"></iframe>');dlg.querySelector('iframe').srcdoc=code[1]}}
+function say(t){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t.replace(/```[\s\S]*?```/g,'').replace(/[*#`_]/g,'')))}
+function show(){box.innerHTML='';const h=chats[id].history.filter(m=>m.role!=='system');h.forEach(add);$('chips').hidden=h.length>0;box.scrollTop=box.scrollHeight;list()}
+function list(){$('list').innerHTML='';const q=$('search').value.toLowerCase();
+ Object.keys(chats).reverse().filter(k=>JSON.stringify(chats[k]).toLowerCase().includes(q)).forEach(k=>{
+  const r=el('div',$('list'),'','row');
+  el('button',r,chats[k].title,k===id?'pri':'').onclick=()=>{if(busy)return;id=k;$('sidebar').hidden=true;save();show()};
+  el('button',r,'🗑').onclick=()=>{if(busy)return;delete chats[k];if(k===id){id=Object.keys(chats).pop();id?show():newChat()}else list();save()}})}
+async function stream(msgs,onText){
+ let url=get('custom_url'),key=url?get('custom_key'):get('api_key'),model=get('custom_model');
+ let out='';
+ if(!url&&!key){
+  const SERVER='https://palrhea.palmega-ai.workers.dev';
+  const free=[...(SERVER?[[SERVER,'']]:[]),['https://text.pollinations.ai/openai','openai'],['https://api.llm7.io/v1/chat/completions','default']];
+  let status=0;
+  for(let tries=0;tries<4&&!stop;tries++){
+  status=0;
+  for(const [u,fm] of free){
+   let r;try{r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:fm,messages:msgs})})}catch{continue}
+   if(!r.ok){status=r.status;continue}
+   const t=(await r.json().catch(()=>null))?.choices?.[0]?.message?.content;
+   if(t){if(!stop)onText(t);return stop?'':t}}
+  if(status!==429||tries===3)break;
+  for(let n=45;n>0&&!stop;n--){onText('Free AI is busy. Retrying in '+n+'s…');await new Promise(z=>setTimeout(z,1000))}}
+  if(stop)return '';
+  throw Error(status===429?'The free AI is busy. Wait about a minute, then tap Try again.':'The free AI could not answer'+(status?' ('+status+')':'')+'. Check your connection and try again.')}
+ const r=await fetch(url?url.replace(/\/+$/,'').replace(/(\/chat\/completions)?$/,'/chat/completions'):'https://gen.pollinations.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',...(key&&{Authorization:'Bearer '+key})},body:JSON.stringify({model:url?model:'openai',messages:msgs,stream:true})});
+ if(!r.ok)throw Error('Server returned '+r.status+'. Check your key, URL and model in Settings.');
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+ for(;;){const{done,value}=await rd.read();if(done||stop){rd.cancel();break}
+  buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+  for(const l of lines){if(!l.startsWith('data:'))continue;try{const t=JSON.parse(l.slice(5)).choices[0].delta.content;if(t)onText(out+=t)}catch{}}}
+ return out}
+async function reply(){
+ busy=true;stop=false;$('sendBtn').textContent='Stop';
+ const c=chats[id],d=el('div',box,'Thinking…','msg ai');box.scrollTop=box.scrollHeight;
+ try{
+  const last=c.history.at(-1),text0=typeof last.content==='string'?last.display||last.content:'';
+  const want=text0.includes('📎')?null:detectMedia(text0);
+  let m;
+  if(want){
+   d.textContent=want.kind==='video'?'Generating your video. This can take a few minutes…':'Generating your image…';
+   m=await generate(want);if(stop){m=null;d.remove()}
+  }else{
+   const sys='You are PALRHEA AI, created by PALMEGA (founder: Alamin Opemipo Abisiga). '+P[$('personaSelect').value][1]+' '+get('custom_instructions');
+   const msgs=[{role:'system',content:sys},...c.history.filter(x=>x.role!=='system').slice(-20).map(x=>({role:x.role,content:x.content}))];
+   const text=await stream(msgs,t=>{md(d,t);box.scrollTop=box.scrollHeight});
+   if(!text){if(!stop)throw Error('The AI sent an empty reply. Try again.');d.remove()}
+   m=text&&{role:'assistant',content:text}}
+  if(m){c.history.push(m);d.remove();add(m);save();if(speak&&!m.kind)say(m.content)}
+ }catch(e){d.textContent='⚠ '+(e?.message||e?.error?.message||JSON.stringify(e));el('button',d,'Try again').onclick=()=>{if(busy)return;d.remove();reply()}}
+ busy=false;$('sendBtn').textContent='Send';box.scrollTop=box.scrollHeight}
+function send(){
+ const t=input.value.trim();if(busy||(!t&&!files.length))return;
+ const c=chats[id];let content=t;const pics=files.filter(f=>f.img);
+ files.filter(f=>f.text).forEach(f=>content+='\n\n--- '+f.name+' ---\n'+f.text);
+ if(pics.length)content=[{type:'text',text:content||'Describe this.'},...pics.map(f=>({type:'image_url',image_url:{url:f.img}}))];
+ const m={role:'user',content,display:[t,...files.map(f=>'📎 '+f.name)].filter(Boolean).join('\n')};
+ if(!c.history.some(x=>x.role==='user'))c.title=(t||files[0].name).slice(0,40);
+ c.history.push(m);add(m);input.value='';files=[];chipsFiles();$('chips').hidden=true;save();list();reply()}
+const lib=u=>new Promise((ok,no)=>{const s=el('script',document.head);s.src='https://cdnjs.cloudflare.com/ajax/libs/'+u;s.onload=ok;s.onerror=no});
+async function read(f){
+ const x=f.name.split('.').pop().toLowerCase();
+ if(f.type.startsWith('image/')){const b=await createImageBitmap(f),k=Math.min(1,1280/Math.max(b.width,b.height)),c=el('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return{img:c.toDataURL('image/jpeg',.85)}}
+ if(x==='pdf'){await lib('pdf.js/2.16.105/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';const p=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';for(let i=1;i<=p.numPages&&t.length<30000;i++)t+=(await(await p.getPage(i)).getTextContent()).items.map(a=>a.str).join(' ')+'\n';return{text:t}}
+ if(/^xlsx?$/.test(x)){await lib('xlsx/0.18.5/xlsx.full.min.js');const w=XLSX.read(await f.arrayBuffer());return{text:w.SheetNames.map(n=>n+'\n'+XLSX.utils.sheet_to_csv(w.Sheets[n])).join('\n')}}
+ if(/^(docx|pptx|zip)$/.test(x)){await lib('jszip/3.10.1/jszip.min.js');const z=await JSZip.loadAsync(f),names=Object.keys(z.files);if(x==='zip')return{text:'Files in archive:\n'+names.join('\n')};let t='';for(const n of names.filter(n=>/word\/document\.xml|slides\/slide\d+\.xml/.test(n)))t+=(await z.file(n).async('string')).replace(/<\/(w|a):p>/g,'\n').replace(/<[^>]+>/g,'')+'\n';return{text:t}}
+ const t=await f.text();if(t.includes('\0'))throw 0;return{text:t}}
+async function addFiles(l){for(const f of [...l]){try{const r=await read(f);if(r.text)r.text=r.text.slice(0,30000);files.push({name:f.name,...r})}catch{alert('Could not read '+f.name)}}chipsFiles()}
+function chipsFiles(){$('attachBar').innerHTML='';files.forEach((f,i)=>el('button',$('attachBar'),f.name+' ✕').onclick=()=>{files.splice(i,1);chipsFiles()})}
+function open_(html){dlg.innerHTML=html+'<button onclick="this.closest(\'dialog\').close()">Close</button>';dlg.showModal()}
+$('settingsBtn').onclick=()=>{
+ const F=[['api_key','Pollinations API key (optional)','password'],['custom_url','Custom endpoint URL (optional)','text'],['custom_model','Custom model name','text'],['custom_key','Custom endpoint key','password'],['custom_instructions','Custom instructions','text']];
+ open_('<p>Leave everything empty to use the free AI.</p>'+F.map(f=>`<label>${f[1]}<input id="s_${f[0]}" type="${f[2]}"></label>`).join(''));
+ F.forEach(([k])=>{$('s_'+k).value=get(k);$('s_'+k).oninput=e=>set(k,e.target.value.trim())})};
+const ideas=[['🎮 Build a mini-game','Build a sleek interactive mini-game in a single HTML file'],['🎨 Cyberpunk art','Create an image of a neon cyberpunk city street in the rain'],['🎬 Ocean video','Make a video of waves at sunset'],['🧠 Quantum simply','Explain quantum computing like I am 12'],['🚀 Productivity hacks','Give me 5 productivity hacks I can use today']];
+const use=p=>{input.value=p;dlg.close();input.focus()};
+ideas.forEach(([n,p])=>el('button',$('chips'),n).onclick=()=>{use(p);send()});
+$('libBtn').onclick=()=>{open_('<p>Just ask for an image or video, or start with /imagine or /video.</p>');ideas.forEach(([n,p])=>el('button',dlg,n).onclick=()=>use(p))};
+$('sendBtn').onclick=()=>busy?stop=true:send();
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();send()}};
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='k'){e.preventDefault();newChat()}});
+$('attachBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{addFiles(e.target.files).then(()=>e.target.value='')};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();addFiles(e.dataTransfer.files)});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;$('micBtn').hidden=!SR;let rec;
+$('micBtn').onclick=()=>{if(rec)return rec.stop();rec=new SR();rec.onresult=e=>input.value+=e.results[0][0].transcript;rec.onend=()=>{rec=null;$('micBtn').textContent='🎤'};rec.start();$('micBtn').textContent='⏺'};
+const voice=()=>$('autoSpeakBtn').textContent=(speak?'🔊':'🔇')+' Auto-Voice';
+$('autoSpeakBtn').onclick=()=>{speak=!speak;set('autospeak',speak?'1':'0');if(!speak)speechSynthesis.cancel();voice()};voice();
+$('clearBtn').onclick=()=>{if(!busy&&confirm('Clear this conversation?')){chats[id]={title:'New Conversation',history:[]};save();show()}};
+$('histBtn').onclick=()=>{list();$('sidebar').hidden=false};$('closeSide').onclick=()=>$('sidebar').hidden=true;$('newBtn').onclick=()=>{newChat();$('sidebar').hidden=true};$('search').oninput=list;
+const down=(data,name,type)=>{const a=el('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()};
+$('expBtn').onclick=()=>down(JSON.stringify(chats),'palrhea-chats.json','application/json');
+$('impBtn').onclick=()=>$('importInput').click();
+$('importInput').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());let n=0;for(const c of Object.values(j.sessions||j))if(Array.isArray(c.history)){chats['s'+Date.now()+n++]={title:String(c.title||'Imported'),history:c.history}}if(!n)throw 0;save();list()}catch{alert('That file has no chats this app can read.')}e.target.value=''};
+$('saveBtn').onclick=()=>down(original,'PALRHEA_AI.html','text/html');
+id=get('active_session_id');chats[id]?show():newChat();
+});
+</script>
+</body>
+</html>
