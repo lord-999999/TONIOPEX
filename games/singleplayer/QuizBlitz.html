@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QuizBlitz</title>
+<style>
+:root{
+ --bg:#f6f3ff; --surface:#ffffff; --text:#1c1630; --muted:#6b6380; --accent:#7c3aed; --accent2:#06b6d4; --good:#16a34a; --bad:#dc2626; --border:#e4defa;
+ color-scheme: light;
+ padding-top:env(safe-area-inset-top,0px);
+ padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+ :root:not([data-theme="light"]){
+  --bg:#15101f; --surface:#1f1830; --text:#f1ecff; --muted:#a89fc2; --accent:#a78bfa; --accent2:#22d3ee; --good:#4ade80; --bad:#f87171; --border:#352a4d;
+  color-scheme: dark;
+ }
+}
+:root[data-theme="dark"]{
+ --bg:#15101f; --surface:#1f1830; --text:#f1ecff; --muted:#a89fc2; --accent:#a78bfa; --accent2:#22d3ee; --good:#4ade80; --bad:#f87171; --border:#352a4d;
+ color-scheme: dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px); height:100%;}
+*{box-sizing:border-box;}
+body{margin:0; min-height:100%; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+#app{max-width:480px; margin:0 auto; padding:24px 16px 48px; min-height:100%;}
+h1{font-size:26px; margin:0 0 6px;}
+.sub{color:var(--muted); margin:0 0 20px; font-size:14px; line-height:1.4;}
+.card{background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:14px;}
+.btn{display:block; width:100%; padding:14px; border-radius:12px; border:none; font-size:16px; font-weight:700; margin-bottom:12px; cursor:pointer; background:var(--accent); color:#fff;}
+.btn.secondary{background:transparent; color:var(--accent); border:2px solid var(--accent);}
+.btn:disabled{opacity:.4; cursor:not-allowed;}
+.btn:active:not(:disabled){transform:scale(0.98);}
+.opt{display:block; width:100%; text-align:left; padding:14px; border-radius:12px; border:2px solid var(--border); background:var(--surface); color:var(--text); font-size:15px; margin-bottom:10px; cursor:pointer;}
+.opt:disabled{cursor:default;}
+.opt.picked{border-color:var(--accent);}
+.opt.correct{border-color:var(--good); background:color-mix(in srgb, var(--good) 18%, var(--surface));}
+.opt.wrong{border-color:var(--bad); background:color-mix(in srgb, var(--bad) 18%, var(--surface));}
+input{width:100%; padding:12px; border-radius:10px; border:2px solid var(--border); background:var(--surface); color:var(--text); font-size:16px; margin-bottom:14px;}
+.code{font-size:40px; font-weight:800; letter-spacing:8px; text-align:center; color:var(--accent); margin:8px 0;}
+.bar{height:8px; background:var(--border); border-radius:4px; overflow:hidden; margin-bottom:16px;}
+.bar>div{height:100%; background:var(--accent2); transition:width .25s linear;}
+.row{display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); font-size:15px;}
+.row:last-child{border-bottom:none;}
+.muted{color:var(--muted); font-size:13px;}
+.pill{background:var(--accent); color:#fff; border-radius:999px; padding:2px 10px; font-size:12px; font-weight:700;}
+.center{text-align:center;}
+.big{font-size:19px; font-weight:700; margin:0 0 14px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const QUESTIONS=[
+{q:"Which planet is known as the Red Planet?",o:["Venus","Mars","Jupiter","Saturn"],a:1},
+{q:'What does "URL" stand for?',o:["Uniform Resource Locator","Universal Reference Link","United Resource Locator","Uniform Retrieval Link"],a:0},
+{q:"How many sides does a hexagon have?",o:["4","5","6","7"],a:2},
+{q:"Which country has the most natural lakes?",o:["Brazil","USA","Russia","Canada"],a:3},
+{q:'In texting slang, what does "IYKYK" mean?',o:["I Yell, Know You Know","If You Know, You Know","Is Your Key, Your Kingdom","I'll Yell, Kick, You Keep"],a:1},
+{q:"What's the largest organ in the human body?",o:["Liver","Heart","Skin","Lungs"],a:2},
+{q:"Which social platform originally capped posts at 140 characters?",o:["Instagram","Twitter (X)","Snapchat","TikTok"],a:1},
+{q:"What gas do plants mainly absorb from the air?",o:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],a:2},
+{q:"How many strings does a standard guitar have?",o:["4","5","6","7"],a:2},
+{q:"What's the capital of Australia?",o:["Sydney","Melbourne","Canberra","Perth"],a:2},
+{q:'Which element has the chemical symbol "Au"?',o:["Silver","Aluminum","Argon","Gold"],a:3},
+{q:'In gaming chat, what does "AFK" mean?',o:["Away From Keyboard","Almost First Kill","All Fun, Kidding","Ask For Key"],a:0},
+{q:"What year did the first iPhone release?",o:["2005","2007","2009","2010"],a:1},
+{q:"Which ocean is the largest?",o:["Atlantic","Indian","Arctic","Pacific"],a:3},
+{q:"How many bones are in the adult human body?",o:["186","206","226","246"],a:1}
+];
+let screen='home';
+let solo={qs:[],idx:0,score:0,timeLeft:15,timer:null,picked:null};
+let mp={room:null,available:null,lobby:null,me:'',role:null,code:'',peers:[],status:'lobby',qIndex:-1,startedAt:0,score:0,answeredQ:-1,picked:null,timer:null,timeLeft:15};
+const app=document.getElementById('app');
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function go(s){screen=s;render();}
+function render(){
+ ({home:renderHome,solo:renderSolo,soloEnd:renderSoloEnd,mpMenu:renderMpMenu,mpUnavailable:renderMpUnavailable,
+  mpHostSetup:renderMpHostSetup,mpJoinSetup:renderMpJoinSetup,mpLobby:renderMpLobby,mpGame:renderMpGame,mpEnd:renderMpEnd})[screen]();
+}
+function renderHome(){
+ app.innerHTML=`<h1>🧠 QuizBlitz</h1>
+ <p class="sub">Fast trivia rounds. Play solo any time — even offline — or host a live game your friends join from their own phones.</p>
+ <div class="card">
+  <button class="btn" onclick="openMp()">🎉 Play with Friends</button>
+  <button class="btn secondary" onclick="startSolo()">🧩 Solo / Offline</button>
+ </div>
+ <p class="muted center">Solo mode needs no connection at all.</p>`;
+}
+// ---- Solo ----
+function startSolo(){solo.qs=shuffle(QUESTIONS);solo.idx=0;solo.score=0;go('solo');nextSoloQ();}
+function nextSoloQ(){
+ solo.picked=null;solo.timeLeft=15;clearInterval(solo.timer);render();
+ solo.timer=setInterval(()=>{
+  solo.timeLeft--;
+  if(solo.timeLeft<=0){clearInterval(solo.timer);soloPick(-1);}
+  else{const b=document.getElementById('solo-bar');if(b)b.style.width=(solo.timeLeft/15*100)+'%';const t=document.getElementById('solo-time');if(t)t.textContent=solo.timeLeft+'s';}
+ },1000);
+}
+function soloPick(i){
+ if(solo.picked!==null)return;
+ solo.picked=i;clearInterval(solo.timer);
+ if(i===solo.qs[solo.idx].a)solo.score++;
+ render();
+ setTimeout(()=>{solo.idx++;if(solo.idx>=solo.qs.length)go('soloEnd');else nextSoloQ();},1300);
+}
+function renderSolo(){
+ const q=solo.qs[solo.idx];
+ app.innerHTML=`<p class="muted">Question ${solo.idx+1} of ${solo.qs.length} · Score ${solo.score}</p>
+ <div class="bar"><div id="solo-bar" style="width:${solo.timeLeft/15*100}%"></div></div>
+ <div class="card"><p class="big">${esc(q.q)}</p>
+ ${q.o.map((opt,i)=>`<button class="opt ${solo.picked!==null?(i===q.a?'correct':(i===solo.picked?'wrong':'')):''}" onclick="soloPick(${i})" ${solo.picked!==null?'disabled':''}>${esc(opt)}</button>`).join('')}
+ </div><p class="center muted" id="solo-time">${solo.timeLeft}s</p>`;
+}
+function renderSoloEnd(){
+ const pct=solo.score/solo.qs.length;
+ app.innerHTML=`<h1>🏁 Round Over</h1>
+ <div class="card center"><p class="big">You scored ${solo.score} / ${solo.qs.length}</p>
+ <p class="muted">${pct>=0.8?"Certified quiz legend 🔥":pct>=0.5?"Solid round 👍":"Rematch? 👀"}</p></div>
+ <button class="btn" onclick="startSolo()">Play Again</button>
+ <button class="btn secondary" onclick="go('home')">Back to Menu</button>`;
+}
+// ---- Multiplayer ----
+async function ensureRoom(){
+ if(mp.available!==null)return mp.available;
+ try{mp.room=(window.claude&&window.claude.use)?await window.claude.use('room'):null;}catch(e){mp.room=null;}
+ mp.available=!!mp.room;return mp.available;
+}
+async function openMp(){const ok=await ensureRoom();go(ok?'mpMenu':'mpUnavailable');}
+function renderMpUnavailable(){
+ app.innerHTML=`<h1>🎉 Multiplayer</h1><div class="card"><p>Multiplayer needs this page open as a live shared link — share this page's link with friends so everyone opens it on their own device, then try again.</p></div>
+ <button class="btn" onclick="go('home')">Back</button>`;
+}
+function renderMpMenu(){
+ app.innerHTML=`<h1>🎉 Multiplayer</h1>
+ <p class="sub">One person hosts on their screen, everyone else joins from their own phone with the room code.</p>
+ <div class="card"><button class="btn" onclick="go('mpHostSetup')">📺 Host a Game</button>
+ <button class="btn secondary" onclick="go('mpJoinSetup')">📱 Join a Game</button></div>
+ <button class="btn secondary" onclick="go('home')">Back</button>`;
+}
+function genCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
+function renderMpHostSetup(){
+ app.innerHTML=`<h1>📺 Host a Game</h1><div class="card">
+ <input id="host-name" placeholder="Your name" maxlength="16" value="${esc(mp.me)}">
+ <button class="btn" onclick="createRoom()">Create Room</button></div>
+ <button class="btn secondary" onclick="go('mpMenu')">Back</button>`;
+}
+async function createRoom(){
+ const name=document.getElementById('host-name').value.trim()||'Host';
+ mp.me=name;mp.role='host';mp.code=genCode();mp.qIndex=-1;mp.status='lobby';mp.score=0;mp.answeredQ=-1;
+ const ok=await joinLobby();
+ if(!ok){alert('Could not connect to multiplayer. Try again or use Solo mode.');go('mpMenu');return;}
+ go('mpLobby');
+}
+function renderMpJoinSetup(){
+ app.innerHTML=`<h1>📱 Join a Game</h1><div class="card">
+ <input id="join-name" placeholder="Your name" maxlength="16" value="${esc(mp.me)}">
+ <input id="join-code" placeholder="Room code" maxlength="4" style="text-transform:uppercase" value="${esc(mp.code)}">
+ <button class="btn" onclick="joinRoom()">Join</button></div>
+ <button class="btn secondary" onclick="go('mpMenu')">Back</button>`;
+}
+async function joinRoom(){
+ const name=document.getElementById('join-name').value.trim()||'Player';
+ const code=document.getElementById('join-code').value.trim().toUpperCase();
+ if(!code){alert('Enter a room code');return;}
+ mp.me=name;mp.role='player';mp.code=code;mp.qIndex=-1;mp.status='lobby';mp.score=0;mp.answeredQ=-1;mp.picked=null;
+ const ok=await joinLobby();
+ if(!ok){alert('Could not connect to multiplayer. Try again or use Solo mode.');go('mpMenu');return;}
+ go('mpLobby');
+}
+async function joinLobby(){
+ try{mp.lobby=await mp.room.join(mp.code);}catch(e){mp.lobby=null;}
+ if(!mp.lobby)return false;
+ updatePresence();
+ mp.lobby.onPeers((peers)=>{
+  mp.peers=peers;
+  if(mp.role==='player'){
+   const host=peers.find(p=>p.role==='host');
+   if(host&&(host.status!==mp.status||host.qIndex!==mp.qIndex)){
+    mp.status=host.status;mp.qIndex=host.qIndex;mp.startedAt=host.startedAt;
+    if(mp.status==='question'){mp.picked=null;screen='mpGame';startPlayerTimer();}
+    else if(mp.status==='reveal'){screen='mpGame';}
+    else if(mp.status==='end'){screen='mpEnd';}
+   }
+  }
+  render();
+ });
+ return true;
+}
+function updatePresence(){
+ if(!mp.lobby)return;
+ mp.lobby.presence({role:mp.role,name:mp.me,score:mp.score,status:mp.status,qIndex:mp.qIndex,startedAt:mp.startedAt||0,answeredQ:mp.answeredQ});
+}
+function hostStart(){
+ mp.qIndex=0;mp.status='question';mp.startedAt=Date.now();updatePresence();go('mpGame');startHostTimer();
+}
+function hostNext(){
+ mp.qIndex++;
+ if(mp.qIndex>=QUESTIONS.length){mp.status='end';updatePresence();go('mpEnd');return;}
+ mp.status='question';mp.startedAt=Date.now();mp.picked=null;updatePresence();startHostTimer();render();
+}
+function hostReveal(){mp.status='reveal';updatePresence();render();}
+function startHostTimer(){
+ mp.timeLeft=15;clearInterval(mp.timer);
+ mp.timer=setInterval(()=>{
+  mp.timeLeft--;
+  if(mp.timeLeft<=0){clearInterval(mp.timer);hostReveal();}
+  else{const b=document.getElementById('mp-bar');if(b)b.style.width=(mp.timeLeft/15*100)+'%';const t=document.getElementById('mp-time');if(t)t.textContent=mp.timeLeft+'s';}
+ },1000);
+}
+function startPlayerTimer(){
+ mp.timeLeft=15;clearInterval(mp.timer);
+ mp.timer=setInterval(()=>{
+  mp.timeLeft--;
+  if(mp.timeLeft<=0||mp.status!=='question')clearInterval(mp.timer);
+  else{const b=document.getElementById('mp-bar');if(b)b.style.width=(mp.timeLeft/15*100)+'%';const t=document.getElementById('mp-time');if(t)t.textContent=mp.timeLeft+'s';}
+ },1000);
+}
+function playerPick(i){
+ if(mp.picked!==null||mp.status!=='question')return;
+ mp.picked=i;mp.answeredQ=mp.qIndex;
+ if(i===QUESTIONS[mp.qIndex].a)mp.score++;
+ updatePresence();render();
+}
+function leaveRoom(){
+ try{mp.lobby&&mp.lobby.leave&&mp.lobby.leave();}catch(e){}
+ clearInterval(mp.timer);
+ mp.lobby=null;mp.peers=[];mp.role=null;mp.code='';mp.status='lobby';mp.qIndex=-1;mp.score=0;mp.answeredQ=-1;mp.picked=null;
+ go('home');
+}
+function hostRestart(){mp.qIndex=-1;mp.status='lobby';updatePresence();go('mpLobby');}
+function renderMpLobby(){
+ const players=mp.peers.filter(p=>p.role==='player');
+ app.innerHTML=`<h1>${mp.role==='host'?'📺 Hosting':'📱 In Lobby'}</h1>
+ <div class="card center"><p class="muted">Room Code</p><p class="code">${esc(mp.code)}</p><p class="muted">Friends enter this under "Join a Game"</p></div>
+ <div class="card"><p class="big">Players (${players.length})</p>
+ ${players.length?players.map(p=>`<div class="row"><span>${esc(p.name)}</span><span class="muted">ready</span></div>`).join(''):'<p class="muted">Waiting for players to join…</p>'}</div>
+ ${mp.role==='host'?`<button class="btn" ${players.length?'':'disabled'} onclick="hostStart()">Start Game (${QUESTIONS.length} Qs)</button>`:'<p class="center muted">Waiting for the host to start…</p>'}
+ <button class="btn secondary" onclick="leaveRoom()">Leave</button>`;
+}
+function renderMpGame(){
+ const q=QUESTIONS[mp.qIndex];
+ const players=mp.peers.filter(p=>p.role==='player');
+ if(mp.status==='reveal'){
+  const sorted=players.slice().sort((a,b)=>(b.score||0)-(a.score||0));
+  app.innerHTML=`<p class="muted">Question ${mp.qIndex+1} of ${QUESTIONS.length}</p>
+  <div class="card"><p class="big">${esc(q.q)}</p>
+  ${q.o.map((opt,i)=>`<div class="opt ${i===q.a?'correct':(i===mp.picked?'wrong':'')}">${esc(opt)}</div>`).join('')}</div>
+  <div class="card"><p class="big">Leaderboard</p>
+  ${sorted.length?sorted.map((p,i)=>`<div class="row"><span>${i+1}. ${esc(p.name)}</span><span class="pill">${p.score||0}</span></div>`).join(''):'<p class="muted">No players</p>'}</div>
+  ${mp.role==='host'?`<button class="btn" onclick="hostNext()">${mp.qIndex+1>=QUESTIONS.length?'See Final Results':'Next Question'}</button>`:'<p class="center muted">Waiting for host…</p>'}`;
+  return;
+ }
+ const answered=players.filter(p=>p.answeredQ===mp.qIndex).length;
+ app.innerHTML=`<p class="muted">Question ${mp.qIndex+1} of ${QUESTIONS.length}${mp.role==='host'?' · '+answered+'/'+players.length+' answered':''}</p>
+ <div class="bar"><div id="mp-bar" style="width:${mp.timeLeft/15*100}%"></div></div>
+ <div class="card"><p class="big">${esc(q.q)}</p>
+ ${mp.role==='player'?q.o.map((opt,i)=>`<button class="opt ${mp.picked===i?'picked':''}" onclick="playerPick(${i})" ${mp.picked!==null?'disabled':''}>${esc(opt)}</button>`).join(''):q.o.map(opt=>`<div class="opt">${esc(opt)}</div>`).join('')}</div>
+ <p class="center muted" id="mp-time">${mp.timeLeft}s</p>
+ ${mp.role==='host'?'<button class="btn secondary" onclick="hostReveal()">Reveal Now</button>':(mp.picked!==null?'<p class="center muted">Answer locked in ✅</p>':'')}`;
+}
+function renderMpEnd(){
+ const players=mp.peers.filter(p=>p.role==='player');
+ const sorted=players.slice().sort((a,b)=>(b.score||0)-(a.score||0));
+ app.innerHTML=`<h1>🏆 Final Results</h1><div class="card">
+ ${sorted.length?sorted.map((p,i)=>`<div class="row"><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.'} ${esc(p.name)}</span><span class="pill">${p.score||0}</span></div>`).join(''):'<p class="muted">No players joined.</p>'}</div>
+ ${mp.role==='host'?'<button class="btn" onclick="hostRestart()">Play Another Round</button>':''}
+ <button class="btn secondary" onclick="leaveRoom()">Leave</button>`;
+}
+render();
+</script>
+</body>
+</html>
