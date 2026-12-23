@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Code Quest — HTML5, CSS3 &amp; JavaScript Academy</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-elevated: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --accent-primary: #10b981;
+      --accent-secondary: #0ea5e9;
+      --danger: #ef4444;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --touch-min: 44px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.7;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ================= VIEWS ================= */
+    .view-section {
+      display: none;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    /* ================= HOMEPAGE ================= */
+    .home-container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 48px 20px;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-size: clamp(2.2rem, 6vw, 3.5rem);
+      font-weight: 800;
+      color: var(--accent-primary);
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+      color: var(--text-secondary);
+      max-width: 640px;
+      margin: 0 auto 32px;
+    }
+
+    .home-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      box-shadow: var(--shadow-md);
+      text-align: left;
+    }
+
+    .track-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .track-item {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .track-item h3 {
+      color: var(--accent-secondary);
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .track-item p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: var(--touch-min);
+      padding: 10px 20px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+      color: #ffffff;
+      text-decoration: none;
+    }
+    .btn:hover {
+      opacity: 0.92;
+    }
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #062419;
+    }
+    .btn-secondary {
+      background-color: var(--accent-secondary);
+      color: #061c29;
+    }
+    .btn-danger {
+      background-color: var(--danger);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    /* ================= TOP NAVIGATION BAR ================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--accent-primary);
+    }
+
+    .progress-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-primary);
+      color: var(--accent-primary);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* ================= SLIDE-OUT MENU DRAWER ================= */
+    .menu-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 990;
+      display: none;
+    }
+    .menu-backdrop.open {
+      display: block;
+    }
+
+    .menu-drawer {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: min(300px, 85vw);
+      height: 100vh;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-color);
+      z-index: 1000;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: right 0.25s ease;
+    }
+    .menu-drawer.open {
+      right: 0;
+    }
+    .menu-drawer .btn {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    /* ================= LESSON CONTENT ================= */
+    .lesson-wrapper {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 24px 18px;
+    }
+
+    .lesson-block {
+      display: none;
+    }
+    .lesson-block.active {
+      display: block;
+    }
+
+    .phase-banner {
+      background: var(--bg-surface);
+      border-left: 5px solid var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+    .phase-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-primary);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .phase-banner h1 {
+      font-size: clamp(1.5rem, 3.8vw, 2.1rem);
+      margin-bottom: 4px;
+    }
+    .phase-banner p {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    .topic-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .topic-card h2 {
+      color: var(--accent-secondary);
+      font-size: clamp(1.25rem, 3vw, 1.55rem);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .topic-card h3 {
+      color: var(--accent-primary);
+      font-size: 1.1rem;
+      margin: 18px 0 8px;
+    }
+
+    .topic-card p {
+      margin-bottom: 14px;
+      color: var(--text-primary);
+    }
+
+    .topic-card ul, .topic-card ol {
+      margin: 10px 0 16px 22px;
+    }
+    .topic-card li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      background: rgba(255, 255, 255, 0.08);
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.9em;
+    }
+
+    .code-sample {
+      background: #090d16;
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-secondary);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      margin: 14px 0;
+      white-space: pre-wrap;
+    }
+
+    .demo-box {
+      background: #ffffff;
+      color: #0f172a;
+      padding: 16px;
+      border-radius: 8px;
+      margin: 14px 0;
+    }
+
+    /* ================= BOTTOM LEVEL BAR ================= */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid var(--border-color);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 850;
+    }
+
+    /* ================= MODALS (TOC, EDITOR, QUIZ) ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toc-row-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 12px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .toc-row-btn.locked {
+      opacity: 0.65;
+    }
+
+    /* ================= OFFLINE CODE EDITOR ================= */
+    .editor-modal-card {
+      max-width: 1080px;
+      height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 340px;
+      margin-top: 12px;
+    }
+    @media (max-width: 768px) {
+      .editor-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+    }
+    .code-textarea {
+      width: 100%;
+      height: 100%;
+      background: #090d16;
+      color: #a7f3d0;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.94rem;
+      padding: 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      resize: none;
+      line-height: 1.5;
+    }
+    .preview-frame {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
+
+    /* ================= QUIZ STYLING ================= */
+    .quiz-q {
+      background: var(--bg-primary);
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-color);
+    }
+    .quiz-q h3 {
+      margin-bottom: 10px;
+      color: var(--accent-secondary);
+      font-size: 1.05rem;
+    }
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+    }
+    .quiz-opt input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-primary);
+    }
+    .result-item {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: var(--bg-primary);
+      border-left: 4px solid var(--accent-secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HOMEPAGE VIEW ==================== -->
+  <section id="homepageView" class="view-section active">
+    <div class="home-container">
+      <h1 class="hero-title">The Code Quest</h1>
+      <p class="hero-subtitle">
+        A complete, offline interactive curriculum for learning HTML5, CSS3, and JavaScript from the ground up—designed for both mobile devices and desktops.
+      </p>
+
+      <div class="home-card">
+        <h2 style="margin-bottom: 8px; color: var(--text-primary);">Course Overview</h2>
+        <p style="color: var(--text-secondary);">
+          Master web development through 12 structured levels. Read clear explanations, test live code in the built-in offline editor, and pass each level's checkpoint quiz to unlock the next module.
+        </p>
+
+        <div class="track-grid">
+          <div class="track-item">
+            <h3>1. HTML5 (Levels 1–4)</h3>
+            <p>Document structure, tags, syntax rules, headers, formatting, links, media, tables, forms, and semantic elements.</p>
+          </div>
+          <div class="track-item">
+            <h3>2. CSS3 (Levels 5–8)</h3>
+            <p>Selectors, colors, units, the box model, typography, Flexbox, CSS Grid, and responsive mobile layouts.</p>
+          </div>
+          <div class="track-item">
+            <h3>3. JavaScript (Levels 9–12)</h3>
+            <p>Variables, data types, operators, functions, conditionals, loops, arrays, objects, DOM manipulation, and events.</p>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px;">
+          <button class="btn btn-primary" onclick="switchView('learningView')">Start Learning</button>
+          <button class="btn btn-secondary" onclick="openModal('editorModal')">Open Offline Code Editor</button>
+          <button class="btn btn-outline" onclick="openTableOfContents()">Table of Contents</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LEARNING VIEW ==================== -->
+  <section id="learningView" class="view-section">
+    <header class="top-bar">
+      <div class="brand-title">The Code Quest</div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span class="progress-pill" id="levelBadge">Level 1 / 12</span>
+        <button class="btn btn-secondary" style="min-height: 38px; padding: 6px 14px;" onclick="openModal('editorModal')">Code Editor</button>
+        <button class="btn btn-outline" style="min-height: 38px; padding: 6px 14px;" onclick="toggleDrawer(true)">Menu</button>
+      </div>
+    </header>
+
+    <!-- Slide-out Menu Drawer -->
+    <div id="menuBackdrop" class="menu-backdrop" onclick="toggleDrawer(false)"></div>
+    <aside id="menuDrawer" class="menu-drawer" aria-label="Course Navigation">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <strong style="font-size: 1.15rem;">Course Menu</strong>
+        <button class="btn btn-outline" style="min-height: 36px; padding: 4px 10px;" onclick="toggleDrawer(false)">Close</button>
+      </div>
+      <button class="btn btn-secondary" onclick="toggleDrawer(false); openTableOfContents();">Table of Contents</button>
+      <button class="btn btn-secondary" onclick="toggleDrawer(false); openModal('editorModal');">Open Code Editor</button>
+      <button class="btn btn-outline" onclick="toggleDrawer(false); switchView('homepageView');">Return to Homepage</button>
+    </aside>
+
+    <!-- Main Curriculum Container -->
+    <main class="lesson-wrapper" id="curriculumContainer">
+
+      <!-- ==================== LEVEL 1: HTML GETTING STARTED & HEADERS ==================== -->
+      <article class="lesson-block active" data-level="1" data-title="HTML5 Level 1: Getting Started & Headers">
+        <div class="phase-banner">
+          <span class="phase-badge">HTML5 • LEVEL 1 OF 12</span>
+          <h1>Getting Started &amp; HTML Headers</h1>
+          <p>File extensions, programming language levels, core syntax, debugging, and header tags.</p>
+        </div>
+
+        <div class="topic-card">
+          <h2>1. What is HTML?</h2>
+          <p>
+            <strong>HTML</strong> stands for <strong>HyperText Markup Language</strong>. It is the standard language used to create webpages, websites, and web applications. An HTML document is created by saving a text file with a <code>.html</code> or <code>.htm</code> extension.
+          </p>
+          <p>
+            HTML is <strong>not case-sensitive</strong>: uppercase and lowercase characters are treated identically (<code>.HTML</code> and <code>.html</code> work the exact same way, and <code>&lt;P&gt;</code> is identical to <code>&lt;p&gt;</code>). However, never leave spaces inside a file extension—a file saved as <code>.h t m l</code> will not be recognized by your device as a webpage.
+          </p>
+          <h3>Programming Language Levels</h3>
+          <ul>
+            <li><strong>High-Level Languages:</strong> Closer to human English (such as JavaScript or Python), making them easier for developers to read and write.</li>
+            <li><strong>Low-Level Languages:</strong> Closer to raw machine data and binary (<code>0</code>s and <code>1</code>s), harder for humans to read but executed rapidly by hardware.</li>
+            <li><strong>Markup Languages (HTML):</strong> Structured tag-based languages that describe document layout so web browsers can render content quickly and reliably.</li>
+          </ul>
+        </div>
+
+        <div class="topic-card">
+          <h2>2. Syntax, Elements &amp; Debugging</h2>
+          <p>
+            <strong>Syntax</strong> is the grammar of a coding language—the rules that determine how instructions must be written so the browser understands them. Errors in syntax are called <strong>bugs</strong>, and the process of finding and fixing those errors is called <strong>debugging</strong>.
+          </p>
+          <h3>Core HTML Syntax Rules</h3>
+          <ol>
+            <li>Tags are enclosed in angle brackets: <code>&lt;</code> and <code>&gt;</code>.</li>
+            <li>HTML tag types (such as paragraphs and headers) are referred to as <strong>HTML elements</strong>.</li>
+            <li>Container elements require matching opening and closing tags (e.g., <code>&lt;p&gt;Content&lt;/p&gt;</code>).</li>
+            <li>Closing tags include a forward slash <code>/</code> immediately after <code>&lt;</code> with no space between them: <code>&lt;/tagname&gt;</code>.</li>
+            <li><strong>Whitespace rules:</strong> Spaces are encouraged between attributes inside an opening tag (<code>&lt;p id="intro"&gt;</code>) for readability. However, browsers collapse multiple consecutive spaces inside normal text into a single space, and spaces inside tag names (<code>&lt; h1 &gt;</code>) will break the tag.</li>
+          </ol>
+        </div>
+
+        <div class="topic-card">
+          <h2>3. Headers (&lt;h1&gt; to &lt;h6&gt;)</h2>
+          <p>
+            Headers organize your webpage into clear sections so visitors can scan content easily and search engines can understand the hierarchy of your page. By default, all headers are bold, black, left-aligned, and start on a new line (<code>display: block</code>).
+          </p>
+          <ul>
+            <li><code>&lt;h1&gt;</code> — The primary heading (default size: <strong>32px</strong>). Use it to state the main title or core purpose of the webpage.</li>
+            <li><code>&lt;h2&gt;</code> — Secondary section headings (default size: <strong>24px</strong>). Used to divide the page into major topics.</li>
+            <li><code>&lt;h3&gt;</code> through <code>&lt;h6&gt;</code> — Sub-headings decreasing progressively in size down to <code>&lt;h6&gt;</code>.</li>
+          </ul>
+          <div class="demo-box">
+            <h1 style="margin:0 0 6px;">Heading Level 1 (&lt;h1&gt;)</h1>
+            <h2 style="margin:0 0 6px;">Heading Level 2 (&lt;h2&gt;)</h2>
+            <h3 style="margin:0 0 6px;">Heading Level 3 (&lt;h3&gt;)</h3>
+            <h4 style="margin:0 0 6px;">Heading Level 4 (&lt;h4&gt;)</h4>
+            <h5 style="margin:0 0 6px;">Heading Level 5 (&lt;h5&gt;)</h5>
+            <h6 style="margin:0;">Heading Level 6 (&lt;h6&gt;)</h6>
+          </div>
+          <button class="btn btn-secondary" onclick="loadSnippetInEditor('<h1>Main Page Title</h1>\n<h2>Section Heading</h2>\n<h3>Sub-section Heading</h3>\n<p>Supporting paragraph text.</p>')">Try in Code Editor</button>
+        </div>
+      </article>
+      <!-- ==================== LEVEL 2: SKELETON, PARAGRAPHS & FORMATTING ==================== -->
+      <article class="lesson-block" data-level="2" data-title="HTML5 Level 2: Document Skeleton, Paragraphs & Formatting">
+        <div class="phase-banner">
+          <span class="phase-badge">HTML5 • LEVEL 2 OF 12</span>
+          <h1>Document Skeleton, Paragraphs &amp; Formatting</h1>
+          <p>Standard HTML5 document structure, paragraphs, line breaks, inline text formatting, and comments.</p>
+        </div>
+
+        <div class="topic-card">
+          <h2>1. The Standard HTML5 Document Skeleton</h2>
+          <p>
+            Every complete HTML5 webpage follows a standard structural template so web browsers render the document in standards mode:
+          </p>
+          <ul>
+            <li><code>&lt;!DOCTYPE html&gt;</code> — Declares that the document uses HTML5.</li>
+            <li><code>&lt;html lang="en"&gt;</code> — The root element wrapping all content on the page.</li>
+            <li><code>&lt;head&gt;</code> — Contains metadata not displayed directly on the page canvas, such as character encoding (<code>&lt;meta charset="UTF-8"&gt;</code>), viewport settings, the browser tab title (<code>&lt;title&gt;</code>), and stylesheets.</li>
+            <li><code>&lt;body&gt;</code> — Contains all visible content rendered in the browser window, including headings, paragraphs, images, and interactive controls.</li>
+          </ul>
+          <div class="code-sample">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Document Title&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Visible Heading&lt;/h1&gt;
+    &lt;p&gt;Visible paragraph content.&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</div>
+        </div>
+
+        <div class="topic-card">
+          <h2>2. Paragraphs (&lt;p&gt;), Line Breaks (&lt;br&gt;) &amp; Dividers (&lt;hr&gt;)</h2>
+          <p>
+            The <code>&lt;p&gt;</code> element defines a block of text. Browsers automatically apply vertical spacing (margin) above and below each paragraph. Because HTML collapses consecutive spaces and line breaks in source code, you must use specific tags to control line breaks:
+          </p>
+          <ul>
+            <li><code>&lt;br&gt;</code> — Inserts a single line break inside a block of text without starting a new paragraph.</li>
+            <li><code>&lt;hr&gt;</code> — Renders a horizontal rule (divider line) to separate thematic sections.</li>
+          </ul>
+          <p>
+            Both <code>&lt;br&gt;</code> and <code>&lt;hr&gt;</code> are <strong>void elements</strong>—they hold no inner content and do not require closing tags.
+          </p>
+        </div>
+
+        <div class="topic-card">
+          <h2>3. Text Formatting &amp; HTML Comments</h2>
+          <p>HTML provides semantic and visual inline elements to format words within a sentence:</p>
+          <ul>
+            <li><code>&lt;strong&gt;</code> / <code>&lt;b&gt;</code> — Renders <strong>bold</strong> text (<code>&lt;strong&gt;</code> also indicates high importance to screen readers).</li>
+            <li><code>&lt;em&gt;</code> / <code>&lt;i&gt;</code> — Renders <em>italicized</em> text for emphasis.</li>
+            <li><code>&lt;mark&gt;</code> — Highlights text with a background fill.</li>
+            <li><code>&lt;del&gt;</code> — Displays text with a strikethrough line.</li>
+            <li><code>&lt;sub&gt;</code> and <code>&lt;sup&gt;</code> — Renders subscript (H<sub>2</sub>O) and superscript (x<sup>2</sup>).</li>
+          </ul>
+          <p>
+            <strong>HTML Comments:</strong> Notes wrapped inside <code>&lt;!-- comment text --&gt;</code> are visible in your source code for documentation but completely ignored by the browser.
+          </p>
+          <div class="code-sample">&lt;!-- Developer note: hidden from rendered page --&gt;
+&lt;p&gt;Chemical formula: H&lt;sub&gt;2&lt;/sub&gt;O | Exponent: 10&lt;sup&gt;2&lt;/sup&gt;&lt;/p&gt;
+&lt;p&gt;Status: &lt;del&gt;Draft&lt;/del&gt; &lt;mark&gt;&lt;strong&gt;Published&lt;/strong&gt;&lt;/mark&gt;&lt;/p&gt;</div>
+          <button class="btn btn-secondary" onclick="loadSnippetInEditor('<!-- Comment ignored by browser -->\n<h2>Formatting Examples</h2>\n<p>Water is H<sub>2</sub>O and E = mc<sup>2</sup>.</p>\n<p>This text is <strong>bold</strong>, <em>italic</em>, and <mark>highlighted</mark>.</p>\n<hr>\n<p>Line one<br>Line two</p>')">Try in Code Editor</button>
+        </div>
+      </article>
+
+      <!-- ==================== LEVEL 3: ATTRIBUTES, LINKS, MEDIA, LISTS & TABLES ==================== -->
+      <article class="lesson-block" data-level="3" data-title="HTML5 Level 3: Attributes, Links, Media, Lists & Tables">
+        <div class="phase-banner">
+          <span class="phase-badge">HTML5 • LEVEL 3 OF 12</span>
+          <h1>Attributes, Links, Media, Lists &amp; Tables</h1>
+          <p>Element attributes, hyperlinks, images, audio/video embedding, ordered/unordered lists, and data tables.</p>
+        </div>
+
+        <div class="topic-card">
+          <h2>1. HTML Attributes</h2>
+          <p>
+            <strong>Attributes</strong> provide additional configuration or metadata for HTML elements. They are always placed inside the opening tag as <code>name="value"</code> pairs:
+          </p>
+          <ul>
+            <li><code>id="uniqueId"</code> — Assigns a unique identifier to a single element on the page.</li>
+            <li><code>class="groupName"</code> — Assigns one or more reusable class names for CSS styling or JavaScript selection.</li>
+            <li><code>title="Tooltip text"</code> — Displays advisory text when a user hovers over the element.</li>
+          </ul>
+        </div>
+
+        <div class="topic-card">
+          <h2>2. Hyperlinks (&lt;a&gt;) &amp; Images (&lt;img&gt;)</h2>
+          <p>
+            The anchor element <code>&lt;a&gt;</code> creates clickable links using the <code>href</code> (Hypertext Reference) attribute. Adding <code>target="_blank"</code> opens the destination in a new browser tab.
+          </p>
+          <p>
+            The void element <code>&lt;img&gt;</code> embeds graphics and requires two key attributes:
+          </p>
+          <ul>
+            <li><code>src="path/to/image.png"</code> — Specifies the file path or URL of the image.</li>
+            <li><code>alt="Descriptive text"</code> — Provides alternative text if the image cannot load and ensures accessibility for screen readers.</li>
+          </ul>
+          <div class="code-sample">&lt;a href="#section1" title="Jump to section"&gt;Go to Section 1&lt;/a&gt;
+&lt;img src="diagram.png" alt="System architecture diagram" width="300"&gt;</div>
+        </div>
+
+        <div class="topic-card">
+          <h2>3. Lists (&lt;ul&gt;, &lt;ol&gt;, &lt;li&gt;) &amp; Tables (&lt;table&gt;)</h2>
+          <p>
+            Use <code>&lt;ul&gt;</code> for bulleted <strong>unordered lists</strong> and <code>&lt;ol&gt;</code> for numbered <strong>ordered lists</strong>. Each entry inside a list is wrapped in an <code>&lt;li&gt;</code> (list item) tag.
+          </p>
+          <p>
+            Structured tabular data is organized using <code>&lt;table&gt;</code> along with row and cell elements:
+          </p>
+          <ul>
+            <li><code>&lt;tr&gt;</code> — Defines a table row.</li>
+            <li><code>&lt;th&gt;</code> — Defines a bold header cell.</li>
+            <li><code>&lt;td&gt;</code> — Defines a standard data cell.</li>
+          </ul>
+          <div class="code-sample">&lt;ul&gt;
+  &lt;li&gt;HTML5 Structure&lt;/li&gt;
+  &lt;li&gt;CSS3 Presentation&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;table border="1" cellpadding="6"&gt;
+  &lt;tr&gt;&lt;th&gt;Technology&lt;/th&gt;&lt;th&gt;Primary Role&lt;/th&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;HTML5&lt;/td&gt;&lt;td&gt;Document Structure&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;CSS3&lt;/td&gt;&lt;td&gt;Visual Styling&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;</div>
+          <button class="btn btn-secondary" onclick="loadSnippetInEditor('<h3>Ordered Steps</h3>\n<ol>\n  <li>Write HTML</li>\n  <li>Apply CSS</li>\n  <li>Add JavaScript</li>\n</ol>\n<table border=\'1\' cellpadding=\'8\'>\n  <tr><th>Tag</th><th>Description</th></tr>\n  <tr><td>&lt;a&gt;</td><td>Hyperlink</td></tr>\n  <tr><td>&lt;img&gt;</td><td>Embedded Image</td></tr>\n</table>')">Try in Code Editor</button>
+        </div>
+      </article>
+
+      <!-- ==================== LEVEL 4: FORMS, INPUTS & SEMANTIC HTML5 ==================== -->
+      <article class="lesson-block" data-level="4" data-title="HTML5 Level 4: Forms, Inputs & Semantic HTML5">
+        <div class="phase-banner">
+          <span class="phase-badge">HTML5 • LEVEL 4 OF 12</span>
+          <h1>Forms, Inputs &amp; Semantic HTML5</h1>
+          <p>Collecting user input with forms, container elements, and semantic page landmarks.</p>
+        </div>
+
+        <div class="topic-card">
+          <h2>1. Interactive Forms &amp; Input Controls</h2>
+          <p>
+            The <code>&lt;form&gt;</code> element groups interactive controls that allow users to enter and submit data:
+          </p>
+          <ul>
+            <li><code>&lt;label for="fieldId"&gt;</code> — Associates descriptive text with an input element via matching <code>id</code> attributes.</li>
+            <li><code>&lt;input type="..."&gt;</code> — Versatile input field supporting types such as <code>text</code>, <code>password</code>, <code>email</code>, <code>number</code>, <code>checkbox</code>, <code>radio</code>, and <code>date</code>.</li>
+            <li><code>&lt;textarea&gt;</code> — Multi-line text input area.</li>
+            <li><code>&lt;select&gt;</code> and <code>&lt;option&gt;</code> — Dropdown selection list.</li>
+            <li><code>&lt;button type="submit"&gt;</code> — Clickable button to submit form data or trigger JavaScript actions.</li>
+          </ul>
+          <div class="code-sample">&lt;form&gt;
+  &lt;label for="username"&gt;Username:&lt;/label&gt;
+  &lt;input id="username" type="text" placeholder="Enter username" required&gt;
+  &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</div>
+        </div>
+
+        <div class="topic-card">
+          <h2>2. Generic Containers vs. Semantic Landmarks</h2>
+          <p>
+            Generic containers group elements without conveying meaning about their contents:
+          </p>
+          <ul>
+            <li><code>&lt;div&gt;</code> — A block-level container for grouping sections of layout.</li>
+            <li><code>&lt;span&gt;</code> — An inline container for styling or targeting specific text within a line.</li>
+          </ul>
+          <p>
+            <strong>Semantic HTML5 elements</strong> clearly describe their structural role to browsers, developers, and assistive technologies:
+          </p>
+          <ul>
+            <li><code>&lt;header&gt;</code> — Introductory content or top navigation bar.</li>
+            <li><code>&lt;nav&gt;</code> — Primary navigation links.</li>
+            <li><code>&lt;main&gt;</code> — The dominant, unique content of the document.</li>
+            <li><code>&lt;section&gt;</code> &amp; <code>&lt;article&gt;</code> — Thematic content groupings and standalone entries.</li>
+            <li><code>&lt;footer&gt;</code> — Closing metadata, copyright, or secondary links.</li>
+          </ul>
+          <button class="btn btn-secondary" onclick="loadSnippetInEditor('<header>\n  <h1>Article Title</h1>\n</header>\n<main>\n  <article>\n    <h2>Semantic Structure</h2>\n    <p>Using <span style=\'color:#0284c7;font-weight:bold;\'>semantic tags</span> improves accessibility and SEO.</p>\n  </article>\n</main>\n<footer>© 2026 The Code Quest</footer>')">Try in Code Editor</button>
+        </div>
+      </article>
+
+      <!-- ==================== LEVEL 5: CSS3 FOUNDATIONS, SELECTORS, COLORS & UNITS ==================== -->
+      <article class="lesson-block" data-level="5" data-title="CSS3 Level 5: Foundations, Selectors, Colors & Units">
+        <div class="phase-banner">
+          <span class="phase-badge">CSS3 • LEVEL 5 OF 12</span>
+          <h1>CSS3 Foundations, Selectors, Colors &amp; Units</h1>
+          <p>Connecting stylesheets, targeting elements with selectors, color formats, and responsive sizing units.</p>
+        </div>
+
+        <div class="topic-card">
+          <h2>1. How CSS Works &amp; Ways to Include It</h2>
+          <p>
+            <strong>CSS (Cascading Style Sheets)</strong> controls the visual presentation, layout, colors, and typography of HTML documents. CSS rules consist of a <strong>selector</strong> followed by a declaration block of <code>property: value;</code> pairs inside curly braces <code>{ }</code>.
+          </p>
+          <ol>
+            <li><strong>Inline CSS:</strong> Applied directly to an element via the <code>style</code> attribute (<code>&lt;p style="color: blue;"&gt;</code>). Useful for quick overrides, not recommended for full layouts.</li>
+            <li><strong>Internal CSS:</strong> Placed inside a <code>&lt;style&gt;</code> block within the document's <code>&lt;head&gt;</code>—ideal for self-contained single-file apps.</li>
+            <li><strong>External CSS:</strong> Stored in a separate <code>.css</code> file and connected with <code>&lt;link rel="stylesheet" href="styles.css"&gt;</code>.</li>
+          </ol>
+        </div>
+
+        <div class="topic-card">
+          <h2>2. Core CSS Selectors</h2>
+          <ul>
+            <li><strong>Element Selector:</strong> Targets all instances of a tag — <code>p { line-height: 1.6; }</code></li>
+            <li><strong>Class Selector (<code>.</code>):</strong> Targets all elements sharing a <code>class</code> attribute — <code>.card { padding: 16px; }</code></li>
+            <li><strong>ID Selector (<code>#</code>):</strong> Targets a single unique element by its <code>id</code> — <code>#mainHeader { font-size: 2rem; }</code></li>
+            <li><strong>Pseudo-classes (<code>:</code>):</strong> Styles interactive states such as pointer hover or keyboard focus — <code>button:hover { opacity: 0.9; }</code></li>
+          </ul>
+          <div class="code-sample">/* CSS Selector Examples */
+h1 { color: #10b981; }
+.panel { background-color: #1e293b; border-radius: 8px; }
+#banner { padding: 20px; }
+.panel:hover { border-color: #0ea5e9; }</div>
+        </div>
+
+        <div class="topic-card">
+          <h2>3. Color Formats &amp; Measurement Units</h2>
+          <p>CSS supports several color notations:</p>
+          <ul>
+            <li><strong>Hexadecimal (HEX):</strong> Six-digit RGB values prefixed with <code>#</code> (e.g., <code>#10b981</code>).</li>
+            <li><strong>RGB &amp; RGBA:</strong> Red, green, and blue channels (0–255) with optional alpha opacity (0.0 to 1.0) — <code>rgba(14, 165, 233, 0.85)</code>.</li>
+            <li><strong>HSL:</strong> Hue (0–360°), Saturation (%), and Lightness (%) — <code>hsl(160, 84%, 39%)</code>.</li>
+          </ul>
+          <p>Common CSS length units:</p>
+          <ul>
+            <li><code>px</code> — Absolute screen pixels; reliable for thin borders and fixed spacing.</li>
+            <li><code>%</code> — Percentage relative to the parent container's dimensions.</li>
+            <li><code>rem</code> — Relative to the root <code>&lt;html&gt;</code> font size (<code>1rem</code> = 16px by default), scaling cleanly across devices.</li>
+            <li><code>vw</code> &amp; <code>vh</code> — Percentage of the browser viewport's width or height (<code>100vh</code> = full screen height).</li>
+          </ul>
+          <button class="btn btn-secondary" onclick="loadSnippetInEditor('<style>\n  body { background: #0f172a; color: #f8fafc; font-family: sans-serif; padding: 20px; }\n  .highlight { color: #10b981; font-size: 1.5rem; }\n</style>\n<h2 class=\'highlight\'>CSS Selectors &amp; Colors</h2>\n<p>Styled using HEX colors and rem units.</p>')">Try in Code Editor</button>
+        </div>
+      </article>
+
+      <!-- ==================== LEVEL 6: THE CSS BOX MODEL & TYPOGRAPHY ==================== -->
+      <article class="lesson-block" data-level="6" data-title="CSS3 Level 6: The Box Model & Typography">
+        <div class="phase-banner">
+          <span class="phase-badge">CSS3 • LEVEL 6 OF 12</span>
+          <h1>The CSS Box Model &amp; Typography</h1>
+          <p>Understanding content, padding, borders, margins, box-sizing, and readable text styling.</p>
+        </div>
+
+        <div class="topic-card">
+          <h2>1. The CSS Box Model</h2>
+          <p>
+            Every HTML element is rendered as a rectangular box composed of four concentric layers from the inside out:
+          </p>
+          <ol>
+            <li><strong>Content:</strong> The inner area where text, images, or child elements appear.</li>
+            <li><strong>Padding:</strong> Transparent inner spacing between the content and the element's border.</li>
+            <li><strong>Border:</strong> A visible perimeter line surrounding the padding (e.g., <code>border: 2px solid #0ea5e9;</code>).</li>
+            <li><strong>Margin:</strong> Transparent outer spacing that separates the element from neighboring boxes.</li>
+          </ol>
+          <p>
+            <strong>Best Practice (<code>box-sizing: border-box</code>):</strong> By default, padding and borders add to an element's declared width. Setting <code>box-sizing: border-box;</code> includes padding and border inside the declared width, preventing unexpected horizontal overflow on mobile screens.
+          </p>
+          <div class="code-sample">.box-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  padding: 20px;
+  border: 2px solid #10b981;
+  border-radius: 10px;
+  margin: 16px auto;
+}</div>
+        </div>
+
+        <div class="topic-card">
+          <h2>2. Typography &amp; Visual Polish</h2>
+          <ul>
+            <li><code>font-family</code> — Sets the typeface stack (e.g., <code>system-ui, sans-serif</code>).</li>
+            <li><code>font-size</code> &amp; <code>font-weight</code> — Controls text scale and boldness (<code>400</code> regular, <code>600</code> semi-bold, <code>700</code> bold).</li>
+            <li><code>line-height</code> — Controls vertical spacing between lines; values between <code>1.5</code> and <code>1.7</code> improve readability.</li>
+            <li><code>text-align</code> — Aligns text <code>left</code>, <code>center</code>, <code>right</code>, or <code>justify</code>.</li>
+            <li><code>box-shadow</code> &amp; <code>border-radius</code> — Adds subtle elevation depth and rounded corners to cards and buttons.</li>
+          </ul>
+          <button class="btn btn-secondary" onclick="loadSnippetInEditor('<style>\n  .card {\n    box-sizing: border-box;\n    background: #1e293b;\n    color: #f8fafc;\n    padding: 24px;\n    border: 2px solid #0ea5e9;\n    border-radius: 12px;\n    font-family: system-ui, sans-serif;\n    line-height: 1.6;\n  }\n</style>\n<div class=\'card\'>\n  <h2>Box Model Demonstration</h2>\n  <p>Clean padding, crisp border, and comfortable line height.</p>\n</div>')">Try in Code Editor</button>
+        </div>
+      </article>
+      <!-- ==================== LEVEL 7: DISPLAY, POSITIONING, FLEXBOX & CSS GRID ==================== -->
+      <article class="lesson-block" data-level="7" data-title="CSS3 Level 7: Display, Positioning, Flexbox & CSS Grid">
+        <div class="phase-banner">
+          <span class="phase-badge">CSS3 • LEVEL 7 OF 12</span>
+          <h1>Layout Systems: Display, Positioning, Flexbox &amp; Grid</h1>
+          <p>Controlling document flow, positioning elements, and building modern 1D and 2D layouts.</p>
+        </div>
+
+        <div class="topic-card">
+          <h2>1. Display &amp; Positioning</h2>
+          <p>The <code>display</code> property determines how an element behaves in document flow:</p>
+          <ul>
+            <li><code>block</code> — Starts on a new line and stretches across the full available width (e.g., <code>&lt;div&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;h1&gt;</code>).</li>
+            <li><code>inline</code> — Flows inside a line of text and ignores explicit width/height (e.g., <code>&lt;span&gt;</code>, <code>&lt;a&gt;</code>).</li>
+            <li><code>inline-block</code> — Flows inline like text while respecting custom width, height, and vertical padding.</li>
+            <li><code>none</code> — Completely removes the element from visual layout.</li>
+          </ul>
+          <p>The <code>position</code> property controls coordinate placement:</p>
+          <ul>
+            <li><code>static</code> — Default normal document flow.</li>
+            <li><code>relative</code> — Offset relative to its normal position; also serves as an anchor container for <code>absolute</code> children.</li>
+            <li><code>absolute</code> — Positioned precisely relative to the nearest positioned ancestor.</li>
+            <li><code>fixed</code> — Pinned to the browser viewport even when scrolling (ideal for bottom action bars or modals).</li>
+            <li><code>sticky</code> — Scrolls normally until reaching a threshold, then sticks to the top of the viewport.</li>
+          </ul>
+        </div>
+
+        <div class="topic-card">
+          <h2>2. Flexbox (One-Dimensional Layouts)</h2>
+          <p>
+            Setting <code>display: flex;</code> on a parent container arranges its direct children in a flexible row or column:
+          </p>
+          <ul>
+            <li><code>flex-direction</code> — Sets the main axis: <code>row</code> (horizontal) or <code>column</code> (vertical).</li>
+            <li><code>justify-content</code> — Aligns items along the main axis (<code>flex-start</code>, <code>center</code>, <code>space-between</code>, <code>space-around</code>).</li>
+            <li><code>align-items</code> — Aligns items along the cross axis (<code>stretch</code>, <code>center</code>, <code>flex-start</code>).</li>
+            <li><code>flex-wrap: wrap;</code> — Allows items to wrap onto new lines on narrow mobile screens.</li>
+            <li><code>gap</code> — Sets clean spacing between flex items without extra margin rules.</li>
+          </ul>
+          <div class="code-sample">.nav-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}</div>
+        </div>
+
+        <div class="topic-card">
+          <h2>3. CSS Grid (Two-Dimensional Layouts)</h2>
+          <p>
+            Setting <code>display: grid;</code> creates structured rows and columns simultaneously. Using <code>repeat(auto-fit, minmax(220px, 1fr))</code> automatically adapts multi-column desktop grids into single-column mobile stacks without extra code:
+          </p>
+          <div class="code-sample">.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}</div>
+          <button class="btn btn-secondary" onclick="loadSnippetInEditor('<style>\n  .grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));\n    gap: 12px;\n    font-family: sans-serif;\n  }\n  .item {\n    background: #0ea5e9;\n    color: #fff;\n    padding: 20px;\n    border-radius: 8px;\n    text-align: center;\n    font-weight: bold;\n  }\n</style>\n<div class=\'grid\'>\n  <div class=\'item\'>Card 1</div>\n  <div class=\'item\'>Card 2</div>\n  <div class=\'item\'>Card 3</div>\n</div>')">Try in Code Editor</button>
+        </div>
+      </article>
+
+      <!-- ==================== LEVEL 8: RESPONSIVE DESIGN, VARIABLES & TRANSITIONS ==================== -->
+      <article class="lesson-block" data-level="8" data-title="CSS3 Level 8: Responsive Design, Variables & Transitions">
+        <div class="phase-banner">
+          <span class="phase-badge">CSS3 • LEVEL 8 OF 12</span>
+          <h1>Responsive Design, CSS Variables &amp; Transitions</h1>
+          <p>Building mobile-friendly interfaces with media queries, fluid sizing, custom properties, and smooth transitions.</p>
+        </div>
+
+        <div class="topic-card">
+          <h2>1. Mobile-First Responsive Design &amp; Media Queries</h2>
+          <p>
+            Modern websites must adapt seamlessly across small smartphones, tablets, and wide desktop monitors. Always include the viewport meta tag in your HTML <code>&lt;head&gt;</code>, and use <strong>Media Queries</strong> (<code>@media</code>) to apply CSS rules conditionally based on screen width:
+          </p>
+          <div class="code-sample">/* Mobile-first default layout */
+.split-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+/* Switch to 2 columns on screens 768px and wider */
+@media (min-width: 768px) {
+  .split-panel {
+    grid-template-columns: 1fr 1fr;
+  }
+}</div>
+          <p>
+            You can also use the CSS <code>clamp(min, preferred, max)</code> function for fluid typography that scales smoothly with screen size without needing multiple breakpoints (e.g., <code>font-size: clamp(1.2rem, 3vw, 2rem);</code>).
+          </p>
+        </div>
+
+        <div class="topic-card">
+          <h2>2. CSS Variables &amp; Smooth Transitions</h2>
+          <p>
+            <strong>CSS Custom Properties (Variables)</strong> store reusable colors or spacing values inside the <code>:root</code> selector so you can update your entire theme from one place:
+          </p>
+          <div class="code-sample">:root {
+  --brand-color: #10b981;
+  --card-radius: 10px;
+}
+
+.action-btn {
+  background-color: var(--brand-color);
+  border-radius: var(--card-radius);
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+}</div>
+          <button class="btn btn-secondary" onclick="loadSnippetInEditor('<style>\n  :root { --accent: #10b981; }\n  .btn {\n    background: var(--accent);\n    color: #062419;\n    border: none;\n    padding: 14px 24px;\n    border-radius: 8px;\n    font-weight: bold;\n    cursor: pointer;\n    transition: transform 0.2s ease, opacity 0.2s ease;\n  }\n  .btn:hover { transform: scale(1.04); opacity: 0.9; }\n</style>\n<button class=\'btn\'>Hover Over Me</button>')">Try in Code Editor</button>
+        </div>
+      </article>
+
+      <!-- ==================== LEVEL 9: JAVASCRIPT BASICS, VARIABLES, DATA TYPES & OPERATORS ==================== -->
+      <article class="lesson-block" data-level="9" data-title="JavaScript Level 9: Variables, Data Types & Operators">
+        <div class="phase-banner">
+          <span class="phase-badge">JAVASCRIPT • LEVEL 9 OF 12</span>
+          <h1>JavaScript Fundamentals: Variables, Data Types &amp; Operators</h1>
+          <p>Adding interactivity and logic to webpages with ES6+ JavaScript.</p>
+        </div>
+
+        <div class="topic-card">
+          <h2>1. What is JavaScript &amp; How Does It Run?</h2>
+          <p>
+            While HTML defines structure and CSS controls appearance, <strong>JavaScript (JS)</strong> is the programming language that brings webpages to life—handling button clicks, grading quizzes, validating forms, storing user progress, and updating content dynamically without reloading the page.
+          </p>
+          <p>
+            JavaScript can be written inside a <code>&lt;script&gt;</code> tag at the bottom of your HTML <code>&lt;body&gt;</code> or linked from an external <code>.js</code> file using <code>&lt;script src="app.js"&gt;&lt;/script&gt;</code>.
+          </p>
+        </div>
+
+        <div class="topic-card">
+          <h2>2. Declaring Variables (<code>const</code> &amp; <code>let</code>)</h2>
+          <p>
+            Variables are named containers that store data values in memory:
+          </p>
+          <ul>
+            <li><code>const</code> — Declares a constant reference whose binding cannot be reassigned (use <code>const</code> by default).</li>
+            <li><code>let</code> — Declares a block-scoped variable whose value can be updated later (such as a quiz score counter).</li>
+          </ul>
+          <div class="code-sample">const courseName = "The Code Quest";
+let currentScore = 0;
+currentScore = currentScore + 20;</div>
+        </div>
+
+        <div class="topic-card">
+          <h2>3. Core Data Types &amp; Operators</h2>
+          <ul>
+            <li><strong>String:</strong> Text enclosed in quotes — <code>"Hello World"</code> or template literals <code>`Score: ${currentScore}`</code>.</li>
+            <li><strong>Number:</strong> Integers and decimals — <code>42</code>, <code>3.14</code>.</li>
+            <li><strong>Boolean:</strong> Logical truth values — <code>true</code> or <code>false</code>.</li>
+            <li><strong>Undefined &amp; Null:</strong> <code>undefined</code> means a variable has not been assigned a value yet; <code>null</code> represents an intentional empty value.</li>
+          </ul>
+          <p>
+            <strong>Essential Operators:</strong> Arithmetic (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>), Strict Equality (<code>===</code> and <code>!==</code>, which compare both value and data type), and Logical Operators (<code>&amp;&amp;</code> AND, <code>||</code> OR, <code>!</code> NOT).
+          </p>
+          <button class="btn btn-secondary" onclick="loadSnippetInEditor('<h2 id=\'out\'>Loading...</h2>\n<script>\n  const student = \'Developer\';\n  let score = 80 + 20;\n  document.getElementById(\'out\').textContent = `Welcome ${student}! Score: ${score}pts`;\n<\/script>')">Try in Code Editor</button>
+        </div>
+      </article>
+
+      <!-- ==================== LEVEL 10: FUNCTIONS, CONDITIONALS & LOOPS ==================== -->
+      <article class="lesson-block" data-level="10" data-title="JavaScript Level 10: Functions, Conditionals & Loops">
+        <div class="phase-banner">
+          <span class="phase-badge">JAVASCRIPT • LEVEL 10 OF 12</span>
+          <h1>Functions, Conditionals &amp; Loops</h1>
+          <p>Reusable code blocks, decision-making with if/else, and repeating tasks with loops.</p>
+        </div>
+
+        <div class="topic-card">
+          <h2>1. Functions (Reusable Logic Blocks)</h2>
+          <p>
+            A <strong>function</strong> is a named block of code designed to perform a specific task whenever it is called. Functions accept input values called <strong>parameters</strong> and can send back a result using the <code>return</code> keyword:
+          </p>
+          <div class="code-sample">// Standard Function Declaration
+function calculatePoints(correctAnswers) {
+  return correctAnswers * 20;
+}
+
+// Modern Arrow Function
+const checkPass = (points) => points >= 80;
+
+const myScore = calculatePoints(4); // 80
+const passed = checkPass(myScore);    // true</div>
+        </div>
+
+        <div class="topic-card">
+          <h2>2. Conditional Statements (<code>if</code>, <code>else if</code>, <code>else</code>)</h2>
+          <p>
+            Conditionals allow your program to make decisions based on whether a condition evaluates to <code>true</code> or <code>false</code>:
+          </p>
+          <div class="code-sample">const score = 80;
+
+if (score === 100) {
+  console.log("Perfect score! Next level unlocked.");
+} else if (score >= 80) {
+  console.log("Passed! You achieved 80 points or higher.");
+} else {
+  console.log("Review the lesson and try the quiz again.");
+}</div>
+        </div>
+
+        <div class="topic-card">
+          <h2>3. Loops (<code>for</code> &amp; <code>while</code>)</h2>
+          <p>
+            Loops repeat a block of code multiple times without duplicating lines:
+          </p>
+          <div class="code-sample">// For loop: runs from 1 to 5
+for (let i = 1; i <= 5; i++) {
+  console.log("Question " + i);
+}</div>
+          <button class="btn btn-secondary" onclick="loadSnippetInEditor('<p id=\'gradeOutput\'></p>\n<script>\n  function evaluateScore(pts) {\n    if (pts >= 80) return \'Status: PASSED (\' + pts + \'pts)\';\n    return \'Status: TRY AGAIN (\' + pts + \'pts)\';\n  }\n  document.getElementById(\'gradeOutput\').textContent = evaluateScore(100);\n<\/script>')">Try in Code Editor</button>
+        </div>
+      </article>
+
+      <!-- ==================== LEVEL 11: ARRAYS & OBJECTS ==================== -->
+      <article class="lesson-block" data-level="11" data-title="JavaScript Level 11: Arrays & Objects">
+        <div class="phase-banner">
+          <span class="phase-badge">JAVASCRIPT • LEVEL 11 OF 12</span>
+          <h1>Data Structures: Arrays &amp; Objects</h1>
+          <p>Organizing collections of data and key-value records in JavaScript.</p>
+        </div>
+
+        <div class="topic-card">
+          <h2>1. Arrays (Ordered Lists)</h2>
+          <p>
+            An <strong>Array</strong> stores an ordered list of values inside square brackets <code>[ ]</code>. Array positions (indices) start at <code>0</code>:
+          </p>
+          <div class="code-sample">const languages = ["HTML5", "CSS3", "JavaScript"];
+
+console.log(languages[0]);      // "HTML5"
+languages.push("TypeScript");   // Adds an item to the end
+console.log(languages.length);  // 4
+
+// Loop through every item with forEach
+languages.forEach((lang, index) => {
+  console.log(`${index + 1}. ${lang}`);
+});</div>
+        </div>
+
+        <div class="topic-card">
+          <h2>2. Objects (Key-Value Pairs)</h2>
+          <p>
+            An <strong>Object</strong> groups related properties and values inside curly braces <code>{ }</code> using <code>key: value</code> pairs. Access values with dot notation (<code>object.key</code>):
+          </p>
+          <div class="code-sample">const lessonModule = {
+  level: 11,
+  topic: "Arrays & Objects",
+  completed: true,
+  tags: ["data", "structures"]
+};
+
+console.log(lessonModule.topic); // "Arrays & Objects"</div>
+          <button class="btn btn-secondary" onclick="loadSnippetInEditor('<ul id=\'topicList\'></ul>\n<script>\n  const topics = [\'HTML5 Structure\', \'CSS3 Layouts\', \'JavaScript Logic\'];\n  const list = document.getElementById(\'topicList\');\n  topics.forEach(item => {\n    const li = document.createElement(\'li\');\n    li.textContent = item;\n    list.appendChild(li);\n  });\n<\/script>')">Try in Code Editor</button>
+        </div>
+      </article>
+
+      <!-- ==================== LEVEL 12: DOM MANIPULATION, EVENTS & LOCALSTORAGE ==================== -->
+      <article class="lesson-block" data-level="12" data-title="JavaScript Level 12: DOM Manipulation, Events & LocalStorage">
+        <div class="phase-banner">
+          <span class="phase-badge">JAVASCRIPT • LEVEL 12 OF 12</span>
+          <h1>DOM Manipulation, Events &amp; Offline Storage</h1>
+          <p>Connecting JavaScript to HTML elements, responding to user actions, and saving offline progress.</p>
+        </div>
+
+        <div class="topic-card">
+          <h2>1. Selecting &amp; Modifying the DOM</h2>
+          <p>
+            When a browser loads an HTML file, it builds a live tree of elements called the <strong>DOM (Document Object Model)</strong>. JavaScript can select and update any element dynamically:
+          </p>
+          <ul>
+            <li><code>document.getElementById("myId")</code> — Selects a single element by its unique <code>id</code>.</li>
+            <li><code>document.querySelector(".myClass")</code> — Selects the first element matching any CSS selector.</li>
+            <li><code>element.textContent = "New text"</code> — Safely updates the text inside an element.</li>
+            <li><code>element.style.display = "block"</code> — Modifies inline CSS properties directly.</li>
+            <li><code>element.classList.add("active")</code> — Adds, removes, or toggles CSS classes cleanly.</li>
+          </ul>
+        </div>
+
+        <div class="topic-card">
+          <h2>2. Event Listeners &amp; Offline <code>localStorage</code></h2>
+          <p>
+            <strong>Events</strong> detect user interactions such as clicks, typing, or form submissions via <code>addEventListener()</code>. To remember user progress offline even after closing the browser tab, use the browser's built-in <code>localStorage</code> API:
+          </p>
+          <div class="code-sample">const saveBtn = document.getElementById("saveBtn");
+
+saveBtn.addEventListener("click", () => {
+  localStorage.setItem("unlockedLevel", "12");
+  const saved = localStorage.getItem("unlockedLevel");
+  alert("Saved offline progress: Level " + saved);
+});</div>
+          <button class="btn btn-secondary" onclick="loadSnippetInEditor('<button id=\'countBtn\'>Clicks: 0</button>\n<script>\n  let clicks = 0;\n  const btn = document.getElementById(\'countBtn\');\n  btn.addEventListener(\'click\', () => {\n    clicks++;\n    btn.textContent = \'Clicks: \' + clicks;\n  });\n<\/script>')">Try in Code Editor</button>
+        </div>
+      </article>
+    </main>
+    <!-- Bottom Level Navigation Bar -->
+    <footer class="bottom-bar">
+      <button class="btn btn-outline" id="prevLevelBtn" onclick="changeLevel(-1)">Previous Level</button>
+      <button class="btn btn-primary" id="takeQuizBtn" onclick="openQuizModal()">Take Level Quiz</button>
+    </footer>
+  </section>
+
+  <!-- ==================== TABLE OF CONTENTS MODAL ==================== -->
+  <div id="tocModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="tocTitle">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h2 id="tocTitle" style="color: var(--accent-secondary);">Table of Contents</h2>
+        <button class="btn btn-outline" style="min-height: 36px; padding: 4px 12px;" onclick="closeModal('tocModal')">Close</button>
+      </div>
+      <p style="color: var(--text-secondary); margin-bottom: 14px;">
+        Select any unlocked level to jump directly to that lesson, or enter an unlock code to access a higher level.
+      </p>
+      <div id="tocListContainer"></div>
+    </div>
+  </div>
+
+  <!-- ==================== OFFLINE CODE EDITOR MODAL ==================== -->
+  <div id="editorModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="modal-card editor-modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h2 id="editorTitle" style="color: var(--accent-primary);">Offline HTML / CSS / JS Code Editor</h2>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-primary" style="min-height: 38px; padding: 6px 14px;" onclick="runEditorCode()">Run Code</button>
+          <button class="btn btn-outline" style="min-height: 38px; padding: 6px 12px;" onclick="closeModal('editorModal')">Close</button>
+        </div>
+      </div>
+      <div class="editor-grid">
+        <textarea id="codeEditorInput" class="code-textarea" spellcheck="false" aria-label="HTML CSS and JavaScript code editor"><!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 20px; }
+    h1 { color: #10b981; }
+  </style>
+</head>
+<body>
+  <h1>Hello, The Code Quest!</h1>
+  <p>Edit this HTML, CSS, or JavaScript and click Run Code.</p>
+</body>
+</html></textarea>
+        <iframe id="codePreviewFrame" class="preview-frame" title="Live Code Output Preview" sandbox="allow-scripts"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CHECKPOINT QUIZ MODAL ==================== -->
+  <div id="quizModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="quizHeading">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h2 id="quizHeading" style="color: var(--accent-secondary);">Level Checkpoint Quiz</h2>
+        <button class="btn btn-outline" style="min-height: 36px; padding: 4px 12px;" onclick="closeModal('quizModal')">Close</button>
+      </div>
+      <p style="color: var(--text-secondary); margin-bottom: 16px;">
+        Each question is worth 20 points. Score at least <strong>80 points (4 out of 5)</strong> to pass and unlock the next level.
+      </p>
+      <div id="quizQuestionsContainer"></div>
+      <div id="quizResultsContainer" style="display: none;"></div>
+      <div style="display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap;">
+        <button class="btn btn-primary" id="submitQuizBtn" onclick="gradeCurrentQuiz()">Submit Answers</button>
+        <button class="btn btn-secondary" id="nextLevelAfterQuizBtn" style="display: none;" onclick="advanceToNextLevel()">Continue to Next Level</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION ENGINE ==================== -->
+  <script>
+    const QUIZZES = {
+      1: {
+        code: "HTML101",
+        questions: [
+          { q: "Which of these is a valid file extension for an HTML document?", opts: [".h tml", ".HT ml", "html", ".html"], ans: 3 },
+          { q: "Which category describes languages closest to raw binary (0s and 1s)?", opts: ["High-Level Language", "Low-Level Language", "Markup Language", "Style Language"], ans: 1 },
+          { q: "Errors in the syntax of code are commonly known as:", opts: ["Bugs", "Elements", "Attributes", "Headers"], ans: 0 },
+          { q: "What does the term 'HTML Element' refer to?", opts: ["CSS color values", "HTML tag types such as paragraphs and headers", "Browser extensions", "JavaScript loops"], ans: 1 },
+          { q: "Which header tag renders the largest primary heading by default (32px)?", opts: ["<h6>", "<h3>", "<h2>", "<h1>"], ans: 3 }
+        ]
+      },
+      2: {
+        code: "HTML202",
+        questions: [
+          { q: "Which declaration tells the browser a document uses HTML5?", opts: ["<html5>", "<!DOCTYPE html>", "<head>", "<meta>"], ans: 1 },
+          { q: "Where does all visible page content belong?", opts: ["Inside <head>", "Inside <title>", "Inside <body>", "Inside <!DOCTYPE>"], ans: 2 },
+          { q: "Which tag inserts a single line break without starting a new paragraph?", opts: ["<hr>", "<p>", "<br>", "<lb>"], ans: 2 },
+          { q: "Which tag highlights text with a background fill?", opts: ["<mark>", "<del>", "<sub>", "<em>"], ans: 0 },
+          { q: "How do you write a comment in HTML?", opts: ["// comment", "/* comment */", "<!-- comment -->", "# comment"], ans: 2 }
+        ]
+      },
+      3: {
+        code: "HTML303",
+        questions: [
+          { q: "Where are HTML attributes placed?", opts: ["Inside the closing tag", "Inside the opening tag", "After the closing tag", "Inside the <title> tag"], ans: 1 },
+          { q: "Which attribute specifies the destination URL of an <a> link?", opts: ["src", "alt", "href", "id"], ans: 2 },
+          { q: "Which <img> attribute provides descriptive text if an image fails to load?", opts: ["title", "alt", "href", "class"], ans: 1 },
+          { q: "Which tag creates a numbered ordered list?", opts: ["<ul>", "<li>", "<ol>", "<dl>"], ans: 2 },
+          { q: "Which element defines a single row inside an HTML <table>?", opts: ["<td>", "<th>", "<tr>", "<ul>"], ans: 2 }
+        ]
+      },
+      4: {
+        code: "HTML404",
+        questions: [
+          { q: "Which attribute connects a <label> to a specific <input> element?", opts: ["class", "for matching the input's id", "href", "src"], ans: 1 },
+          { q: "Which <input> type masks characters for sensitive login credentials?", opts: ["text", "email", "password", "number"], ans: 2 },
+          { q: "What is the key difference between <div> and <span>?", opts: ["<div> is inline; <span> is block", "<div> is block-level; <span> is inline", "Both are void tags", "<span> creates tables"], ans: 1 },
+          { q: "Which semantic tag represents the dominant unique content of a webpage?", opts: ["<footer>", "<nav>", "<main>", "<span>"], ans: 2 },
+          { q: "Which semantic tag is best suited for primary navigation links?", opts: ["<nav>", "<article>", "<hr>", "<aside>"], ans: 0 }
+        ]
+      },
+      5: {
+        code: "CSS505",
+        questions: [
+          { q: "What does CSS stand for?", opts: ["Computer Style Syntax", "Cascading Style Sheets", "Creative System Styling", "Code Structure Sheets"], ans: 1 },
+          { q: "Which symbol prefixes a class selector in CSS?", opts: ["#", ".", "*", "@"], ans: 1 },
+          { q: "Which symbol prefixes an ID selector in CSS?", opts: [".", ":", "#", "$"], ans: 2 },
+          { q: "Which CSS unit is relative to the root <html> font size?", opts: ["px", "rem", "vh", "pt"], ans: 1 },
+          { q: "What does the 'A' in rgba(14, 165, 233, 0.5) control?", opts: ["Alignment", "Animation speed", "Alpha transparency", "Angle"], ans: 2 }
+        ]
+      },
+      6: {
+        code: "CSS606",
+        questions: [
+          { q: "Which Box Model layer creates space inside the border around content?", opts: ["Margin", "Padding", "Outline", "Grid gap"], ans: 1 },
+          { q: "Which Box Model layer separates an element from neighboring elements?", opts: ["Padding", "Content", "Margin", "Border"], ans: 2 },
+          { q: "What does 'box-sizing: border-box' do?", opts: ["Hides borders", "Includes padding and border inside declared width/height", "Removes margins", "Centers text"], ans: 1 },
+          { q: "Which property controls vertical spacing between lines of text?", opts: ["font-weight", "text-align", "line-height", "border-radius"], ans: 2 },
+          { q: "Which property rounds the corners of a box?", opts: ["box-shadow", "border-radius", "padding", "display"], ans: 1 }
+        ]
+      },
+      7: {
+        code: "CSS707",
+        questions: [
+          { q: "Which position value pins an element to the viewport during scrolling?", opts: ["static", "relative", "fixed", "inline"], ans: 2 },
+          { q: "Which property activates a one-dimensional Flexbox layout?", opts: ["display: grid", "display: flex", "position: flex", "flex-wrap: block"], ans: 1 },
+          { q: "In Flexbox, which property aligns items along the main axis?", opts: ["align-items", "justify-content", "flex-direction", "gap"], ans: 1 },
+          { q: "Which Flexbox property allows items to wrap onto new lines on small screens?", opts: ["flex-wrap: wrap", "align-content: fixed", "display: inline", "position: sticky"], ans: 0 },
+          { q: "Which CSS layout system manages both rows and columns in two dimensions?", opts: ["Float", "CSS Grid", "Inline-block", "Box-sizing"], ans: 1 }
+        ]
+      },
+      8: {
+        code: "CSS808",
+        questions: [
+          { q: "Which CSS rule applies styles conditionally based on viewport width?", opts: ["@import", "@media", "@keyframes", "@charset"], ans: 1 },
+          { q: "Where are global CSS custom properties (variables) typically defined?", opts: [":hover", ":root", "<body>", "<style>"], ans: 1 },
+          { q: "How do you reference a CSS variable named --brand-color?", opts: ["$brand-color", "var(--brand-color)", "@brand-color", "get(--brand-color)"], ans: 1 },
+          { q: "Which CSS function clamps a value between a minimum and maximum size?", opts: ["calc()", "clamp()", "rgb()", "repeat()"], ans: 1 },
+          { q: "Which property animates property changes smoothly over a set duration?", opts: ["transition", "display", "overflow", "z-index"], ans: 0 }
+        ]
+      },
+      9: {
+        code: "JS909",
+        questions: [
+          { q: "Which keyword declares a constant variable that cannot be reassigned?", opts: ["let", "var", "const", "static"], ans: 2 },
+          { q: "Which data type represents logical true or false values?", opts: ["String", "Number", "Boolean", "Undefined"], ans: 2 },
+          { q: "Which operator checks strict equality of both value and data type?", opts: ["=", "==", "===", "!="], ans: 2 },
+          { q: "What does the '%' arithmetic operator return?", opts: ["Percentage", "Division remainder", "Exponent", "Square root"], ans: 1 },
+          { q: "Which logical operator represents AND in JavaScript?", opts: ["||", "&&", "!", "==="], ans: 1 }
+        ]
+      },
+      10: {
+        code: "JS1010",
+        questions: [
+          { q: "Which keyword sends a computed value back from a function?", opts: ["break", "return", "output", "yield"], ans: 1 },
+          { q: "Which statement executes code only when a condition evaluates to true?", opts: ["for", "if", "const", "switch"], ans: 1 },
+          { q: "In 'for (let i = 0; i < 5; i++)', how many times does the loop run?", opts: ["4", "5", "6", "Infinite"], ans: 1 },
+          { q: "Which syntax defines an ES6 arrow function?", opts: ["function => ()", "const fn = () => {}", "arrow fn() {}", "def fn():"], ans: 1 },
+          { q: "What runs when an 'if' condition is false and an 'else' block is present?", opts: ["The program crashes", "The else block executes", "The loop restarts", "Nothing ever runs"], ans: 1 }
+        ]
+      },
+      11: {
+        code: "JS1111",
+        questions: [
+          { q: "What is the index of the first element in a JavaScript array?", opts: ["1", "-1", "0", "first"], ans: 2 },
+          { q: "Which method adds a new element to the end of an array?", opts: ["pop()", "push()", "shift()", "slice()"], ans: 1 },
+          { q: "Which property returns the number of items in an array?", opts: [".size", ".count", ".length", ".total"], ans: 2 },
+          { q: "How are data entries structured inside a JavaScript Object?", opts: ["Ordered indices only", "key: value pairs", "HTML tags", "CSS selectors"], ans: 1 },
+          { q: "How do you access the 'title' property of an object named 'lesson'?", opts: ["lesson->title", "lesson.title", "lesson(title)", "lesson::title"], ans: 1 }
+        ]
+      },
+      12: {
+        code: "JS1212",
+        questions: [
+          { q: "What does DOM stand for?", opts: ["Data Object Module", "Document Object Model", "Display Order Method", "Dynamic Output Mode"], ans: 1 },
+          { q: "Which method selects an HTML element by its unique id attribute?", opts: ["document.querySelectorAll()", "document.getElementById()", "document.getElementsByTag()", "window.selectId()"], ans: 1 },
+          { q: "Which property safely updates the plain text inside an HTML element?", opts: ["textContent", "href", "src", "borderRadius"], ans: 0 },
+          { q: "Which method attaches a click handler to a button element?", opts: ["onClickSet()", "addEventListener('click', fn)", "listenClick()", "attachEvent()"], ans: 1 },
+          { q: "Which browser API stores key-value data offline across page reloads?", opts: ["console.log", "localStorage", "Math.random", "document.title"], ans: 1 }
+        ]
+      }
+    };
+
+    let currentLevel = parseInt(localStorage.getItem("ef_currentLevel") || "1", 10);
+    let maxUnlockedLevel = parseInt(localStorage.getItem("ef_maxUnlocked") || "1", 10);
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      if (viewId === "learningView") {
+        renderLevel(currentLevel);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("menuDrawer").classList.toggle("open", open);
+      document.getElementById("menuBackdrop").classList.toggle("open", open);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+      if (id === "editorModal") runEditorCode();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function renderLevel(levelNum) {
+      currentLevel = levelNum;
+      localStorage.setItem("ef_currentLevel", String(currentLevel));
+
+      document.querySelectorAll(".lesson-block").forEach(block => {
+        block.classList.toggle("active", parseInt(block.dataset.level, 10) === currentLevel);
+      });
+
+      document.getElementById("levelBadge").textContent = `Level ${currentLevel} / 12`;
+      const prevBtn = document.getElementById("prevLevelBtn");
+      prevBtn.disabled = currentLevel <= 1;
+      prevBtn.style.opacity = currentLevel <= 1 ? "0.5" : "1";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function changeLevel(delta) {
+      const target = currentLevel + delta;
+      if (target >= 1 && target <= maxUnlockedLevel) {
+        renderLevel(target);
+      }
+    }
+
+    function openTableOfContents() {
+      const container = document.getElementById("tocListContainer");
+      container.innerHTML = "";
+
+      document.querySelectorAll(".lesson-block").forEach(block => {
+        const lvl = parseInt(block.dataset.level, 10);
+        const title = block.dataset.title;
+        const unlocked = lvl <= maxUnlockedLevel;
+
+        const btn = document.createElement("button");
+        btn.className = "toc-row-btn" + (unlocked ? "" : " locked");
+        btn.innerHTML = `<span>${title}</span><span>${unlocked ? "Unlocked" : "Locked"}</span>`;
+
+        btn.onclick = () => {
+          if (unlocked) {
+            closeModal("tocModal");
+            switchView("learningView");
+            renderLevel(lvl);
+          } else {
+            const entered = prompt(`Level ${lvl} is locked. Enter the unlock code from Level ${lvl - 1}'s quiz (or pass the previous quiz):`);
+            if (entered && QUIZZES[lvl - 1] && entered.trim().toUpperCase() === QUIZZES[lvl - 1].code) {
+              maxUnlockedLevel = Math.max(maxUnlockedLevel, lvl);
+              localStorage.setItem("ef_maxUnlocked", String(maxUnlockedLevel));
+              closeModal("tocModal");
+              switchView("learningView");
+              renderLevel(lvl);
+            } else if (entered !== null) {
+              alert("Incorrect unlock code. Complete the previous level's quiz to unlock this module.");
+            }
+          }
+        };
+        container.appendChild(btn);
+      });
+
+      openModal("tocModal");
+    }
+
+    function loadSnippetInEditor(snippet) {
+      document.getElementById("codeEditorInput").value = snippet;
+      openModal("editorModal");
+    }
+
+    function runEditorCode() {
+      const code = document.getElementById("codeEditorInput").value;
+      document.getElementById("codePreviewFrame").srcdoc = code;
+    }
+
+    function openQuizModal() {
+      const quizData = QUIZZES[currentLevel];
+      const qContainer = document.getElementById("quizQuestionsContainer");
+      const rContainer = document.getElementById("quizResultsContainer");
+
+      qContainer.innerHTML = "";
+      qContainer.style.display = "block";
+      rContainer.style.display = "none";
+      document.getElementById("submitQuizBtn").style.display = "inline-flex";
+      document.getElementById("nextLevelAfterQuizBtn").style.display = "none";
+      document.getElementById("quizHeading").textContent = `Level ${currentLevel} Checkpoint Quiz`;
+
+      quizData.questions.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "quiz-q";
+        const optionsHtml = item.opts.map((optText, optIdx) => `
+          <label class="quiz-opt">
+            <input type="radio" name="q_${idx}" value="${optIdx}" />
+            <span>${escapeHtml(optText)}</span>
+          </label>
+        `).join("");
+
+        div.innerHTML = `<h3>Question ${idx + 1}: ${escapeHtml(item.q)}</h3>${optionsHtml}`;
+        qContainer.appendChild(div);
+      });
+
+      openModal("quizModal");
+    }
+
+    function gradeCurrentQuiz() {
+      const quizData = QUIZZES[currentLevel];
+      let correctCount = 0;
+      let feedbackHtml = "";
+
+      quizData.questions.forEach((item, idx) => {
+        const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
+        const userAns = selected ? parseInt(selected.value, 10) : -1;
+        const isCorrect = userAns === item.ans;
+        if (isCorrect) correctCount++;
+
+        const safeCorrect = escapeHtml(item.opts[item.ans]);
+        feedbackHtml += `
+          <div class="result-item" style="border-left-color: ${isCorrect ? "var(--accent-primary)" : "var(--danger)"};">
+            <strong>Question ${idx + 1}:</strong> ${isCorrect ? "Correct (+20 pts)" : `Incorrect — Correct answer: ${safeCorrect}`}
+          </div>
+        `;
+      });
+
+      const score = correctCount * 20;
+      const passed = score >= 80;
+      let summaryBanner = `<div class="result-item"><h3>Total Score: ${score} / 100 pts</h3>`;
+
+      if (passed) {
+        if (currentLevel < 12) {
+          maxUnlockedLevel = Math.max(maxUnlockedLevel, currentLevel + 1);
+          localStorage.setItem("ef_maxUnlocked", String(maxUnlockedLevel));
+          summaryBanner += `<p>Congratulations! You passed. Level ${currentLevel + 1} is now unlocked. Unlock code: <strong>${quizData.code}</strong></p></div>`;
+          document.getElementById("nextLevelAfterQuizBtn").style.display = "inline-flex";
+        } else {
+          summaryBanner += `<p>Congratulations! You have completed all 12 levels of the HTML5, CSS3 &amp; JavaScript curriculum!</p></div>`;
+        }
+      } else {
+        summaryBanner += `<p>You need at least 80 points to advance. Review the lesson and try again.</p></div>`;
+      }
+
+      document.getElementById("quizQuestionsContainer").style.display = "none";
+      const rContainer = document.getElementById("quizResultsContainer");
+      rContainer.innerHTML = summaryBanner + feedbackHtml;
+      rContainer.style.display = "block";
+      document.getElementById("submitQuizBtn").style.display = "none";
+    }
+
+    function advanceToNextLevel() {
+      closeModal("quizModal");
+      if (currentLevel < 12) {
+        renderLevel(currentLevel + 1);
+      }
+    }
+
+    renderLevel(currentLevel);
+  </script>
+</body>
+</html>
