@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOGGLE: Modern Audio Playlist</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      --card-bg: rgba(30, 41, 59, 0.75);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .player-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .header h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Repeat Toggle Pill */
+    #repeatBtn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #repeatBtn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+    }
+
+    #repeatBtn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+    }
+
+    /* Album Art Placeholder / Visualizer Box */
+    .now-playing-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .music-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      border-radius: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+    }
+
+    #trackTitle {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Native Audio Player Styling */
+    audio {
+      width: 100%;
+      height: 40px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      filter: invert(0.9) hue-rotate(180deg);
+    }
+
+    /* Prev / Next Controls */
+    #controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    #controls span {
+      height: 52px;
+      width: 52px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #controls span:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.06);
+    }
+
+    #controls span:active {
+      transform: scale(0.96);
+    }
+
+    #controls svg path {
+      fill: var(--text-main);
+    }
+
+    /* Custom File Upload Button */
+    .upload-label {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      border: 1.5px dashed rgba(99, 102, 241, 0.5);
+      border-radius: 16px;
+      background: rgba(99, 102, 241, 0.08);
+      color: #a5b4fc;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .upload-label:hover {
+      background: rgba(99, 102, 241, 0.16);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    #song {
+      display: none;
+    }
+
+    /* Scrollable Playlist Queue */
+    .playlist-container {
+      margin-top: 20px;
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .playlist-container::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .playlist-container::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+    }
+
+    .track-item {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.15s ease;
+    }
+
+    .track-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    .track-item.playing {
+      background: rgba(99, 102, 241, 0.2);
+      color: #ffffff;
+      font-weight: 600;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="player-card">
+    <div class="header">
+      <h2>TOGGLE Audio Player</h2>
+      <button id="repeatBtn">Repeat: OFF</button>
+    </div>
+
+    <div class="now-playing-box">
+      <div class="music-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+      </div>
+      <p id="trackTitle">No songs loaded</p>
+      <p class="track-subtitle" id="trackCount">Upload audio files below to start</p>
+    </div>
+
+    <!-- Audio Player Element -->
+    <audio id="audioPlayer" controls></audio>
+
+    <!-- Controls -->
+    <div id="controls">
+      <span id="prev" title="Previous">
+        <svg xmlns="http://w3.org" fill="none" height="22" viewBox="0 0 24 24" width="22">
+          <path d="M4 4C3.73 4 3.48 4.10 3.29 4.29C3.10 4.48 3 4.73 3 5V19C3 19.26 3.10 19.51 3.29 19.70C3.48 19.89 3.73 20 4 20C4.26 20 4.51 19.89 4.70 19.70C4.89 19.51 5 19.26 5 19V5C5 4.73 4.89 4.48 4.70 4.29C4.51 4.10 4.26 4 4 4ZM18.95 4.23L6 12.00L18.95 19.77C19.15 19.89 19.39 19.96 19.63 19.96C19.87 19.97 20.10 19.91 20.31 19.79C20.52 19.67 20.69 19.50 20.81 19.29C20.93 19.09 21.00 18.85 21 18.61V5.38C20.99 5.14 20.93 4.91 20.81 4.70C20.69 4.50 20.52 4.33 20.31 4.21C20.10 4.09 19.87 4.03 19.63 4.03C19.39 4.04 19.15 4.10 18.95 4.23Z"/>
+        </svg>
+      </span>
+      <span id="next" title="Next">
+        <svg xmlns="http://w3.org" fill="none" height="22" viewBox="0 0 24 24" width="22">
+          <path d="M20 20C20.26 20 20.51 19.89 20.70 19.70C20.89 19.51 21 19.26 21 19V5C21 4.73 20.89 4.48 20.70 4.29C20.51 4.10 20.26 4 20 4C19.73 4 19.48 4.10 19.29 4.29C19.10 4.48 19 4.73 19 5V19C19 19.26 19.10 19.51 19.29 19.70C19.48 19.89 19.73 20 20 20ZM5.04 19.77L18 12L5.04 4.22C4.84 4.10 4.60 4.03 4.36 4.03C4.12 4.03 3.89 4.09 3.68 4.21C3.47 4.32 3.30 4.49 3.18 4.70C3.06 4.91 2.99 5.14 3 5.38V18.61C2.99 18.85 3.06 19.08 3.18 19.29C3.30 19.50 3.47 19.67 3.68 19.79C3.89 19.90 4.12 19.96 4.36 19.96C4.60 19.96 4.84 19.89 5.04 19.77Z"/>
+        </svg>
+      </span>
+    </div>
+
+    <!-- Custom Styled File Input -->
+    <label for="song" class="upload-label">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+      </svg>
+      Add Audio Files
+    </label>
+    <input type="file" id="song" accept="audio/*" multiple>
+
+    <!-- Tracklist -->
+    <div class="playlist-container" id="playlistUI"></div>
+  </div>
+
+  <script>
+    let added_songs = [];
+    let currentTrackIndex = 0;
+    let isRepeating = false;
+
+    const songInput = document.getElementById('song');
+    const audioPlayer = document.getElementById("audioPlayer");
+    const trackTitle = document.getElementById("trackTitle");
+    const trackCount = document.getElementById("trackCount");
+    const repeatBtn = document.getElementById("repeatBtn");
+    const nextBtn = document.getElementById("next");
+    const prevBtn = document.getElementById("prev");
+    const playlistUI = document.getElementById("playlistUI");
+
+    songInput.addEventListener('change', check_song);
+
+    function formatName(name) {
+      return name.replace(/_/g, ' ').replace(/\.[^/.]+$/, "");
+    }
+
+    function renderPlaylist() {
+      playlistUI.innerHTML = "";
+      added_songs.forEach((song, index) => {
+        const item = document.createElement("div");
+        item.className = "track-item" + (index === currentTrackIndex ? " playing" : "");
+        item.textContent = `${index + 1}. ${formatName(song.name)}`;
+        item.addEventListener("click", () => {
+          currentTrackIndex = index;
+          loadTrack(currentTrackIndex);
+        });
+        playlistUI.appendChild(item);
+      });
+    }
+
+    function loadTrack(index) {
+      if (added_songs.length === 0) return;
+
+      const track = added_songs[index];
+      audioPlayer.src = track.url;
+      trackTitle.textContent = formatName(track.name);
+      trackCount.textContent = `Track ${index + 1} of ${added_songs.length}`;
+      renderPlaylist();
+
+      audioPlayer.play().catch(error => {
+                    console.log("Waiting for user interaction:", error);
+      });
+    }
+
+    repeatBtn.addEventListener("click", () => {
+      isRepeating = !isRepeating;
+      repeatBtn.textContent = isRepeating ? "Repeat: ON" : "Repeat: OFF";
+      repeatBtn.classList.toggle("active", isRepeating);
+    });
+
+    audioPlayer.addEventListener("ended", () => {
+      if (isRepeating) {
+        audioPlayer.currentTime = 0;
+        audioPlayer.play();
+      } else {
+        next();
+      }
+    });
+
+    function next() {
+      if (added_songs.length === 0) return;
+      currentTrackIndex = (currentTrackIndex + 1) % added_songs.length;
+      loadTrack(currentTrackIndex);
+    }
+
+    function previous() {
+      if (added_songs.length === 0) return;
+      currentTrackIndex = (currentTrackIndex - 1 + added_songs.length) % added_songs.length;
+      loadTrack(currentTrackIndex);
+    }
+
+    function check_song(e) {
+      const files = Array.from(e.target.files);
+      if (files.length === 0) return;
+
+      const wasEmpty = added_songs.length === 0;
+
+      files.forEach(file => {
+        added_songs.push({
+          name: file.name,
+          url: URL.createObjectURL(file)
+        });
+      });
+
+      e.target.value = "";
+
+      if (wasEmpty) {
+        loadTrack(0);
+      } else {
+        trackCount.textContent = `Track ${currentTrackIndex + 1} of ${added_songs.length}`;
+        renderPlaylist();
+      }
+    }
+
+    nextBtn.addEventListener('click', next);
+    prevBtn.addEventListener('click', previous);
+  </script>
+</body>
+</html>
+
