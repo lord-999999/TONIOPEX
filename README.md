@@ -15,7 +15,7 @@
 
 ### 🤖 AI & Prompts
 * **Palrhea AI** (`apps/ai-chat/PALRHEA_AI.html`) — Interactive AI assistant and chat interface.
-* **Prompt Library** (`apps/ai-chat/prompts.html`) — Curated prompt templates and workflows.
+* **Prompt Library** (`apps/ai-chat/prompts.html`) — Access Google Gemini from TONIOPEX.
 
 ### 💬 Messaging & Community
 * **The Commons** (`apps/messaging/The-Commons-Official.html`) — Community chat hub.
@@ -29,7 +29,7 @@
 * **Game Arcade Hub** (`games/games.html`) — Central directory for all mini-games.
 
 ### 🎵 Music & Media
-* **Crate Offline Music Player** (`apps/music/crate—offline%20music%20player.html`) — Local audio playback without an internet connection.
+* **Crate Offline Music Player** (`apps/music/crate—offline music player.html`) — Local audio playback without an internet connection.
 * **Music Hub** (`apps/music/music.html`) — Audio player and media dashboard.
 
 ### 🛠️ Utilities & Developer Tools
@@ -88,14 +88,14 @@ TONIOPEX/
 ├── sw.js               # Service Worker for offline asset caching
 ├── icon.svg            # App shortcut icon
 ├── apps/
-│   ├── ai-chat/        # Palrhea AI & prompt tools
-│   ├── learning/       # Offline HTML learning modules
+│   ├── ai-chat/        # Palrhea AI & Google Gemini link
+│   ├── learning/       # Learn_HTML5, prepforge_ng_v3 & code-quest
 │   ├── messaging/      # The Commons & boards
 │   ├── music/          # Crate & music players
-│   └── tools/          # Editors, Logo Forge, Calculator & Customisers
+│   └── tools/          # Editors, Logo Forge, Calculator, markdown editor with live preview, SVG b64 encoder & Character Customisers
 └── games/
-    ├── multiplayer/    # Zorvane Rift
-    └── singleplayer/   # Gloo Strike, Jet Squad, QuizBlitz
+    ├── multiplayer/    # Zorvane Rift, Gloo Srike Multiplayer
+    └── singleplayer/   # Gloo-strike-op-max-v2.2.0.html, Jet Squad, QuizBlitz, Loyalty, chessy, Gun Runner & ZORVANE RIFT
 ```
 
 ---
