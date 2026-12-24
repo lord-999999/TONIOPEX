@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Quest — Learn Computers, HTML, CSS & JS</title>
+<style>
+:root{
+  --bg:#0f1221; --panel:#171b2e; --panel2:#1f2440; --text:#eef0ff; --muted:#9aa0c3;
+  --accent:#6c7bff; --accent2:#33d6a6; --locked:#3a3f5c; --danger:#ff6b81; --warn:#ffcf6b;
+  --radius:14px;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:linear-gradient(160deg,#0f1221,#131735 60%,#0f1221);
+  color:var(--text); min-height:100vh; display:flex; flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+header{
+  padding:14px 18px; display:flex; align-items:center; justify-content:space-between;
+  background:rgba(23,27,46,.9); backdrop-filter:blur(6px); position:sticky; top:0; z-index:20;
+  border-bottom:1px solid #2a2f52;
+}
+header h1{font-size:1.1rem; margin:0; display:flex; align-items:center; gap:8px;}
+header h1 span.logo{font-size:1.4rem;}
+.progress-chip{
+  background:var(--panel2); padding:6px 12px; border-radius:999px; font-size:.8rem; color:var(--muted);
+  display:flex; gap:8px; align-items:center;
+}
+.reset-btn{background:none;border:1px solid #3a3f5c;color:var(--muted);border-radius:8px;padding:6px 10px;font-size:.75rem;cursor:pointer;}
+.reset-btn:hover{color:var(--danger);border-color:var(--danger);}
+
+#app{display:flex; flex:1; min-height:0; width:100%;}
+nav#levels{
+  width:260px; min-width:260px; background:var(--panel); border-right:1px solid #2a2f52;
+  overflow-y:auto; padding:10px;
+}
+nav#levels h2{font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:14px 8px 6px;}
+.level-btn{
+  width:100%; text-align:left; background:transparent; border:none; color:var(--text);
+  padding:10px 10px; border-radius:10px; cursor:pointer; display:flex; gap:10px; align-items:center;
+  font-size:.88rem; margin-bottom:2px;
+}
+.level-btn:hover{background:var(--panel2);}
+.level-btn.active{background:linear-gradient(90deg,#2b2f66,#20244a); box-shadow:inset 0 0 0 1px #4a52a8;}
+.level-btn.locked{color:var(--locked); cursor:not-allowed;}
+.level-btn .badge{font-size:.7rem; margin-left:auto; color:var(--muted);}
+.level-btn.done .dot{background:var(--accent2);}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--locked);flex:none;}
+.level-btn.active .dot{background:var(--accent);}
+
+main{flex:1; min-width:0; overflow-y:auto; padding:22px; max-width:980px; margin:0 auto; width:100%;}
+.card{background:var(--panel); border:1px solid #262b4a; border-radius:var(--radius); padding:20px; margin-bottom:18px;}
+.card h2{margin-top:0;}
+.card h3{color:var(--accent2);}
+pre{background:#0b0e1c; border-radius:10px; padding:14px; overflow-x:auto; border:1px solid #262b4a; font-size:.85rem;}
+code{font-family:"SF Mono",Consolas,Menlo,monospace;}
+.inline-code{background:#0b0e1c; padding:2px 6px; border-radius:6px; font-size:.85em;}
+
+.editor-wrap{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;}
+@media (max-width:760px){ .editor-wrap{grid-template-columns:1fr;} nav#levels{position:fixed; left:-280px; top:0; bottom:0; z-index:30; transition:left .25s; height:100%; padding-top:calc(env(safe-area-inset-top,0px) + 60px);} nav#levels.open{left:0; box-shadow:0 0 30px rgba(0,0,0,.6);} #app{position:relative;} .menu-btn{display:inline-block !important;} }
+.menu-btn{display:none; background:none;border:1px solid #3a3f5c;color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer;}
+textarea.code-in{
+  width:100%; min-height:160px; background:#0b0e1c; color:#d8ecff; border:1px solid #2a2f52; border-radius:10px;
+  font-family:"SF Mono",Consolas,Menlo,monospace; font-size:.82rem; padding:10px; resize:vertical;
+}
+iframe.preview{width:100%; min-height:160px; border:1px solid #2a2f52; border-radius:10px; background:#fff;}
+.editor-actions{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;}
+button.run,button.next,button.check{
+  background:var(--accent); border:none; color:white; padding:9px 16px; border-radius:10px; cursor:pointer; font-weight:600; font-size:.85rem;
+}
+button.run:hover,button.next:hover,button.check:hover{filter:brightness(1.1);}
+button.secondary{background:var(--panel2); color:var(--text); border:1px solid #3a3f5c;}
+
+.quiz-q{margin:14px 0; padding:12px; background:var(--panel2); border-radius:10px;}
+.quiz-q p{margin:0 0 8px; font-weight:600;}
+.quiz-opt{display:block; width:100%; text-align:left; background:#141833; border:1px solid #2a2f52; color:var(--text);
+  padding:10px; border-radius:8px; margin-bottom:6px; cursor:pointer;}
+.quiz-opt:hover{border-color:var(--accent);}
+.quiz-opt.correct{border-color:var(--accent2); background:#113329;}
+.quiz-opt.wrong{border-color:var(--danger); background:#3a1420;}
+.quiz-result{margin-top:10px; font-weight:600;}
+.locked-banner{color:var(--warn); background:#2a2410; border:1px solid #4a3f1a; padding:10px 14px; border-radius:10px;}
+footer{padding:16px; text-align:center; color:var(--muted); font-size:.75rem;}
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-thumb{background:#2d335a;border-radius:10px;}
+a.plug{color:var(--accent2);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><button class="menu-btn" id="menuBtn">☰</button><span class="logo">🧩</span> Code Quest</h1>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <div class="progress-chip">⭐ <span id="xpCount">0</span> XP · Level <span id="curLevelNum">1</span>/<span id="totalLevels">0</span></div>
+    <button class="reset-btn" id="resetBtn">Reset progress</button>
+  </div>
+</header>
+
+<div id="app">
+  <nav id="levels"></nav>
+  <main id="main"></main>
+</div>
+
+<footer>Code Quest runs 100% offline in this file. No data leaves your device — progress is saved only in this browser.</footer>
+
+<script>
+/* ======================================================================
+   CODE QUEST — offline HTML/CSS/JS/computers curriculum
+   Everything (content, editor, quizzes, progress) lives in this one file.
+
+   EXTENSIBILITY HOOKS for future linked files / expansion packs:
+   - window.CodeQuest.levels        -> the full level array (push more levels)
+   - window.CodeQuest.registerPack(packArray) -> merge in an external pack
+   - window.CodeQuest.on(eventName, fn) -> 'levelComplete','xpChange','levelUnlocked'
+   - A future file can <script src="expansion-pack-2.js"> that calls
+     window.CodeQuest.registerPack([...]) before init() runs, or anytime
+     after via CodeQuest.addLevels([...]).
+   - localStorage key "codequest_progress_v1" holds all progress; external
+     tools/files can read/write it using the same schema (see save/load).
+   ====================================================================== */
+
+const STORAGE_KEY = "codequest_progress_v1";
+
+// ---------- CONTENT: LEVELS ----------
+// each level: id, title, category, body(html), demo(starter html/css/js to run),
+// quiz: [{q, options:[], correct:index}], passScore (fraction required)
+const LEVELS = [
+
+{id:0, category:"Computers", title:"What is a Computer?",
+ body:`
+  <h2>🖥️ What is a computer, really?</h2>
+  <p>A computer is a machine that follows <b>instructions</b> super fast. That's it! It doesn't "think" on its
+  own — it just does exactly what it's told, one tiny step at a time, millions of times per second.</p>
+  <h3>The big parts</h3>
+  <ul>
+    <li><b>CPU (brain)</b> — does the thinking/calculating.</li>
+    <li><b>RAM (short-term memory)</b> — remembers things only while the power is on.</li>
+    <li><b>Storage (hard drive / SSD)</b> — remembers things even after it's turned off.</li>
+    <li><b>Input devices</b> — keyboard, mouse, touchscreen: how you talk to the computer.</li>
+    <li><b>Output devices</b> — screen, speakers: how the computer talks to you.</li>
+  </ul>
+  <h3>What is software?</h3>
+  <p>Software is a list of instructions (called <b>code</b>) that tells the hardware what to do. A web browser,
+  a game, and this very lesson are all software. <b>You</b> are about to learn how to write some!</p>
+  <h3>What is the internet / a webpage?</h3>
+  <p>A webpage is just a text file your browser reads and turns into something pretty. That text file is written
+  in a language called <b>HTML</b>. This whole app you're using right now is a single webpage!</p>
+ `, demo:null, quiz:[
+   {q:"What does the CPU do?", options:["Stores files forever","Acts as the computer's brain / does thinking","Displays the picture on screen"], correct:1},
+   {q:"What happens to RAM when you turn the computer off?", options:["It keeps everything saved","It gets wiped / forgotten","It turns into storage"], correct:1},
+   {q:"What is code?", options:["A secret password","A list of instructions for the computer","A type of hardware"], correct:1},
+ ]},
+
+{id:1, category:"HTML", title:"Your First HTML Tags",
+ body:`
+  <h2>📄 HTML: the skeleton of a webpage</h2>
+  <p>HTML stands for <b>HyperText Markup Language</b>. It uses <b>tags</b> — words wrapped in angle brackets —
+  to tell the browser "this is a heading", "this is a paragraph", "this is a picture", etc.</p>
+  <p>Most tags come in pairs: an opening tag <code class="inline-code">&lt;p&gt;</code> and a closing tag
+  <code class="inline-code">&lt;/p&gt;</code> (notice the slash!). Whatever is between them is what shows up.</p>
+  <pre><code>&lt;h1&gt;I am a big heading&lt;/h1&gt;
+&lt;p&gt;I am a paragraph of text.&lt;/p&gt;
+&lt;b&gt;I am bold!&lt;/b&gt;</code></pre>
+  <p>Try it yourself in the editor below — edit the code on the left, hit <b>Run</b>, and watch the right side update!</p>
+ `,
+ demo:{html:`<h1>Hello, World!</h1>\n<p>This is my very first webpage.</p>\n<b>I am bold text.</b>`, css:"", js:""},
+ quiz:[
+   {q:"What does HTML stand for?", options:["HyperText Markup Language","High Tech Modern Language","Home Tool Markup Language"], correct:0},
+   {q:"Which is a correctly closed tag pair?", options:["<p>Hello<p>","<p>Hello</p>","<p/Hello/p>"], correct:1},
+   {q:"What does <h1> make?", options:["A paragraph","A picture","A big heading"], correct:2},
+ ]},
+
+{id:2, category:"HTML", title:"Links, Images & Lists",
+ body:`
+  <h2>🔗 Links, 🖼️ Images, and 📋 Lists</h2>
+  <p><b>Links</b> use the <code class="inline-code">&lt;a&gt;</code> tag with an <code class="inline-code">href</code>
+  attribute (attributes give tags extra info):</p>
+  <pre><code>&lt;a href="https://example.com"&gt;Click me!&lt;/a&gt;</code></pre>
+  <p><b>Images</b> use <code class="inline-code">&lt;img&gt;</code> — it has no closing tag, and needs a
+  <code class="inline-code">src</code> (source/location) and <code class="inline-code">alt</code> (backup text):</p>
+  <pre><code>&lt;img src="cat.jpg" alt="A cute cat"&gt;</code></pre>
+  <p><b>Lists</b> can be bulleted (<code class="inline-code">&lt;ul&gt;</code>) or numbered
+  (<code class="inline-code">&lt;ol&gt;</code>), with each item in <code class="inline-code">&lt;li&gt;</code>:</p>
+  <pre><code>&lt;ul&gt;
+  &lt;li&gt;Apples&lt;/li&gt;
+  &lt;li&gt;Bananas&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+ `,
+ demo:{html:`<h2>My Favorite Things</h2>\n<ul>\n  <li>Pizza</li>\n  <li>Video games</li>\n  <li>Coding!</li>\n</ul>\n<a href="https://example.com">Visit Example.com</a>`, css:"", js:""},
+ quiz:[
+   {q:"Which attribute tells a link where to go?", options:["src","href","to"], correct:1},
+   {q:"Does <img> need a closing tag?", options:["Yes, always","No","Only on weekends"], correct:1},
+   {q:"Which tag wraps a single list item?", options:["<item>","<li>","<list>"], correct:1},
+ ]},
+
+{id:3, category:"CSS", title:"Styling with CSS",
+ body:`
+  <h2>🎨 CSS: making things pretty</h2>
+  <p>CSS stands for <b>Cascading Style Sheets</b>. While HTML gives a page structure, CSS gives it color, size,
+  spacing, and layout.</p>
+  <p>CSS rules look like this: pick a <b>selector</b> (what to style), then set <b>properties</b> in curly braces:</p>
+  <pre><code>h1 {
+  color: blue;
+  font-size: 40px;
+  text-align: center;
+}</code></pre>
+  <p>You can put CSS right in your HTML inside a <code class="inline-code">&lt;style&gt;</code> tag — that's what
+  the CSS box in the editor below does for you automatically.</p>
+  <p>Common properties: <code class="inline-code">color</code>, <code class="inline-code">background-color</code>,
+  <code class="inline-code">font-size</code>, <code class="inline-code">margin</code> (space outside),
+  <code class="inline-code">padding</code> (space inside), <code class="inline-code">border</code>.</p>
+ `,
+ demo:{html:`<h1>Styled Heading</h1>\n<p class="note">A styled paragraph.</p>`,
+       css:`h1 {\n  color: #6c7bff;\n  text-align: center;\n}\n.note {\n  background: #eef0ff;\n  padding: 10px;\n  border-radius: 8px;\n}`, js:""},
+ quiz:[
+   {q:"What does CSS stand for?", options:["Cascading Style Sheets","Computer Style System","Creative Styling Syntax"], correct:0},
+   {q:"Which property changes text color?", options:["text-color","color","font-color"], correct:1},
+   {q:"What does 'padding' control?", options:["Space outside an element","Space inside an element, around its content","The font used"], correct:1},
+ ]},
+
+{id:4, category:"CSS", title:"Classes, Boxes & Layout",
+ body:`
+  <h2>📦 The Box Model & Classes</h2>
+  <p>Every HTML element is secretly a rectangular <b>box</b>! Each box has: content, padding (inner space),
+  border, and margin (outer space) — in that order, from inside out.</p>
+  <p>To style multiple elements the same way, give them a <code class="inline-code">class</code> attribute and
+  target it in CSS with a dot:</p>
+  <pre><code>&lt;div class="card"&gt;Hello&lt;/div&gt;
+
+.card {
+  border: 2px solid gray;
+  padding: 16px;
+  margin: 10px;
+}</code></pre>
+  <p><b>Flexbox</b> is a modern layout tool — add <code class="inline-code">display: flex;</code> to a container
+  and its children line up neatly in a row (great for menus, cards side-by-side, etc).</p>
+ `,
+ demo:{html:`<div class="row">\n  <div class="card">Box 1</div>\n  <div class="card">Box 2</div>\n  <div class="card">Box 3</div>\n</div>`,
+       css:`.row {\n  display: flex;\n  gap: 10px;\n}\n.card {\n  background: #6c7bff;\n  color: white;\n  padding: 20px;\n  border-radius: 8px;\n  text-align: center;\n}`, js:""},
+ quiz:[
+   {q:"List the box model layers from inside out.", options:["Margin, border, padding, content","Content, padding, border, margin","Border, content, margin, padding"], correct:1},
+   {q:"How do you select a class named 'card' in CSS?", options:[".card","#card","*card"], correct:0},
+   {q:"What does display:flex help you do?", options:["Delete elements","Line up children neatly, e.g. in a row","Add animations only"], correct:1},
+ ]},
+
+{id:5, category:"JavaScript", title:"JS Basics: Variables & Values",
+ body:`
+  <h2>⚡ JavaScript brings pages to life</h2>
+  <p>HTML is structure, CSS is style, and <b>JavaScript (JS)</b> is behavior — it makes things happen: button
+  clicks, calculations, games, animations.</p>
+  <p>A <b>variable</b> is a labeled box that holds a value. Create one with <code class="inline-code">let</code>:</p>
+  <pre><code>let name = "Alex";
+let age = 10;
+console.log(name, age);</code></pre>
+  <p>Types of values: <b>strings</b> ("text in quotes"), <b>numbers</b> (42), <b>booleans</b> (true/false).</p>
+  <p>Use <code class="inline-code">document.write(...)</code> or change page content with
+  <code class="inline-code">document.getElementById("x").innerText = "..."</code> to show results on the page.
+  Try the example below, then tweak the numbers and press Run!</p>
+ `,
+ demo:{html:`<h2>JS Playground</h2>\n<p id="output">Waiting...</p>`,
+       css:`#output { font-size: 20px; color: #33d6a6; }`,
+       js:`let a = 5;\nlet b = 7;\nlet total = a + b;\ndocument.getElementById("output").innerText = "The total is: " + total;`},
+ quiz:[
+   {q:"Which keyword creates a variable?", options:["let","var-create","new"], correct:0},
+   {q:"What type is the value true?", options:["String","Number","Boolean"], correct:2},
+   {q:"How do you print to the browser console?", options:["console.log()","print()","show()"], correct:0},
+ ]},
+
+{id:6, category:"JavaScript", title:"Functions & If Statements",
+ body:`
+  <h2>🧠 Functions & Decisions</h2>
+  <p>A <b>function</b> is a reusable block of instructions. You define it once, then "call" it whenever you need it:</p>
+  <pre><code>function greet(name) {
+  return "Hello, " + name + "!";
+}
+console.log(greet("Maya"));</code></pre>
+  <p><b>If statements</b> let the program make decisions:</p>
+  <pre><code>let score = 85;
+if (score >= 60) {
+  console.log("You passed!");
+} else {
+  console.log("Try again.");
+}</code></pre>
+  <p>Comparisons: <code class="inline-code">==</code> (equal), <code class="inline-code">&gt;</code>,
+  <code class="inline-code">&lt;</code>, <code class="inline-code">&gt;=</code>, <code class="inline-code">&lt;=</code>.</p>
+ `,
+ demo:{html:`<h2>Pass or Fail?</h2>\n<p id="output"></p>`,
+       css:`#output{font-size:20px;}`,
+       js:`function checkScore(score) {\n  if (score >= 60) {\n    return "Passed!";\n  } else {\n    return "Try again";\n  }\n}\ndocument.getElementById("output").innerText = checkScore(72);`},
+ quiz:[
+   {q:"What keyword starts a function definition?", options:["function","func","def"], correct:0},
+   {q:"What does an if-statement do?", options:["Repeats code forever","Makes a decision based on a condition","Deletes variables"], correct:1},
+   {q:"Which symbol checks 'greater than or equal to'?", options:[">=","=>","=="], correct:0},
+ ]},
+
+{id:7, category:"JavaScript", title:"Loops & Arrays",
+ body:`
+  <h2>🔁 Loops and 📚 Arrays</h2>
+  <p>An <b>array</b> is a list of values:</p>
+  <pre><code>let fruits = ["apple", "banana", "cherry"];
+console.log(fruits[0]); // "apple"</code></pre>
+  <p>A <b>loop</b> repeats code automatically. The <code class="inline-code">for</code> loop is common:</p>
+  <pre><code>for (let i = 0; i < fruits.length; i++) {
+  console.log(fruits[i]);
+}</code></pre>
+  <p>This prints every fruit in the list without you writing console.log three separate times!</p>
+ `,
+ demo:{html:`<h2>Fruit List</h2>\n<ul id="list"></ul>`,
+       css:`#list li{color:#6c7bff;font-weight:bold;}`,
+       js:`let fruits = ["apple","banana","cherry","mango"];\nlet listEl = document.getElementById("list");\nfor (let i = 0; i < fruits.length; i++) {\n  let item = document.createElement("li");\n  item.innerText = fruits[i];\n  listEl.appendChild(item);\n}`},
+ quiz:[
+   {q:"What is an array?", options:["A single number","A list of values","A type of loop"], correct:1},
+   {q:"How do you get the first item of an array called 'fruits'?", options:["fruits[1]","fruits[0]","fruits.first()"], correct:1},
+   {q:"What does a for-loop do?", options:["Runs code once","Repeats code multiple times","Stops the program"], correct:1},
+ ]},
+
+{id:8, category:"JavaScript", title:"Events: Making Buttons Click!",
+ body:`
+  <h2>👆 Events</h2>
+  <p>An <b>event</b> is something that happens — a click, a key press, a page load. JS can "listen" for events
+  and react:</p>
+  <pre><code>let btn = document.getElementById("myBtn");
+btn.addEventListener("click", function() {
+  alert("You clicked me!");
+});</code></pre>
+  <p>This is how every interactive website works — buttons, forms, games, everything responds to events!</p>
+ `,
+ demo:{html:`<h2>Click Counter</h2>\n<button id="myBtn">Click me!</button>\n<p id="count">Clicks: 0</p>`,
+       css:`button{padding:10px 18px;font-size:16px;border-radius:8px;border:none;background:#6c7bff;color:white;cursor:pointer;}`,
+       js:`let count = 0;\nconst btn = document.getElementById("myBtn");\nconst countEl = document.getElementById("count");\nbtn.addEventListener("click", function() {\n  count++;\n  countEl.innerText = "Clicks: " + count;\n});`},
+ quiz:[
+   {q:"What is an event?", options:["A CSS property","Something that happens, like a click","A type of variable"], correct:1},
+   {q:"Which method listens for an event?", options:["addEventListener()","listenFor()","onEvent()"], correct:0},
+   {q:"Which event fires when a button is pressed?", options:["'hover'","'click'","'press'"], correct:1},
+ ]},
+
+{id:9, category:"Final Project", title:"Put It All Together",
+ body:`
+  <h2>🏆 Final Challenge</h2>
+  <p>You now know the basics of computers, HTML, CSS, and JavaScript! Use the editor below to build a tiny
+  project combining everything: structure (HTML), style (CSS) and behavior (JS). A starter is provided —
+  customize it, then pass the quiz to finish the course.</p>
+  <p>Ideas: a greeting card generator, a simple quiz of your own, a color-changing button, a to-do list.</p>
+ `,
+ demo:{html:`<h2>My Mini App</h2>\n<input id="nameInput" placeholder="Type your name">\n<button id="go">Say Hi</button>\n<p id="greet"></p>`,
+       css:`body{font-family:sans-serif;} input{padding:8px;} button{padding:8px 14px;margin-left:6px;background:#33d6a6;border:none;border-radius:6px;cursor:pointer;}`,
+       js:`document.getElementById("go").addEventListener("click", function(){\n  let name = document.getElementById("nameInput").value || "friend";\n  document.getElementById("greet").innerText = "Hello, " + name + "! You finished Code Quest! 🎉";\n});`},
+ quiz:[
+   {q:"HTML, CSS, and JS stand for structure, style, and ___?", options:["Speed","Behavior","Storage"], correct:1},
+   {q:"What should you do when you get stuck on real projects?", options:["Give up","Break the problem into small steps and search/experiment","Only guess randomly"], correct:1},
+   {q:"True or false: every website uses only one of HTML, CSS or JS.", options:["True","False"], correct:1},
+ ]},
+
+];
+
+// ---------- EXTENSIBILITY LAYER ----------
+const listeners = {};
+const CodeQuest = {
+  levels: LEVELS,
+  addLevels(arr){ arr.forEach(l=>{ if(!this.levels.find(x=>x.id===l.id)) this.levels.push(l); }); this.levels.sort((a,b)=>a.id-b.id); renderSidebar(); },
+  registerPack(arr){ this.addLevels(arr); },
+  on(evt, fn){ (listeners[evt] = listeners[evt]||[]).push(fn); },
+  emit(evt, data){ (listeners[evt]||[]).forEach(fn=>{ try{fn(data);}catch(e){console.error(e);} }); },
+  getProgress(){ return loadProgress(); },
+  setXP(n){ const p=loadProgress(); p.xp=n; saveProgress(p); renderHeader(); }
+};
+window.CodeQuest = CodeQuest;
+
+// ---------- PROGRESS PERSISTENCE ----------
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { unlocked:[0], completed:[], xp:0, current:0 };
+}
+function saveProgress(p){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }catch(e){}
+}
+let progress = loadProgress();
+
+// ---------- RENDERING ----------
+const levelsNav = document.getElementById("levels");
+const mainEl = document.getElementById("main");
+
+function renderSidebar(){
+  levelsNav.innerHTML = "";
+  let lastCat = null;
+  CodeQuest.levels.forEach(level=>{
+    if(level.category !== lastCat){
+      const h = document.createElement("h2");
+      h.textContent = level.category;
+      levelsNav.appendChild(h);
+      lastCat = level.category;
+    }
+    const btn = document.createElement("button");
+    const unlocked = progress.unlocked.includes(level.id);
+    const done = progress.completed.includes(level.id);
+    btn.className = "level-btn" + (level.id===progress.current?" active":"") + (!unlocked?" locked":"") + (done?" done":"");
+    btn.innerHTML = `<span class="dot"></span> ${level.title} <span class="badge">${done?'✓':(unlocked?'':'🔒')}</span>`;
+    btn.disabled = !unlocked;
+    btn.onclick = ()=>{ progress.current = level.id; saveProgress(progress); renderAll(); if(window.innerWidth<=760) levelsNav.classList.remove("open"); };
+    levelsNav.appendChild(btn);
+  });
+}
+
+function renderHeader(){
+  document.getElementById("xpCount").textContent = progress.xp;
+  document.getElementById("curLevelNum").textContent = (progress.current+1);
+  document.getElementById("totalLevels").textContent = CodeQuest.levels.length;
+}
+
+function buildPreview(html, css, js){
+  return `<!DOCTYPE html><html><head><style>body{font-family:sans-serif;margin:10px;}${css||""}</style></head><body>${html||""}<script>${js||""}<\/script></body></html>`;
+}
+
+function renderLevel(level){
+  mainEl.innerHTML = "";
+  const unlocked = progress.unlocked.includes(level.id);
+  const card = document.createElement("div");
+  card.className = "card";
+
+  if(!unlocked){
+    card.innerHTML = `<div class="locked-banner">🔒 This level is locked. Pass the quiz on an earlier level to unlock it.</div>`;
+    mainEl.appendChild(card);
+    return;
+  }
+
+  card.innerHTML = level.body;
+  mainEl.appendChild(card);
+
+  if(level.demo){
+    const edCard = document.createElement("div");
+    edCard.className = "card";
+    edCard.innerHTML = `
+      <h3>✏️ Try it yourself</h3>
+      <div class="editor-wrap">
+        <div>
+          <label style="font-size:.75rem;color:var(--muted);">HTML</label>
+          <textarea class="code-in" id="html-in">${escapeHTML(level.demo.html||"")}</textarea>
+          <label style="font-size:.75rem;color:var(--muted);">CSS</label>
+          <textarea class="code-in" id="css-in" style="min-height:80px;">${escapeHTML(level.demo.css||"")}</textarea>
+          <label style="font-size:.75rem;color:var(--muted);">JavaScript</label>
+          <textarea class="code-in" id="js-in" style="min-height:80px;">${escapeHTML(level.demo.js||"")}</textarea>
+          <div class="editor-actions">
+            <button class="run" id="runBtn">▶ Run</button>
+            <button class="run secondary" id="resetCodeBtn">↺ Reset code</button>
+          </div>
+        </div>
+        <div>
+          <label style="font-size:.75rem;color:var(--muted);">Live Preview</label>
+          <iframe class="preview" id="previewFrame" sandbox="allow-scripts"></iframe>
+        </div>
+      </div>
+    `;
+    mainEl.appendChild(edCard);
+
+    const htmlIn = edCard.querySelector("#html-in");
+    const cssIn = edCard.querySelector("#css-in");
+    const jsIn = edCard.querySelector("#js-in");
+    const frame = edCard.querySelector("#previewFrame");
+    function run(){ frame.srcdoc = buildPreview(htmlIn.value, cssIn.value, jsIn.value); }
+    edCard.querySelector("#runBtn").onclick = run;
+    edCard.querySelector("#resetCodeBtn").onclick = ()=>{
+      htmlIn.value = level.demo.html||""; cssIn.value = level.demo.css||""; jsIn.value = level.demo.js||""; run();
+    };
+    run();
+  }
+
+  // Quiz
+  const quizCard = document.createElement("div");
+  quizCard.className = "card";
+  const done = progress.completed.includes(level.id);
+  quizCard.innerHTML = `<h3>📝 Quick Quiz ${done?'(already passed ✓)':''}</h3><div id="quizBody"></div>
+    <div class="quiz-result" id="quizResult"></div>
+    <div class="editor-actions">
+      <button class="check" id="checkBtn">Check Answers</button>
+      <button class="next" id="nextBtn" style="display:none;">Next Level →</button>
+    </div>`;
+  mainEl.appendChild(quizCard);
+
+  const quizBody = quizCard.querySelector("#quizBody");
+  const answers = new Array(level.quiz.length).fill(null);
+  level.quiz.forEach((q, qi)=>{
+    const qDiv = document.createElement("div");
+    qDiv.className = "quiz-q";
+    qDiv.innerHTML = `<p>${qi+1}. ${q.q}</p>`;
+    q.options.forEach((opt, oi)=>{
+      const b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = opt;
+      b.onclick = ()=>{
+        answers[qi] = oi;
+        [...qDiv.querySelectorAll(".quiz-opt")].forEach(el=>el.classList.remove("correct","wrong"));
+        b.style.outline = "2px solid var(--accent)";
+        [...qDiv.querySelectorAll(".quiz-opt")].forEach(el=>{ if(el!==b) el.style.outline="none"; });
+      };
+      qDiv.appendChild(b);
+    });
+    quizBody.appendChild(qDiv);
+  });
+
+  quizCard.querySelector("#checkBtn").onclick = ()=>{
+    let correctCount = 0;
+    level.quiz.forEach((q, qi)=>{
+      const qDiv = quizBody.children[qi];
+      const opts = qDiv.querySelectorAll(".quiz-opt");
+      opts.forEach((el,oi)=>{
+        el.classList.remove("correct","wrong");
+        if(oi === q.correct) el.classList.add("correct");
+        else if(oi === answers[qi]) el.classList.add("wrong");
+      });
+      if(answers[qi] === q.correct) correctCount++;
+    });
+    const passFrac = correctCount / level.quiz.length;
+    const resultEl = quizCard.querySelector("#quizResult");
+    if(passFrac >= 0.7){
+      resultEl.innerHTML = `✅ Great job! ${correctCount}/${level.quiz.length} correct. Level passed!`;
+      resultEl.style.color = "var(--accent2)";
+      if(!progress.completed.includes(level.id)){
+        progress.completed.push(level.id);
+        progress.xp += 10 * level.quiz.length;
+        CodeQuest.emit("levelComplete", level.id);
+      }
+      const nextLevel = CodeQuest.levels.find(l=>l.id === level.id+1);
+      if(nextLevel && !progress.unlocked.includes(nextLevel.id)){
+        progress.unlocked.push(nextLevel.id);
+        CodeQuest.emit("levelUnlocked", nextLevel.id);
+      }
+      saveProgress(progress);
+      CodeQuest.emit("xpChange", progress.xp);
+      renderSidebar(); renderHeader();
+      quizCard.querySelector("#nextBtn").style.display = nextLevel ? "inline-block" : "none";
+    } else {
+      resultEl.innerHTML = `❌ ${correctCount}/${level.quiz.length} correct. Need at least 70% to pass — try again!`;
+      resultEl.style.color = "var(--danger)";
+    }
+  };
+  quizCard.querySelector("#nextBtn").onclick = ()=>{
+    const nextLevel = CodeQuest.levels.find(l=>l.id === level.id+1);
+    if(nextLevel){ progress.current = nextLevel.id; saveProgress(progress); renderAll(); }
+  };
+}
+
+function escapeHTML(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function renderAll(){
+  renderSidebar();
+  renderHeader();
+  const level = CodeQuest.levels.find(l=>l.id===progress.current) || CodeQuest.levels[0];
+  renderLevel(level);
+}
+
+// Menu toggle for mobile
+document.getElementById("menuBtn").onclick = ()=> levelsNav.classList.toggle("open");
+
+document.getElementById("resetBtn").onclick = ()=>{
+  if(confirm("Reset all progress? This cannot be undone.")){
+    progress = { unlocked:[0], completed:[], xp:0, current:0 };
+    saveProgress(progress);
+    renderAll();
+  }
+};
+
+renderAll();
+</script>
+</body>
+</html>
