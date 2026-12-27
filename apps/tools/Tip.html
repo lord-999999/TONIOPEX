@@ -1,0 +1,1159 @@
+<!-- Created by ‎‏‪‏‪Abhinav‬‏‬‏‎ -->
+
+<!-- 
+
+    Code Optimization 🤩
+    
+    I highly recommed you to read all the steps. 🙂
+
+ -->
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clean Code & Optimization</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-base: #0a0a0b;
+      --bg-surface: #121214;
+      --bg-surface-hover: #1c1c1f;
+      --text-primary: #ededed;
+      --text-secondary: #a1a1aa;
+      --text-muted: #52525b;
+      --accent: #e4e4e7;
+      --accent-highlight: #3b82f6;
+      --accent-success: #10b981;
+      --accent-error: #ef4444;
+      --border-subtle: #27272a;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius: 12px;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 1rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 680px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      flex: 1;
+    }
+
+    .header {
+      margin-bottom: 2.5rem;
+      text-align: left;
+    }
+
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+      color: #ffffff;
+    }
+
+    .header p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .counter {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .counter span {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 3px;
+      background: var(--border-subtle);
+      border-radius: 3px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-highlight);
+      width: 3.3%;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      display: none;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    .card.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .category-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .rule-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .rule-term {
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      color: var(--accent-highlight);
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .rule-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    /* Inline code styling */
+    code.inline-code {
+      font-family: var(--font-mono);
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.85em;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      display: inline;
+    }
+
+    .code-block {
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000000;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 1rem;
+      background: #18181b;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .lang-badge {
+      color: var(--text-secondary);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.6;
+      display: block;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+
+    .hljs {
+      background: transparent !important;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .btn {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+      font-family: var(--font-sans);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #27272a;
+    }
+
+    .btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--text-primary);
+      color: var(--bg-base);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #ffffff;
+    }
+
+    /* Quiz & Completion Styles */
+    .quiz-card, .completion-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      display: none;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    .quiz-card.active, .completion-card.active {
+      display: block;
+    }
+
+    .quiz-question {
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+      color: #ffffff;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .quiz-option {
+      background: var(--bg-surface-hover);
+      padding: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+    }
+
+    .quiz-option:hover {
+      background: #27272a;
+    }
+
+    .quiz-option.correct {
+      border-color: var(--accent-success);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .quiz-option.incorrect {
+      border-color: var(--accent-error);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .quiz-feedback {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .quiz-feedback.success {
+      color: var(--accent-success);
+      display: block;
+    }
+
+    .quiz-feedback.error {
+      color: var(--accent-error);
+      display: block;
+    }
+
+    .completion-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--accent-success);
+    }
+
+    .completion-text {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .input-group textarea {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      resize: vertical;
+      min-height: 100px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group textarea:focus {
+      border-color: var(--accent-highlight);
+    }
+
+    .footer {
+      margin-top: auto;
+      padding: 3rem 0 1rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .footer span {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 3rem 2rem;
+      }
+      .header h1 {
+        font-size: 2rem;
+      }
+      .card, .quiz-card, .completion-card {
+        padding: 2.5rem;
+      }
+      .rule-title {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>Clean Code & Optimization</h1>
+      <p>Master the principles of maintainable and performant code.</p>
+    </header>
+
+    <div class="counter">
+      Step <span id="current-count">1</span> of 31
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main id="content-container">
+      <!-- RULES 1-5 -->
+      <section class="card active" data-category="Naming & Variables">
+        <div class="category-tag">Naming & Variables</div>
+        <h2 class="rule-title">Use meaningful names</h2>
+        <span class="rule-term">Term: Semantic Naming</span>
+        <div class="rule-desc">
+          <p>Avoid single letters or vague names. The name should reveal the exact intent of the variable. In professional environments, semantic naming is crucial because code is read far more often than it is written.</p>
+          <p>When a new developer joins the team or you revisit code after six months, descriptive names act as self-documenting code, reducing the cognitive load required to understand the logic.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+const d = 10;
+
+// Good
+const daysSinceLastLogin = 10;</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Naming & Variables">
+        <div class="category-tag">Naming & Variables</div>
+        <h2 class="rule-title">Avoid magic numbers</h2>
+        <span class="rule-term">Term: Magic Number Avoidance</span>
+        <div class="rule-desc">
+          <p>Extract numbers into named constants so the meaning is instantly clear. A "magic number" is a raw numerical value that appears in code without explanation.</p>
+          <p>In a professional codebase, magic numbers are considered an anti-pattern because they make code brittle. If the same number is used in multiple places and needs to change, you have to hunt down every instance. Named constants provide a single source of truth.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+setTimeout(fn, 86400000);
+
+// Good
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+setTimeout(fn, ONE_DAY_MS);</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Naming & Variables">
+        <div class="category-tag">Naming & Variables</div>
+        <h2 class="rule-title">Use <code class="inline-code">const</code> by default</h2>
+        <span class="rule-term">Term: Immutability by Default</span>
+        <div class="rule-desc">
+          <p>Prevents reassignment bugs and makes code more predictable. In modern JavaScript, using <code class="inline-code">const</code> for variables that don't change is a best practice known as immutability by default.</p>
+          <p>This doesn't mean the data is deeply immutable (objects can still be mutated), but it prevents variable reassignment. This eliminates a whole class of bugs where a variable is accidentally overwritten later in the function.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+let pi = 3.14;
+
+// Good
+const PI = 3.14;</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Naming & Variables">
+        <div class="category-tag">Naming & Variables</div>
+        <h2 class="rule-title">Avoid boolean traps</h2>
+        <span class="rule-term">Term: Named Parameters / Options Object</span>
+        <div class="rule-desc">
+          <p>Pass objects or named booleans to make function calls readable. A boolean trap occurs when a function accepts a boolean parameter, and the caller passes a raw <code class="inline-code">true</code> or <code class="inline-code">false</code> without context.</p>
+          <p>When someone reads <code class="inline-code">createUser("John", true)</code>, they have no idea what <code class="inline-code">true</code> means. Using an options object makes the code self-explanatory and future-proof, allowing you to add more options without breaking existing calls.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+createUser("John", true);
+
+// Good
+createUser("John", { isAdmin: true });</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Naming & Variables">
+        <div class="category-tag">Naming & Variables</div>
+        <h2 class="rule-title">Use descriptive loop variables</h2>
+        <span class="rule-term">Term: Expressive Iteration</span>
+        <div class="rule-desc">
+          <p><code class="inline-code">i</code> is fine for tiny loops, but if iterating over items, use a descriptive name. In older imperative code, <code class="inline-code">i</code>, <code class="inline-code">j</code>, and <code class="inline-code">k</code> were standard.</p>
+          <p>However, modern declarative code favors methods like <code class="inline-code">for...of</code> or array methods. When you do use a traditional loop, naming the variable after the item (e.g., <code class="inline-code">user</code> instead of <code class="inline-code">i</code>) makes the loop body much easier to read and understand without having to look back at the array definition.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+for (let i = 0; i &lt; users.length; i++) {}
+
+// Good
+for (const user of users) {}</code></pre>
+        </div>
+      </section>
+
+      <!-- QUIZ 1 -->
+      <section class="quiz-card" id="quiz-1">
+        <div class="category-tag">Knowledge Check</div>
+        <h2 class="quiz-question">Which principle suggests you should extract raw numerical values into named constants to improve readability?</h2>
+        <div class="quiz-options">
+          <div class="quiz-option" data-correct="false">Immutability by Default</div>
+          <div class="quiz-option" data-correct="true">Magic Number Avoidance</div>
+          <div class="quiz-option" data-correct="false">Semantic Naming</div>
+          <div class="quiz-option" data-correct="false">Expressive Iteration</div>
+        </div>
+        <div class="quiz-feedback"></div>
+      </section>
+
+      <!-- RULES 6-10 -->
+      <section class="card" data-category="Functions">
+        <div class="category-tag">Functions</div>
+        <h2 class="rule-title">Single Responsibility</h2>
+        <span class="rule-term">Term: Single Responsibility Principle (SRP)</span>
+        <div class="rule-desc">
+          <p>A function should do exactly one thing. Split it if it handles multiple concerns. The Single Responsibility Principle is the first of the SOLID principles.</p>
+          <p>In professional software engineering, a function that does multiple things (like validating, saving, and emailing) is hard to test, reuse, and debug. By breaking it down, you create small, focused units of code that are easier to maintain and reason about.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+function processUser(user) { validate(user); save(user); sendEmail(user); }
+
+// Good
+function validateUser(user) {}
+function saveUser(user) {}
+function notifyUser(user) {}</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Functions">
+        <div class="category-tag">Functions</div>
+        <h2 class="rule-title">Limit parameters</h2>
+        <span class="rule-term">Term: Parameter Object Pattern</span>
+        <div class="rule-desc">
+          <p>More than 3 parameters becomes hard to read. Use an options object instead. When a function signature grows beyond three parameters, it becomes difficult for the caller to remember the exact order and purpose of each argument.</p>
+          <p>The Parameter Object Pattern solves this by grouping arguments into a single object. This makes the function call self-documenting and allows you to easily add optional parameters in the future.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+function createUser(name, age, email, address) {}
+
+// Good
+function createUser({ name, age, email, address }) {}</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Functions">
+        <div class="category-tag">Functions</div>
+        <h2 class="rule-title">Early returns</h2>
+        <span class="rule-term">Term: Guard Clauses</span>
+        <div class="rule-desc">
+          <p>Avoid deep nesting by returning early when conditions fail. Deeply nested <code class="inline-code">if</code> statements create what is known as "arrow code" (code that indents further and further to the right).</p>
+          <p>Guard clauses are a technique where you handle the edge cases or error conditions at the very top of the function and return early. This leaves the main logic of the function unindented and much easier to read.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+function getResult(val) {
+  if (val) {
+    if (val > 10) {
+      return "large";
+    }
+  }
+}
+
+// Good
+function getResult(val) {
+  if (!val) return;
+  if (val > 10) return "large";
+}</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Functions">
+        <div class="category-tag">Functions</div>
+        <h2 class="rule-title">Pure functions</h2>
+        <span class="rule-term">Term: Functional Purity</span>
+        <div class="rule-desc">
+          <p>Same input → same output. No side effects. This makes testing significantly easier. A pure function is a core concept in functional programming. It does not depend on or modify any external state (like global variables).</p>
+          <p>Because the output is entirely determined by the input, you can test it with confidence without having to mock the entire application state. It also makes code much easier to reason about.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad (impure)
+let total = 0;
+function add(val) { total += val; }
+
+// Good (pure)
+function add(a, b) { return a + b; }</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Functions">
+        <div class="category-tag">Functions</div>
+        <h2 class="rule-title">Avoid flag arguments</h2>
+        <span class="rule-term">Term: Separation of Concerns</span>
+        <div class="rule-desc">
+          <p>Boolean flags at the end of function calls are confusing. Split into two separate functions. A flag argument is a boolean parameter that changes the fundamental behavior of a function.</p>
+          <p>It indicates that the function is doing more than one thing. For example, a <code class="inline-code">render(true)</code> function might render a modal, while <code class="inline-code">render(false)</code> renders a page. Splitting these into <code class="inline-code">renderModal()</code> and <code class="inline-code">renderPage()</code> adheres to the separation of concerns and improves readability.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+render(true);
+
+// Good
+renderModal();
+renderPage();</code></pre>
+        </div>
+      </section>
+
+      <!-- QUIZ 2 -->
+      <section class="quiz-card" id="quiz-2">
+        <div class="category-tag">Knowledge Check</div>
+        <h2 class="quiz-question">What is the professional term for handling error conditions at the top of a function and returning early to avoid deep nesting?</h2>
+        <div class="quiz-options">
+          <div class="quiz-option" data-correct="false">Functional Purity</div>
+          <div class="quiz-option" data-correct="false">Parameter Object Pattern</div>
+          <div class="quiz-option" data-correct="true">Guard Clauses</div>
+          <div class="quiz-option" data-correct="false">Single Responsibility Principle</div>
+        </div>
+        <div class="quiz-feedback"></div>
+      </section>
+
+      <!-- RULES 11-15 -->
+      <section class="card" data-category="Structure">
+        <div class="category-tag">Structure</div>
+        <h2 class="rule-title">Group related code</h2>
+        <span class="rule-term">Term: Cohesion</span>
+        <div class="rule-desc">
+          <p>Keep related variables and functions close to each other physically in the file. High cohesion means that the parts of a module or file belong together logically.</p>
+          <p>When related code is grouped, a developer reading the file doesn't have to jump around the document to understand a single feature. This is a fundamental principle of modular design and makes navigating large files significantly faster.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+let name = "John";
+function calculateAge() {}
+let age = 30;
+
+// Good
+const user = { name: "John", age: 30 };
+function getGreeting(user) {}</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Structure">
+        <div class="category-tag">Structure</div>
+        <h2 class="rule-title">Avoid global state</h2>
+        <span class="rule-term">Term: Encapsulation</span>
+        <div class="rule-desc">
+          <p>Global variables cause unpredictable behavior. Use modules or closures instead. When state is global, any part of the application can modify it, leading to bugs that are incredibly hard to trace (often called "spooky action at a distance").</p>
+          <p>Encapsulation restricts direct access to some of an object's components, which is a means of preventing unintended interference and misuse of the code.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+window.userCount = 0;
+
+// Good
+export const userCount = 0;</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Structure">
+        <div class="category-tag">Structure</div>
+        <h2 class="rule-title">Use modules</h2>
+        <span class="rule-term">Term: Modular Architecture</span>
+        <div class="rule-desc">
+          <p>Split code into separate files based on feature, not just file type. In a professional project, organizing files by technical type (e.g., all controllers in one folder, all models in another) can become unwieldy.</p>
+          <p>Organizing by feature (or domain) means everything related to "auth" or "cart" lives together. This improves discoverability and makes it easier to scale the application.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad (all in one)
+import { login, logout, formatDate, calculateTax } from './utils';
+
+// Good (feature based)
+import { login } from './auth';
+import { formatDate } from './date';</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Structure">
+        <div class="category-tag">Structure</div>
+        <h2 class="rule-title">Keep files short</h2>
+        <span class="rule-term">Term: Code Maintainability</span>
+        <div class="rule-desc">
+          <p>A file should ideally be under 200-300 lines. Split it when it grows out of control. Large files are a code smell. They usually indicate that a module has taken on too many responsibilities.</p>
+          <p>Keeping files short forces you to think about boundaries and interfaces between different parts of your system, which ultimately leads to a more maintainable architecture.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad: 1000+ lines in userService.js
+
+// Good:
+// userController.js (routes)
+// userService.js (business logic)
+// userRepository.js (DB access)</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Structure">
+        <div class="category-tag">Structure</div>
+        <h2 class="rule-title">Consistent formatting</h2>
+        <span class="rule-term">Term: Code Style / Linting</span>
+        <div class="rule-desc">
+          <p>Use Prettier or ESLint. Consistent code is much easier to scan and read. In a team environment, arguing over tabs vs spaces or where to put brackets is a waste of time.</p>
+          <p>Automated formatting tools (like Prettier) and linters (like ESLint) enforce a uniform code style. This reduces visual noise during code reviews and allows developers to focus on logic rather than syntax.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+const x=1;const y = 2;
+
+// Good
+const x = 1;
+const y = 2;</code></pre>
+        </div>
+      </section>
+
+      <!-- QUIZ 3 -->
+      <section class="quiz-card" id="quiz-3">
+        <div class="category-tag">Knowledge Check</div>
+        <h2 class="quiz-question">Restricting direct access to state to prevent unintended interference is known as:</h2>
+        <div class="quiz-options">
+          <div class="quiz-option" data-correct="false">Modular Architecture</div>
+          <div class="quiz-option" data-correct="true">Encapsulation</div>
+          <div class="quiz-option" data-correct="false">Cohesion</div>
+          <div class="quiz-option" data-correct="false">Code Style</div>
+        </div>
+        <div class="quiz-feedback"></div>
+      </section>
+
+      <!-- RULES 16-20 -->
+      <section class="card" data-category="Optimization">
+        <div class="category-tag">Optimization</div>
+        <h2 class="rule-title">Cache DOM lookups</h2>
+        <span class="rule-term">Term: DOM Caching / Memoization</span>
+        <div class="rule-desc">
+          <p>Accessing the DOM is slow. Store the element in a variable instead of querying repeatedly. The DOM API is one of the most expensive operations in frontend JavaScript.</p>
+          <p>Every time you call <code class="inline-code">document.getElementById</code>, the browser has to traverse the DOM tree. Caching the reference in a variable (also known as memoization in this context) means you only pay that cost once, leading to significant performance gains in loops or frequent event handlers.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+for (let i = 0; i &lt; 100; i++) {
+  document.getElementById('btn').innerText = i;
+}
+
+// Good
+const btn = document.getElementById('btn');
+for (let i = 0; i &lt; 100; i++) {
+  btn.innerText = i;
+}</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Optimization">
+        <div class="category-tag">Optimization</div>
+        <h2 class="rule-title">Batch DOM updates</h2>
+        <span class="rule-term">Term: Document Fragment / Batching</span>
+        <div class="rule-desc">
+          <p>Avoid multiple reflows. Append to a fragment, then update the DOM once. A "reflow" (or layout) is the browser process of recalculating the positions and geometries of elements.</p>
+          <p>Every time you append an element to the live DOM, it can trigger a reflow. By using a <code class="inline-code">DocumentFragment</code> or a temporary buffer, you build the entire structure in memory and attach it to the DOM in a single operation, drastically improving rendering performance.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+for (const item of items) {
+  document.body.appendChild(createEl(item));
+}
+
+// Good
+const fragment = document.createDocumentFragment();
+for (const item of items) {
+  fragment.appendChild(createEl(item));
+}
+document.body.appendChild(fragment);</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Optimization">
+        <div class="category-tag">Optimization</div>
+        <h2 class="rule-title">Debounce event listeners</h2>
+        <span class="rule-term">Term: Debouncing / Throttling</span>
+        <div class="rule-desc">
+          <p>Don't fire expensive functions on every single scroll or keystroke. Debouncing is a programming practice used to ensure that time-consuming tasks do not fire so often, which can stall the web page performance.</p>
+          <p>It works by delaying the execution of a function until a certain amount of time has passed since the last time it was invoked. This is essential for events like <code class="inline-code">scroll</code>, <code class="inline-code">resize</code>, or <code class="inline-code">input</code>.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+window.addEventListener('scroll', heavyCalculation);
+
+// Good
+const debouncedScroll = debounce(heavyCalculation, 150);
+window.addEventListener('scroll', debouncedScroll);</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Optimization">
+        <div class="category-tag">Optimization</div>
+        <h2 class="rule-title">Lazy load images</h2>
+        <span class="rule-term">Term: Lazy Loading</span>
+        <div class="rule-desc">
+          <p>Don't load images the user can't see yet. Use the native loading attribute. Lazy loading is a strategy to identify resources as non-blocking (non-critical) and load these only when needed.</p>
+          <p>For images, this means the browser delays loading images that are off-screen until the user scrolls near them. This saves bandwidth, reduces memory usage, and speeds up the initial page load time.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">HTML</span></div>
+          <pre><code class="language-html">&lt;!-- Bad --&gt;
+&lt;img src="large.jpg"&gt;
+
+&lt;!-- Good --&gt;
+&lt;img src="large.jpg" loading="lazy" alt="description"&gt;</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Optimization">
+        <div class="category-tag">Optimization</div>
+        <h2 class="rule-title">Avoid memory leaks</h2>
+        <span class="rule-term">Term: Resource Cleanup / Garbage Collection</span>
+        <div class="rule-desc">
+          <p>Always clear intervals and timeouts when a component unmounts or is destroyed. A memory leak occurs when a program fails to release memory that is no longer needed.</p>
+          <p>In JavaScript, setInterval callbacks hold references to their variables and the scope they were created in. If you don't clear the interval, the callback will continue to run forever, consuming CPU and memory, even if the component is gone.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+setInterval(() => { update() }, 1000);
+
+// Good
+const id = setInterval(() => { update() }, 1000);
+clearInterval(id);</code></pre>
+        </div>
+      </section>
+
+      <!-- QUIZ 4 -->
+      <section class="quiz-card" id="quiz-4">
+        <div class="category-tag">Knowledge Check</div>
+        <h2 class="quiz-question">Building a structure in memory and appending it to the DOM in a single operation is known as:</h2>
+        <div class="quiz-options">
+          <div class="quiz-option" data-correct="false">Debouncing</div>
+          <div class="quiz-option" data-correct="false">Lazy Loading</div>
+          <div class="quiz-option" data-correct="true">Document Fragment / Batching</div>
+          <div class="quiz-option" data-correct="false">DOM Caching</div>
+        </div>
+        <div class="quiz-feedback"></div>
+      </section>
+
+      <!-- RULES 21-25 -->
+      <section class="card" data-category="Performance">
+        <div class="category-tag">Performance</div>
+        <h2 class="rule-title">Use array methods</h2>
+        <span class="rule-term">Term: Declarative Programming</span>
+        <div class="rule-desc">
+          <p>Use <code class="inline-code">map</code>/<code class="inline-code">filter</code>/<code class="inline-code">reduce</code> over traditional loops. It's more declarative and less error-prone. Declarative programming focuses on what you want to achieve, rather than how to achieve it (imperative).</p>
+          <p>Array methods like <code class="inline-code">map</code> and <code class="inline-code">filter</code> abstract away the manual iteration logic (like index management and array pushing), reducing the chance of off-by-one errors and making the code's intent immediately obvious.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+let res = [];
+for (let i = 0; i &lt; arr.length; i++) {
+  if (arr[i] > 10) res.push(arr[i] * 2);
+}
+
+// Good
+const res = arr.filter(x =&gt; x &gt; 10).map(x =&gt; x * 2);</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Performance">
+        <div class="category-tag">Performance</div>
+        <h2 class="rule-title">Avoid redundant calculations</h2>
+        <span class="rule-term">Term: Loop Invariant Code Motion</span>
+        <div class="rule-desc">
+          <p>Move constant calculations outside of loops to save processing power. A loop invariant is a computation that produces the same result on every iteration.</p>
+          <p>In compiler optimization, this is known as "loop-invariant code motion." By manually moving these calculations outside the loop, you prevent the JavaScript engine from redundantly computing the same value over and over again, which is especially important for expensive mathematical operations.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+for (let i = 0; i &lt; arr.length; i++) {
+  const x = Math.sqrt(100) * arr[i];
+}
+
+// Good
+const sqrt = Math.sqrt(100);
+for (let i = 0; i &lt; arr.length; i++) {
+  const x = sqrt * arr[i];
+}</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Performance">
+        <div class="category-tag">Performance</div>
+        <h2 class="rule-title">Use DocumentFragment</h2>
+        <span class="rule-term">Term: Virtual DOM / Off-DOM Manipulation</span>
+        <div class="rule-desc">
+          <p>Reduces reflows and significantly improves rendering performance for multiple appends. This is the same concept used by modern frameworks like React (Virtual DOM).</p>
+          <p>By creating a lightweight, detached structure in memory first, you avoid triggering the browser's expensive layout and paint processes until the final insertion. It is a crucial technique for high-performance vanilla JavaScript applications.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+list.innerHTML = '';
+items.forEach(i =&gt; list.innerHTML += `&lt;li&gt;${i}&lt;/li&gt;`);
+
+// Good
+const frag = document.createDocumentFragment();
+items.forEach(i =&gt; {
+  const li = document.createElement('li');
+  li.textContent = i;
+  frag.appendChild(li);
+});
+list.appendChild(frag);</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Performance">
+        <div class="category-tag">Performance</div>
+        <h2 class="rule-title">Use requestAnimationFrame</h2>
+        <span class="rule-term">Term: Frame Syncing</span>
+        <div class="rule-desc">
+          <p>For animations, use this native API for smoother visuals synced with the browser's refresh rate. <code class="inline-code">setInterval</code> or <code class="inline-code">setTimeout</code> do not know when the browser is ready to paint.</p>
+          <p><code class="inline-code">requestAnimationFrame</code> tells the browser that you wish to perform an animation and requests that the browser calls a specified function to update an animation before the next repaint. This results in smoother, more efficient animations.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad
+setInterval(animate, 16);
+
+// Good
+function animate() {
+  // animation logic
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);</code></pre>
+        </div>
+      </section>
+
+      <section class="card" data-category="Performance">
+        <div class="category-tag">Performance</div>
+        <h2 class="rule-title">Avoid slow deep cloning</h2>
+        <span class="rule-term">Term: Deep Copy vs Shallow Copy</span>
+        <div class="rule-desc">
+          <p>JSON parsing is a slow and lossy way to deep clone. Use the native structuredClone API. The <code class="inline-code">JSON.parse(JSON.stringify(obj))</code> trick has been used for years to deep clone objects, but it's a performance bottleneck and fails on complex types like Dates, Maps, Sets, and undefined values.</p>
+          <p>The modern <code class="inline-code">structuredClone()</code> is natively implemented and handles these types correctly and much faster.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Bad vs Good</span><span class="lang-badge">JavaScript</span></div>
+          <pre><code class="language-javascript">// Bad (slow, loses Dates/Functions)
+const clone = JSON.parse(JSON.stringify(obj));
+
+// Good (native, faster)
+const clone = structuredClone(obj);</code></pre>
+        </div>
+      </section>
+
+      <!-- QUIZ 5 -->
+      <section class="quiz-card" id="quiz-5">
+        <div class="category-tag">Knowledge Check</div>
+        <h2 class="quiz-question">Which modern API is the recommended, native way to perform a deep clone of an object without losing data types like Dates?</h2>
+        <div class="quiz-options">
+          <div class="quiz-option" data-correct="false">JSON.parse</div>
+          <div class="quiz-option" data-correct="false">Object.assign</div>
+          <div class="quiz-option" data-correct="false">requestAnimationFrame</div>
+          <div class="quiz-option" data-correct="true">structuredClone</div>
+        </div>
+        <div class="quiz-feedback"></div>
+      </section>
+
+      <!-- COMPLETION CARD -->
+      <section class="completion-card" id="completion">
+        <h2 class="completion-title">Congratulations, Learner!</h2>
+        <p class="completion-text">You have successfully completed all 25 rules and 5 quizzes. You've built a solid foundation in writing clean, maintainable, and performant code.</p>
+        
+        <div class="input-group">
+          <label for="feedback-input">What was the most valuable thing you learned today?</label>
+          <textarea id="feedback-input" placeholder="I learned that..."></textarea>
+        </div>
+
+        <div class="input-group">
+          <label for="topic-input">What topic should we cover next? (e.g., React, TypeScript, System Design)</label>
+          <textarea id="topic-input" placeholder="I would love to see a deep dive into..."></textarea>
+        </div>
+
+        <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="alert('Thank you for your feedback! Your suggestions have been noted.')">
+          Submit Feedback
+        </button>
+      </section>
+    </main>
+
+    <div class="controls">
+      <button class="btn" id="prev-btn" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Previous
+      </button>
+      <button class="btn btn-primary" id="next-btn">
+        Next
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <footer class="footer">
+      Made By <span>Abhinav</span> 🖤 ● Learn and Share
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const cards = document.querySelectorAll('.card');
+      const quizzes = document.querySelectorAll('.quiz-card');
+      const completion = document.getElementById('completion');
+      
+      const allItems = [...cards, ...quizzes, completion].sort((a, b) => {
+        return [...document.querySelectorAll('.card, .quiz-card, .completion-card')].indexOf(a) - 
+               [...document.querySelectorAll('.card, .quiz-card, .completion-card')].indexOf(b);
+      });
+      
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const currentCount = document.getElementById('current-count');
+      const progressFill = document.getElementById('progress-fill');
+      
+      let currentIndex = 0;
+      const totalItems = allItems.length;
+
+      function updateUI() {
+        allItems.forEach(el => el.classList.remove('active'));
+        
+        const currentEl = allItems[currentIndex];
+        if (currentEl) {
+          currentEl.classList.add('active');
+          
+          if (currentEl.classList.contains('card')) {
+            const codeBlocks = currentEl.querySelectorAll('pre code');
+            codeBlocks.forEach(block => {
+              if (!block.dataset.highlighted) {
+                hljs.highlightElement(block);
+                block.dataset.highlighted = 'true';
+              }
+            });
+          }
+        }
+
+        currentCount.textContent = currentIndex + 1;
+        progressFill.style.width = `${((currentIndex + 1) / totalItems) * 100}%`;
+
+        prevBtn.disabled = currentIndex === 0;
+        
+        if (currentIndex === totalItems - 1) {
+          nextBtn.innerHTML = `Finish <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`;
+          nextBtn.disabled = true;
+          nextBtn.classList.remove('btn-primary');
+          nextBtn.style.opacity = '0.5';
+          nextBtn.style.cursor = 'default';
+        } else {
+          nextBtn.innerHTML = `Next <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+          nextBtn.disabled = false;
+          nextBtn.classList.add('btn-primary');
+          nextBtn.style.opacity = '1';
+          nextBtn.style.cursor = 'pointer';
+        }
+      }
+
+      nextBtn.addEventListener('click', () => {
+        if (currentIndex < totalItems - 1) {
+          const currentEl = allItems[currentIndex];
+          if (currentEl.classList.contains('quiz-card') && !currentEl.dataset.completed) {
+            currentEl.style.transform = 'translateX(10px)';
+            setTimeout(() => currentEl.style.transform = 'translateX(-10px)', 100);
+            setTimeout(() => currentEl.style.transform = 'translateX(10px)', 200);
+            setTimeout(() => currentEl.style.transform = 'translateX(0)', 300);
+            return;
+          }
+
+          currentIndex++;
+          updateUI();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      prevBtn.addEventListener('click', () => {
+        if (currentIndex > 0) {
+          currentIndex--;
+          updateUI();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      quizzes.forEach(quiz => {
+        const options = quiz.querySelectorAll('.quiz-option');
+        const feedback = quiz.querySelector('.quiz-feedback');
+        
+        options.forEach(option => {
+          option.addEventListener('click', function() {
+            if (quiz.dataset.completed) return;
+
+            const isCorrect = this.dataset.correct === 'true';
+            
+            if (isCorrect) {
+              this.classList.add('correct');
+              feedback.textContent = 'Correct! You may proceed.';
+              feedback.className = 'quiz-feedback success';
+              quiz.dataset.completed = 'true';
+            } else {
+              this.classList.add('incorrect');
+              feedback.textContent = 'Incorrect. Try again.';
+              feedback.className = 'quiz-feedback error';
+              
+              setTimeout(() => {
+                this.classList.remove('incorrect');
+              }, 1000);
+            }
+          });
+        });
+      });
+
+      updateUI();
+    });
+  </script>
+</body>
+<style>/* Created by ‎‏‪‏‪Abhinav‬‏‬‏‎ */
+
+body 
+{
+    
+}</style><script>// Created by ‎‏‪‏‪Abhinav‬‏‬‏‎
+
+alert(`Learn, share, and comment 🙂
+
+Read the tips to improve your coding skills and reduce bugs.
+
+Thank you 🤗
+`);</script></html>

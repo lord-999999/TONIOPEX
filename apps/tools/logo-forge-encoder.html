@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline SVG to Base64 Encoder</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    h1 { font-size: 1.5rem; font-weight: 600; }
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      color: var(--success);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.05);
+    }
+
+    .drop-zone p { color: var(--muted); font-size: 0.9rem; }
+    .drop-zone input { display: none; }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      padding: 0.75rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 200px;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 0.375rem;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: var(--border); }
+    button.secondary:hover { background: #475569; }
+
+    .preview-box {
+      background-image: linear-gradient(45deg, #1e293b 25%, transparent 25%),
+                        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+                        linear-gradient(45deg, transparent 75%, #1e293b 75%),
+                        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .preview-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .output-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .stats {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Offline SVG to Base64 Encoder</h1>
+    </div>
+    <span class="badge">100% Offline &amp; Client-Side</span>
+  </header>
+
+  <div class="grid">
+    <!-- Input Panel -->
+    <div class="panel">
+      <div class="drop-zone" id="dropZone">
+        <p><strong>Click to upload</strong> or drag &amp; drop an <code>.svg</code> file here</p>
+        <input type="file" id="fileInput" accept=".svg,image/svg+xml">
+      </div>
+
+      <div class="controls">
+        <label class="checkbox-label">
+          <input type="checkbox" id="optimizeToggle" checked>
+          Minify SVG (strip extra whitespace &amp; comments)
+        </label>
+        <button class="secondary" id="loadSampleBtn" style="margin-left: auto;">Load Sample</button>
+        <button class="secondary" id="clearBtn">Clear</button>
+      </div>
+
+      <div class="output-group" style="flex-grow: 1;">
+        <label for="svgInput">Raw SVG Markup</label>
+        <textarea id="svgInput" placeholder="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>...</svg>"></textarea>
+      </div>
+
+      <div class="stats" id="statsBar">
+        <span>Original: 0 B</span>
+        <span>Base64: 0 B</span>
+      </div>
+    </div>
+
+    <!-- Output Panel -->
+    <div class="panel">
+      <div class="output-group">
+        <label>Live Rendered Preview (from Base64 Data URI)</label>
+        <div class="preview-box">
+          <img id="previewImg" alt="SVG Preview" style="display: none;">
+          <span id="previewPlaceholder" style="color: var(--muted); font-size: 0.85rem;">Preview will appear here</span>
+        </div>
+      </div>
+
+      <div class="output-group">
+        <label>
+          <span>HTML Favicon / Link Tag</span>
+          <button onclick="copyField('outLink', this)">Copy</button>
+        </label>
+        <input type="text" id="outLink" readonly>
+      </div>
+
+      <div class="output-group">
+        <label>
+          <span>Data URI (<code>data:image/svg+xml;base64,...</code>)</span>
+          <button onclick="copyField('outDataUri', this)">Copy</button>
+        </label>
+        <input type="text" id="outDataUri" readonly>
+      </div>
+
+      <div class="output-group">
+        <label>
+          <span>HTML <code>&lt;img&gt;</code> Tag</span>
+          <button onclick="copyField('outImg', this)">Copy</button>
+        </label>
+        <input type="text" id="outImg" readonly>
+      </div>
+
+      <div class="output-group">
+        <label>
+          <span>CSS Background Image</span>
+          <button onclick="copyField('outCss', this)">Copy</button>
+        </label>
+        <input type="text" id="outCss" readonly>
+      </div>
+
+      <div class="output-group">
+        <label>
+          <span>Raw Base64 String Only</span>
+          <button onclick="copyField('outRaw', this)">Copy</button>
+        </label>
+        <input type="text" id="outRaw" readonly>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const svgInput = document.getElementById('svgInput');
+    const optimizeToggle = document.getElementById('optimizeToggle');
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const previewImg = document.getElementById('previewImg');
+    const previewPlaceholder = document.getElementById('previewPlaceholder');
+    const statsBar = document.getElementById('statsBar');
+
+    const outputs = {
+      link: document.getElementById('outLink'),
+      dataUri: document.getElementById('outDataUri'),
+      img: document.getElementById('outImg'),
+      css: document.getElementById('outCss'),
+      raw: document.getElementById('outRaw')
+    };
+
+    const sampleSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <circle cx="32" cy="32" r="30" fill="#3b82f6"/>
+  <path d="M20 33l8 8 16-16" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+    // Safely encode UTF-8 strings to Base64
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binString = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binString += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binString);
+    }
+
+    // Basic SVG cleanup
+    function minifySvg(svg) {
+      return svg
+        .replace(/<!--[\s\S]*?-->/g, '') // Remove comments
+        .replace(/>\s+</g, '><')        // Remove whitespace between tags
+        .replace(/\s{2,}/g, ' ')         // Collapse multiple spaces
+        .trim();
+    }
+
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function processSvg() {
+      let rawSvg = svgInput.value.trim();
+
+      if (!rawSvg) {
+        Object.values(outputs).forEach(el => el.value = '');
+        previewImg.style.display = 'none';
+        previewPlaceholder.style.display = 'inline';
+        statsBar.innerHTML = '<span>Original: 0 B</span><span>Base64: 0 B</span>';
+        return;
+      }
+
+      // Ensure xmlns attribute exists so browsers render standalone data URIs properly
+      if (rawSvg.includes('<svg') && !rawSvg.includes('xmlns=')) {
+        rawSvg = rawSvg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+
+      const processedSvg = optimizeToggle.checked ? minifySvg(rawSvg) : rawSvg;
+
+      try {
+        const base64 = utf8ToBase64(processedSvg);
+        const dataUri = `data:image/svg+xml;base64,${base64}`;
+
+        outputs.raw.value = base64;
+        outputs.dataUri.value = dataUri;
+        outputs.link.value = `<link rel="icon" type="image/svg+xml" href="${dataUri}">`;
+        outputs.img.value = `<img src="${dataUri}" alt="">`;
+        outputs.css.value = `background-image: url("${dataUri}");`;
+
+        previewImg.src = dataUri;
+        previewImg.style.display = 'block';
+        previewPlaceholder.style.display = 'none';
+
+        const origBytes = new TextEncoder().encode(rawSvg).length;
+        const b64Bytes = dataUri.length;
+        statsBar.innerHTML = `<span>Original: ${formatBytes(origBytes)}</span><span>Data URI Size: ${formatBytes(b64Bytes)}</span>`;
+      } catch (err) {
+        console.error('Encoding error:', err);
+      }
+    }
+
+    // Event Listeners
+    svgInput.addEventListener('input', processSvg);
+    optimizeToggle.addEventListener('change', processSvg);
+
+    document.getElementById('loadSampleBtn').addEventListener('click', () => {
+      svgInput.value = sampleSvg;
+      processSvg();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      svgInput.value = '';
+      fileInput.value = '';
+      processSvg();
+    });
+
+    // Drag & Drop + File Upload
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length) handleFile(e.target.files[0]);
+    });
+
+    function handleFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        svgInput.value = e.target.result;
+        processSvg();
+      };
+      reader.readAsText(file);
+    }
+
+    // Copy to Clipboard helper
+    function copyField(elementId, btn) {
+      const input = document.getElementById(elementId);
+      if (!input.value) return;
+      navigator.clipboard.writeText(input.value).then(() => {
+        const originalText = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.style.background = 'var(--success)';
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.style.background = '';
+        }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10111d">
+<title>Nameforge — Random Name Generator</title>
+<style>
+:root{color-scheme:dark;--bg:#10111d;--panel:#191b2b;--line:#30334b;--muted:#a7a9bf;--white:#f8f7ff;--pink:#ff5ca8;--cyan:#61e7e2;--gold:#ffc76a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#39305d 0,transparent 48%),var(--bg);color:var(--white);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:grid;place-items:center;padding:24px}
+main{width:min(100%,760px)}.brand{display:flex;align-items:center;justify-content:center;gap:10px;color:#d8d4f1;font-size:.83rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}.brand-mark{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--pink),#9b75ff);display:grid;place-items:center;color:#fff;letter-spacing:0;font-size:17px;box-shadow:0 0 28px #ff5ca844}
+h1{text-align:center;font-size:clamp(2.5rem,8vw,5rem);line-height:1.02;letter-spacing:-.065em;margin:23px 0 12px}h1 span{background:linear-gradient(100deg,var(--pink),#bd8cff 55%,var(--cyan));background-clip:text;color:transparent}.intro{text-align:center;color:var(--muted);margin:0 auto 34px;max-width:500px}
+.panel{border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#202238ee,#171927ee);box-shadow:0 24px 80px #0005;padding:clamp(20px,5vw,38px)}.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-bottom:25px}.chip{border:1px solid var(--line);background:#141625;color:#c6c8d9;padding:9px 15px;border-radius:999px;font:inherit;font-size:.88rem;cursor:pointer;transition:.2s}.chip:hover{border-color:#686a88;color:#fff}.chip.active{background:#38243f;border-color:#a64e84;color:#ffd4e8;box-shadow:inset 0 0 0 1px #a64e8440}
+.result-wrap{min-height:170px;border:1px solid #393b56;border-radius:18px;background:radial-gradient(ellipse at 50% 0,#39325470,transparent 70%),#121421;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;position:relative;overflow:hidden}.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.2em;color:var(--cyan);font-weight:800;margin-bottom:10px}.result{font-size:clamp(2rem,8vw,4.25rem);font-weight:850;letter-spacing:-.055em;line-height:1.1;overflow-wrap:anywhere;text-shadow:0 6px 30px #bd8cff30;transition:transform .18s,opacity .18s}.result.pop{transform:scale(.96);opacity:.35}.subtitle{font-size:.83rem;color:var(--muted);margin-top:12px}.actions{display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap}.button{border:0;border-radius:13px;padding:13px 21px;font:inherit;font-weight:800;cursor:pointer;transition:transform .15s,filter .15s}.button:hover{filter:brightness(1.1);transform:translateY(-2px)}.button:active{transform:translateY(0)}.generate{color:#19111f;background:linear-gradient(100deg,#ff72b2,#c795ff 60%,#82eee3);min-width:190px;box-shadow:0 8px 28px #c776d333}.copy{color:#eeedf7;background:#292b40;border:1px solid #3c3f59}.hint{text-align:center;color:#777b96;font-size:.78rem;margin:17px 0 0}.stats{display:flex;justify-content:center;gap:7px;align-items:center;margin:26px 0 0;color:#9a9cb3;font-size:.8rem}.dot{width:6px;height:6px;background:var(--gold);border-radius:50%;box-shadow:0 0 9px var(--gold)}footer{text-align:center;color:#6e7189;font-size:.75rem;margin-top:21px}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#292b40;border:1px solid #494b66;padding:10px 16px;border-radius:12px;color:#fff;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:480px){body{padding:18px}.panel{border-radius:19px}.controls{gap:7px}.chip{padding:8px 12px}.result-wrap{min-height:155px}.generate{flex:1}}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="brand-mark">✦</span> Nameforge</div>
+  <h1>Make a name<br><span>worth remembering.</span></h1>
+  <p class="intro">Tap generate and discover a fresh handle, hero name, gamer tag, or just something gloriously cool.</p>
+  <section class="panel" aria-label="Random name generator">
+    <div class="controls" role="group" aria-label="Name style">
+      <button class="chip active" data-style="all" aria-pressed="true">✦ Surprise me</button>
+      <button class="chip" data-style="fantasy" aria-pressed="false">⚔ Fantasy</button>
+      <button class="chip" data-style="scifi" aria-pressed="false">⌁ Sci-fi</button>
+      <button class="chip" data-style="gamer" aria-pressed="false">◈ Gamer</button>
+      <button class="chip" data-style="mystic" aria-pressed="false">☾ Mystic</button>
+    </div>
+    <div class="result-wrap" aria-live="polite">
+      <div class="eyebrow">Your next name</div>
+      <div class="result" id="result">Ready when you are</div>
+      <div class="subtitle" id="subtitle">A whole new name is one tap away.</div>
+    </div>
+    <div class="actions">
+      <button class="button generate" id="generate">✦ &nbsp; Generate</button>
+      <button class="button copy" id="copy" title="Copy name to clipboard">▢ &nbsp; Copy</button>
+    </div>
+    <p class="hint">Made fresh on your device · no account · works offline</p>
+  </section>
+  <div class="stats"><span class="dot"></span><span id="count">0 names generated this visit</span></div>
+  <footer>Names are generated locally in your browser. Tap again to roll a new one.</footer>
+</main>
+<div class="toast" id="toast" role="status">Copied!</div>
+<script>
+(function(){
+'use strict';
+const sets={
+ fantasy:{a:['Ael','Aer','Ari','Ash','Astra','Bryn','Cael','Cindra','Dara','Drake','Eira','Eld','Elow','Ember','Fael','Fen','Fiora','Galen','Gwy','Iria','Isol','Kael','Kira','Lira','Lorien','Luna','Lyra','Mael','Mira','Neri','Nyx','Orin','Phae','Riven','Rowan','Sael','Seren','Syl','Tarin','Thal','Vael','Vesper','Wren','Yara','Zara'],b:['blade','bloom','borne','brand','breaker','crest','dancer','dawn','dream','drift','fall','fang','fire','flame','forge','frost','glade','heart','keeper','light','mane','moon','more','peak','quill','rider','root','shade','singer','song','spark','spell','stone','storm','stride','thorn','vale','walker','ward','whisper','wind','wing']},
+ scifi:{a:['Aeon','Aero','Astra','Axel','Coda','Cyra','Dax','Echo','Eon','Evren','Flux','Helio','Ion','Juno','Kaida','Kairo','Kestrel','Kova','Lazer','Lyric','Mako','Mira','Neo','Nexa','Nova','Nyro','Orion','Pax','Pixel','Quasar','Rhea','Riven','Rune','Sable','Sora','Talon','Tavi','Vega','Vex','Vira','Xeno','Yuki','Zeno','Zora'],b:['-7','-9','Arc','Byte','Core','Drift','Echo','EX','Fable','Glitch','Grid','Halo','Hex','Hyper','Link','Loop','Mode','Nexus','Node','Nova','Orbit','Phase','Pulse','Prime','Protocol','Quest','Rift','Signal','Spark','Static','Vector','Void','Wave','Zero']},
+ gamer:{a:['Blaze','Cipher','Clutch','Cosmic','Crimson','Dagger','Deadly','Echo','Feral','Frost','Ghost','Golden','Hollow','Hyper','Iron','Lucky','Midnight','Neon','Night','Phantom','Rapid','Rogue','Savage','Shadow','Silent','Solar','Storm','Toxic','Turbo','Vivid','Void','Wild','Zero'],b:['Ace','Arrow','Bandit','Bolt','Crow','Drifter','Fang','Flick','Fox','Fury','Ghost','Hawk','Havoc','Hunter','Jinx','Knight','Legend','Mamba','Monarch','Ninja','Outlaw','Raptor','Reaper','Rival','Runner','Sentinel','Sniper','Specter','Striker','Viper','Wolf']},
+ mystic:{a:['Aether','Amara','Anwen','Asha','Astrid','Aurelia','Calista','Celeste','Cirrus','Elara','Elysia','Esme','Faye','Ione','Isla','Juniper','Lumi','Marisol','Maven','Nimue','Opal','Peregrine','Reverie','Saffron','Selene','Solstice','Sonnet','Tempest','Theia','Vesper','Willow','Zephyr'],b:['and Ash','Bluebell','Cloudsong','Dewdrop','Dreamweaver','Everglow','Faraway','Featherlight','Firefly','Frostpetal','Glow','Golden Hour','Moonflower','Mothwing','Nightbloom','Northstar','Silverleaf','Softspell','Starling','Stardust','Sunhush','Wildheart','Wilder']}
+};
+const prefixes=['Aero','Amber','Arctic','Astral','Black','Bright','Cloud','Copper','Crimson','Dusk','Electric','Ever','Fable','Fire','Frost','Golden','Hollow','Indigo','Ivory','Jade','Lucky','Midnight','Neon','Night','Nova','Obsidian','Opal','Pixel','Quiet','Radiant','Rapid','River','Solar','Star','Storm','Velvet','Wild','Winter'];
+const cores=['arrow','atlas','banshee','beacon','comet','crow','current','dragon','echo','falcon','feather','fox','griffin','harbor','heron','horizon','lantern','lynx','meteor','monarch','nebula','orbit','owl','phoenix','raven','ripple','saber','sparrow','tiger','voyager','wolf','wren'];
+const endings=['',' ','','_','-'];let style='all',generated=0,last='';
+const result=document.getElementById('result'),subtitle=document.getElementById('subtitle'),count=document.getElementById('count'),toast=document.getElementById('toast');
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function makeName(){let name,type;
+ if(style==='all'){
+  const roll=Math.random();
+  if(roll<.40){type=pick(Object.keys(sets));name=pick(sets[type].a)+' '+pick(sets[type].b)}
+  else if(roll<.76){name=pick(prefixes)+pick(endings)+pick(cores);type='all'}
+  else {name=pick(cores)+pick(['','X','Prime','Zero','_HQ','TV','.exe','99']);type='all'}
+ }else{const s=sets[style];name=pick(s.a)+' '+pick(s.b);type=style}
+ if(name===last)return makeName();last=name;return {name,type};
+}
+function generate(){const item=makeName();generated++;result.classList.add('pop');setTimeout(()=>{result.textContent=item.name;result.classList.remove('pop')},90);const labels={fantasy:'A name from another realm.',scifi:'A signal from the future.',gamer:'Ready for the leaderboard.',mystic:'A little mystery, just for you.',all:'Freshly forged. Unmistakably yours.'};subtitle.textContent=labels[item.type]||labels.all;count.textContent=generated+' name'+(generated===1?'':'s')+' generated this visit';}
+document.getElementById('generate').addEventListener('click',generate);
+document.querySelectorAll('.chip').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')});button.classList.add('active');button.setAttribute('aria-pressed','true');style=button.dataset.style;generate()}));
+document.getElementById('copy').addEventListener('click',async()=>{if(!last){generate()}try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(last)}else{const ta=document.createElement('textarea');ta.value=last;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}toast.textContent='Copied: '+last;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1600)}catch(e){toast.textContent='Select and copy: '+last;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200)}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();generate()}});
+})();
+</script>
+</body>
+</html>
