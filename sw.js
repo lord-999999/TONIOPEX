@@ -51,6 +51,7 @@ const FILES_TO_CACHE = [
           games + singleplayer + 'GTA_6.html',
           games + singleplayer + 'Html5_tictactoe.html',
           games + singleplayer + 'Spooky%20Scary%20Halloween%20Game',
+          games + singleplayer + 'Stick_Fiesta.html',
           games + singleplayer + 'three.min.js',
       // offline games category
 
