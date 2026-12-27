@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Swarm Arena</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%A0%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #070a14;
+    --panel: #0e1326;
+    --panel-2: #141b36;
+    --line: rgba(255,255,255,0.08);
+    --text: #eef1fb;
+    --dim: #8891b3;
+    --cyan: #4df3ff;
+    --magenta: #ff3df0;
+    --amber: #ffd23d;
+    --danger: #ff5c6c;
+    --good: #5bff9a;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--text);
+    -webkit-user-select: none; user-select: none;
+    touch-action: none;
+  }
+  h1, .brand, .big-btn { font-family: "Orbitron", sans-serif; }
+
+  canvas#gameCanvas { position: fixed; inset: 0; display: block; background: var(--bg); }
+
+  /* ---------- Start screen ---------- */
+  #startScreen {
+    position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+    background:
+      radial-gradient(600px 420px at 20% 10%, rgba(77,243,255,0.10), transparent 70%),
+      radial-gradient(600px 420px at 85% 90%, rgba(255,61,240,0.10), transparent 70%),
+      var(--bg);
+    overflow-y: auto;
+  }
+  .card {
+    width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; padding: 1.75rem 1.5rem; box-shadow: 0 30px 70px -30px rgba(0,0,0,0.7);
+  }
+  .brand { font-size: 1.7rem; margin: 0; letter-spacing: 0.03em;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tag { margin: 0.35rem 0 1.5rem; color: var(--dim); font-size: 0.88rem; }
+
+  label.lbl { display: block; font-size: 0.78rem; color: var(--dim); margin: 0.9rem 0 0.35rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  input.text-in {
+    width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 9px;
+    padding: 0.65rem 0.8rem; color: var(--text); font-size: 0.95rem; letter-spacing: 0.02em;
+  }
+  input.text-in:focus-visible { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(77,243,255,0.18); }
+
+  .swatches { display: flex; gap: 0.5rem; margin-top: 0.4rem; flex-wrap: wrap; }
+  .swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .swatch.is-active { border-color: #fff; transform: scale(1.1); }
+
+  .mode-tabs { display: flex; gap: 0.4rem; margin-top: 1.1rem; background: var(--bg); padding: 0.3rem; border-radius: 10px; }
+  .mode-tab { flex: 1; background: none; border: none; color: var(--dim); font-weight: 700; padding: 0.55rem 0; border-radius: 7px; font-size: 0.85rem; }
+  .mode-tab.is-active { background: var(--panel-2); color: var(--text); }
+
+  .big-btn {
+    width: 100%; margin-top: 1.1rem; border: none; border-radius: 10px; padding: 0.85rem; font-size: 0.95rem;
+    font-weight: 700; letter-spacing: 0.03em; cursor: pointer; color: #061018;
+    background: linear-gradient(90deg, var(--cyan), var(--good));
+  }
+  .big-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .ghost-btn {
+    width: 100%; margin-top: 0.6rem; border: 1px solid var(--line); background: transparent; color: var(--dim);
+    border-radius: 10px; padding: 0.7rem; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  }
+  .ghost-btn:hover { color: var(--text); border-color: var(--dim); }
+  .row-or { text-align: center; color: var(--dim); font-size: 0.75rem; margin: 0.9rem 0 0.3rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .err-note { color: var(--danger); font-size: 0.83rem; margin-top: 0.6rem; min-height: 1em; }
+  .hint-note { color: var(--dim); font-size: 0.78rem; margin-top: 0.8rem; line-height: 1.5; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+  .hud-top-left { position: absolute; top: 0.9rem; left: 0.9rem; pointer-events: auto; display: flex; align-items: center; gap: 0.5rem; }
+  #leaveBtn {
+    background: rgba(14,19,38,0.85); border: 1px solid var(--line); color: var(--dim); border-radius: 9px;
+    padding: 0.45rem 0.7rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; backdrop-filter: blur(6px);
+  }
+  #leaveBtn:hover { color: var(--text); }
+  #roomBadge {
+    background: rgba(14,19,38,0.85); border: 1px solid var(--line); border-radius: 9px; padding: 0.45rem 0.7rem;
+    font-size: 0.8rem; color: var(--cyan); font-weight: 700; letter-spacing: 0.05em; backdrop-filter: blur(6px);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  #copyCodeBtn { background: none; border: none; color: var(--dim); cursor: pointer; font-size: 0.78rem; text-decoration: underline; }
+
+  .hud-mass {
+    position: absolute; left: 0.9rem; bottom: 0.9rem; pointer-events: none;
+    background: rgba(14,19,38,0.75); border: 1px solid var(--line); border-radius: 10px;
+    padding: 0.5rem 0.85rem; font-family: "Orbitron", sans-serif; backdrop-filter: blur(6px);
+  }
+  .hud-mass .num { font-size: 1.3rem; color: var(--amber); }
+  .hud-mass .lbl2 { font-size: 0.65rem; color: var(--dim); letter-spacing: 0.08em; }
+
+  #leaderboard {
+    position: absolute; top: 0.9rem; right: 0.9rem; width: 165px; pointer-events: none;
+    background: rgba(14,19,38,0.75); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.7rem;
+    backdrop-filter: blur(6px);
+  }
+  #leaderboard h3 { margin: 0 0 0.4rem; font-size: 0.68rem; color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+  #leaderboard ol { margin: 0; padding: 0 0 0 1.1rem; font-size: 0.78rem; }
+  #leaderboard li { margin-bottom: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #leaderboard li.me { color: var(--cyan); font-weight: 700; }
+
+  #minimapWrap {
+    position: absolute; right: 0.9rem; bottom: 0.9rem; pointer-events: none;
+    background: rgba(14,19,38,0.75); border: 1px solid var(--line); border-radius: 10px; padding: 6px;
+    backdrop-filter: blur(6px);
+  }
+  #minimap { display: block; width: 110px; height: 110px; border-radius: 6px; }
+
+  #toast {
+    position: absolute; top: 18%; left: 50%; transform: translate(-50%, -8px); pointer-events: none;
+    background: rgba(14,19,38,0.9); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 1.1rem;
+    font-weight: 700; font-size: 0.95rem; opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease;
+    backdrop-filter: blur(6px); text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  #rotateHint {
+    position: fixed; inset: 0; z-index: 30; background: rgba(5,7,16,0.92); display: none;
+    align-items: center; justify-content: center; text-align: center; padding: 2rem; backdrop-filter: blur(4px);
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    #rotateHint.active { display: flex; }
+  }
+  #rotateHint p { max-width: 260px; color: var(--dim); font-size: 0.95rem; line-height: 1.6; }
+  #rotateHint .emoji { font-size: 2.4rem; margin-bottom: 0.8rem; display: block; }
+</style>
+</head>
+<body>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ================= START SCREEN ================= -->
+  <div id="startScreen">
+    <div class="card">
+      <p class="brand">SWARM ARENA</p>
+      <p class="tag">Eat the dots. Eat the small. Dodge the big. Biggest blob wins.</p>
+
+      <label class="lbl">Your name</label>
+      <input id="nameInput" class="text-in" maxlength="16" placeholder="Blob" />
+
+      <label class="lbl">Color</label>
+      <div class="swatches" id="swatches"></div>
+
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab is-active" data-mode="solo">Solo vs Bots</button>
+        <button type="button" class="mode-tab" data-mode="online">Online with Friends</button>
+      </div>
+
+      <!-- Solo panel -->
+      <div id="soloPanel">
+        <button id="playSoloBtn" type="button" class="big-btn">Play Solo</button>
+      </div>
+
+      <!-- Online panel -->
+      <div id="onlinePanel" hidden>
+        <button id="createRoomBtn" type="button" class="big-btn">Create Room</button>
+        <p class="row-or">or join one</p>
+        <input id="joinCodeInput" class="text-in" maxlength="5" placeholder="ROOM CODE" style="text-transform:uppercase; text-align:center; letter-spacing:0.25em; font-weight:700;" />
+        <button id="joinRoomBtn" type="button" class="ghost-btn">Join Room</button>
+      </div>
+
+      <p id="startError" class="err-note"></p>
+      <p class="hint-note">Mouse or finger steers your blob toward the pointer. Bigger blobs move slower — use that.</p>
+    </div>
+  </div>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" hidden>
+    <div class="hud-top-left">
+      <button id="leaveBtn" type="button">← Menu</button>
+      <div id="roomBadge" hidden>
+        <span id="roomCodeText"></span>
+        <button id="copyCodeBtn" type="button">copy</button>
+        <span id="playerCountText"></span>
+      </div>
+    </div>
+
+    <div class="hud-mass">
+      <div class="num" id="massText">20</div>
+      <div class="lbl2">MASS</div>
+    </div>
+
+    <div id="leaderboard">
+      <h3>Leaderboard</h3>
+      <ol id="leaderboardList"></ol>
+    </div>
+
+    <div id="minimapWrap"><canvas id="minimap" width="110" height="110"></canvas></div>
+
+    <div id="toast"></div>
+  </div>
+
+  <div id="rotateHint">
+    <div>
+      <span class="emoji">📱↻</span>
+      <p>Rotate your device to landscape for the best view of the arena.</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, getDoc, deleteDoc, collection, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+
+    // ============================================================
+    // Reusing the same Firebase project as The Commons.
+    // New stuff needed in the Firebase console for this to work:
+    //   1) Authentication -> Sign-in method -> enable "Anonymous"
+    //   2) Firestore -> Rules -> add the arena_rooms rule (see chat)
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDilQNezZbvO8EErbHULaxTAxHWLvj-ycs",
+      authDomain: "the-commons-2d54a.firebaseapp.com",
+      projectId: "the-commons-2d54a",
+      storageBucket: "the-commons-2d54a.firebasestorage.app",
+      messagingSenderId: "631140497420",
+      appId: "1:631140497420:web:a8b3f0b37c17a936f39629",
+      measurementId: "G-PBJ5MMF5G1"
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // ============================================================
+    // Tunable game constants — adjust these to change the feel.
+    // ============================================================
+    const WORLD_W = 6000, WORLD_H = 6000;     // size of the arena
+    const FOOD_MAX = 260;                      // pellets on screen at once (solo + local food in online)
+    const FOOD_RADIUS = 5;
+    const BOT_COUNT = 10;                      // solo-mode bots
+    const START_MASS = 20;
+    const EAT_RATIO = 1.15;                    // must be this much bigger to eat another blob
+    const GROWTH_SHARE = 0.75;                 // fraction of a victim's mass you gain
+    const PUSH_INTERVAL_MS = 130;              // how often we write our state to Firestore (online)
+    const STALE_MS = 6000;                     // drop a remote player if no update for this long
+
+    function massToRadius(m) { return 7 + Math.sqrt(m) * 4; }
+    function speedForMass(m) { return Math.max(55, 235 - Math.sqrt(m) * 9); }
+    function rand(a, b) { return Math.random() * (b - a) + a; }
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function dist(ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); }
+
+    const COLORS = ["#ff3df0", "#4df3ff", "#ffd23d", "#5bff7a", "#ff6161", "#b36bff", "#ff9f4d", "#36e0c7"];
+
+    // ---------------- DOM refs ----------------
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const minimap = document.getElementById("minimap");
+    const mctx = minimap.getContext("2d");
+
+    const startScreen = document.getElementById("startScreen");
+    const hud = document.getElementById("hud");
+    const nameInput = document.getElementById("nameInput");
+    const swatchesEl = document.getElementById("swatches");
+    const modeTabs = document.querySelectorAll(".mode-tab");
+    const soloPanel = document.getElementById("soloPanel");
+    const onlinePanel = document.getElementById("onlinePanel");
+    const playSoloBtn = document.getElementById("playSoloBtn");
+    const createRoomBtn = document.getElementById("createRoomBtn");
+    const joinRoomBtn = document.getElementById("joinRoomBtn");
+    const joinCodeInput = document.getElementById("joinCodeInput");
+    const startError = document.getElementById("startError");
+    const leaveBtn = document.getElementById("leaveBtn");
+    const roomBadge = document.getElementById("roomBadge");
+    const roomCodeText = document.getElementById("roomCodeText");
+    const copyCodeBtn = document.getElementById("copyCodeBtn");
+    const playerCountText = document.getElementById("playerCountText");
+    const massText = document.getElementById("massText");
+    const leaderboardList = document.getElementById("leaderboardList");
+    const toastEl = document.getElementById("toast");
+    const rotateHint = document.getElementById("rotateHint");
+
+    // ---------------- Color swatch picker ----------------
+    let chosenColor = COLORS[Math.floor(Math.random() * COLORS.length)];
+    COLORS.forEach((c) => {
+      const s = document.createElement("button");
+      s.type = "button";
+      s.className = "swatch" + (c === chosenColor ? " is-active" : "");
+      s.style.background = c;
+      s.addEventListener("click", () => {
+        chosenColor = c;
+        swatchesEl.querySelectorAll(".swatch").forEach((el) => el.classList.remove("is-active"));
+        s.classList.add("is-active");
+      });
+      swatchesEl.appendChild(s);
+    });
+
+    // ---------------- Mode tabs ----------------
+    let chosenMode = "solo";
+    modeTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        chosenMode = tab.dataset.mode;
+        modeTabs.forEach((t) => t.classList.toggle("is-active", t === tab));
+        soloPanel.hidden = chosenMode !== "solo";
+        onlinePanel.hidden = chosenMode !== "online";
+        startError.textContent = "";
+      });
+    });
+
+    function checkRotateHint() { rotateHint.classList.toggle("active", window.innerWidth < 760 && window.innerHeight > window.innerWidth); }
+    window.addEventListener("resize", checkRotateHint);
+    checkRotateHint();
+
+    // ---------------- Canvas sizing ----------------
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    // ---------------- Pointer input (mouse + touch unified) ----------------
+    const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    window.addEventListener("pointermove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; });
+    window.addEventListener("pointerdown", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; });
+
+    // ================================================================
+    // Game state
+    // ================================================================
+    let mode = null;            // 'solo' | 'online'
+    let running = false;
+    let roomCode = null;
+    let uid = null;
+    let isHost = false;
+
+    let player = null;          // { x, y, mass, color, name }
+    let bots = [];
+    let food = [];
+    let remotePlayers = new Map(); // uid -> { x, y, mass, color, name, updatedAt }
+
+    let camera = { x: 0, y: 0, zoom: 1 };
+    let unsubPlayers = null;
+    let lastPushAt = 0;
+    let lastFrameTime = 0;
+
+    function spawnFood() {
+      food.push({
+        x: rand(40, WORLD_W - 40), y: rand(40, WORLD_H - 40),
+        color: COLORS[Math.floor(Math.random() * COLORS.length)]
+      });
+    }
+    function fillFood() { food = []; for (let i = 0; i < FOOD_MAX; i++) spawnFood(); }
+
+    function spawnBot() {
+      return {
+        x: rand(100, WORLD_W - 100), y: rand(100, WORLD_H - 100),
+        mass: rand(14, 32),
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        name: "Bot" + Math.floor(rand(10, 99)),
+        wanderAngle: rand(0, Math.PI * 2),
+        respawnAt: 0
+      };
+    }
+    function fillBots() { bots = []; for (let i = 0; i < BOT_COUNT; i++) bots.push(spawnBot()); }
+
+    function showToast(msg, ms = 1800) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), ms);
+    }
+
+    function randomRoomSpawn() { return { x: rand(300, WORLD_W - 300), y: rand(300, WORLD_H - 300) }; }
+
+    function resetPlayer() {
+      const p = randomRoomSpawn();
+      player = { x: p.x, y: p.y, mass: START_MASS, color: chosenColor, name: nameInput.value.trim() || "Blob" + Math.floor(rand(100, 999)) };
+    }
+
+    // ================================================================
+    // Starting / leaving a game
+    // ================================================================
+    async function startSolo() {
+      mode = "solo"; roomCode = null;
+      resetPlayer();
+      fillFood();
+      fillBots();
+      enterGameUI();
+      running = true;
+      lastFrameTime = performance.now();
+      requestAnimationFrame(loop);
+    }
+
+    function genCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let s = "";
+      for (let i = 0; i < 5; i++) s += chars[Math.floor(Math.random() * chars.length)];
+      return s;
+    }
+
+    async function ensureSignedIn() {
+      if (auth.currentUser) { uid = auth.currentUser.uid; return; }
+      const cred = await signInAnonymously(auth);
+      uid = cred.user.uid;
+    }
+
+    async function startOnline(createNew, codeInput) {
+      startError.textContent = "";
+      try {
+        await ensureSignedIn();
+        if (createNew) {
+          roomCode = genCode();
+          await setDoc(doc(db, "arena_rooms", roomCode), { createdAt: serverTimestamp() });
+          isHost = true;
+        } else {
+          const code = (codeInput || "").trim().toUpperCase();
+          if (!code) { startError.textContent = "Enter a room code."; return; }
+          const roomRef = doc(db, "arena_rooms", code);
+          const snap = await getDoc(roomRef);
+          if (!snap.exists()) { startError.textContent = "Room not found. Check the code."; return; }
+          roomCode = code;
+          isHost = false;
+        }
+
+        mode = "online";
+        resetPlayer();
+        fillFood();
+        remotePlayers.clear();
+
+        const playersCol = collection(db, "arena_rooms", roomCode, "players");
+        unsubPlayers = onSnapshot(playersCol, (snap) => {
+          snap.docChanges().forEach((change) => {
+            const id = change.doc.id;
+            if (id === uid) return;
+            if (change.type === "removed") { remotePlayers.delete(id); return; }
+            remotePlayers.set(id, change.doc.data());
+          });
+          playerCountText.textContent = "· " + (remotePlayers.size + 1) + " playing";
+        });
+
+        roomBadge.hidden = false;
+        roomCodeText.textContent = roomCode;
+        enterGameUI();
+        running = true;
+        lastFrameTime = performance.now();
+        requestAnimationFrame(loop);
+      } catch (err) {
+        console.error(err);
+        startError.textContent = "Couldn't connect. Check your internet and try again.";
+      }
+    }
+
+    async function leaveGame() {
+      running = false;
+      if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
+      if (mode === "online" && uid && roomCode) {
+        try { await deleteDoc(doc(db, "arena_rooms", roomCode, "players", uid)); } catch (e) {}
+      }
+      remotePlayers.clear();
+      roomBadge.hidden = true;
+      hud.hidden = true;
+      startScreen.style.display = "flex";
+      mode = null; roomCode = null;
+    }
+
+    function enterGameUI() { startScreen.style.display = "none"; hud.hidden = false; }
+
+    window.addEventListener("beforeunload", () => {
+      if (mode === "online" && uid && roomCode) {
+        try { deleteDoc(doc(db, "arena_rooms", roomCode, "players", uid)); } catch (e) {}
+      }
+    });
+
+    playSoloBtn.addEventListener("click", startSolo);
+    createRoomBtn.addEventListener("click", () => startOnline(true, null));
+    joinRoomBtn.addEventListener("click", () => startOnline(false, joinCodeInput.value));
+    leaveBtn.addEventListener("click", leaveGame);
+    copyCodeBtn.addEventListener("click", () => {
+      if (!roomCode) return;
+      navigator.clipboard?.writeText(roomCode).then(() => showToast("Room code copied!", 1200));
+    });
+
+    // ================================================================
+    // Update loop
+    // ================================================================
+    function steerPlayer(dt) {
+      const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+      let dx = pointer.x - cx, dy = pointer.y - cy;
+      const d = Math.hypot(dx, dy);
+      if (d < 4) return;
+      dx /= d; dy /= d;
+      const speed = speedForMass(player.mass);
+      const pull = clamp(d / 180, 0.15, 1); // gentle near center, full speed once pointer is further out
+      player.x = clamp(player.x + dx * speed * pull * dt, 0, WORLD_W);
+      player.y = clamp(player.y + dy * speed * pull * dt, 0, WORLD_H);
+    }
+
+    function updateBots(dt) {
+      const now = performance.now();
+      for (const b of bots) {
+        if (b.respawnAt) {
+          if (now < b.respawnAt) continue;
+          const fresh = spawnBot();
+          Object.assign(b, fresh, { respawnAt: 0 });
+          continue;
+        }
+        // find nearest food
+        let target = null, bestD = Infinity;
+        for (const f of food) {
+          const d = dist(b.x, b.y, f.x, f.y);
+          if (d < bestD) { bestD = d; target = f; }
+        }
+        let dx = 0, dy = 0;
+        if (target && bestD < 650) {
+          dx = target.x - b.x; dy = target.y - b.y;
+        } else {
+          // wander
+          b.wanderAngle += rand(-0.3, 0.3);
+          dx = Math.cos(b.wanderAngle); dy = Math.sin(b.wanderAngle);
+        }
+        // react to player
+        const dToPlayer = dist(b.x, b.y, player.x, player.y);
+        if (dToPlayer < 400) {
+          if (b.mass > player.mass * EAT_RATIO) { dx = player.x - b.x; dy = player.y - b.y; }
+          else if (player.mass > b.mass * EAT_RATIO) { dx = b.x - player.x; dy = b.y - player.y; }
+        }
+        const d = Math.hypot(dx, dy) || 1;
+        dx /= d; dy /= d;
+        const speed = speedForMass(b.mass) * 0.85;
+        b.x = clamp(b.x + dx * speed * dt, 0, WORLD_W);
+        b.y = clamp(b.y + dy * speed * dt, 0, WORLD_H);
+      }
+    }
+
+    function updateFood() {
+      if (food.length < FOOD_MAX && Math.random() < 0.4) spawnFood();
+      const pr = massToRadius(player.mass);
+      for (let i = food.length - 1; i >= 0; i--) {
+        if (dist(player.x, player.y, food[i].x, food[i].y) < pr) {
+          food.splice(i, 1);
+          player.mass += 1;
+        }
+      }
+    }
+
+    function tryEat(a, b) { // can a eat b?
+      if (a.mass < b.mass * EAT_RATIO) return false;
+      const ra = massToRadius(a.mass), rb = massToRadius(b.mass);
+      return dist(a.x, a.y, b.x, b.y) < ra - rb * 0.5;
+    }
+
+    function updateSoloEating() {
+      for (const b of bots) {
+        if (b.respawnAt) continue;
+        if (tryEat(player, b)) {
+          player.mass += b.mass * GROWTH_SHARE;
+          showToast("Devoured " + b.name + "!", 1000);
+          b.respawnAt = performance.now() + 1500;
+        } else if (tryEat(b, player)) {
+          showToast("Eaten by " + b.name + "! Respawning…", 1600);
+          resetPlayer();
+          return;
+        }
+      }
+      // bots vs bots
+      for (const b1 of bots) {
+        if (b1.respawnAt) continue;
+        for (const b2 of bots) {
+          if (b1 === b2 || b2.respawnAt) continue;
+          if (tryEat(b1, b2)) { b1.mass += b2.mass * GROWTH_SHARE; b2.respawnAt = performance.now() + 1500; }
+        }
+      }
+    }
+
+    function updateOnlineEating() {
+      for (const [id, rp] of remotePlayers) {
+        if (tryEat(player, rp)) {
+          player.mass += rp.mass * GROWTH_SHARE;
+          showToast("Devoured " + (rp.name || "a blob") + "!", 1000);
+        } else if (tryEat(rp, player)) {
+          showToast("Eaten by " + (rp.name || "someone") + "! Respawning…", 1600);
+          resetPlayer();
+          return;
+        }
+      }
+    }
+
+    function pushOnlineState(now) {
+      if (mode !== "online" || !uid || !roomCode) return;
+      if (now - lastPushAt < PUSH_INTERVAL_MS) return;
+      lastPushAt = now;
+      setDoc(doc(db, "arena_rooms", roomCode, "players", uid), {
+        x: player.x, y: player.y, mass: player.mass, color: player.color, name: player.name,
+        updatedAt: serverTimestamp()
+      }, { merge: true }).catch(() => {});
+    }
+
+    function pruneStaleRemotes() {
+      // Firestore serverTimestamp can be null briefly right after write; only prune once it's a real value.
+      const now = Date.now();
+      for (const [id, rp] of remotePlayers) {
+        const t = rp.updatedAt && rp.updatedAt.toMillis ? rp.updatedAt.toMillis() : now;
+        if (now - t > STALE_MS) remotePlayers.delete(id);
+      }
+    }
+
+    // ================================================================
+    // Rendering
+    // ================================================================
+    function updateCamera(dt) {
+      const targetZoom = clamp(1.25 - massToRadius(player.mass) / 300, 0.42, 1.25);
+      camera.x = lerp(camera.x, player.x, Math.min(1, dt * 6));
+      camera.y = lerp(camera.y, player.y, Math.min(1, dt * 6));
+      camera.zoom = lerp(camera.zoom, targetZoom, Math.min(1, dt * 4));
+    }
+
+    function worldToScreen(x, y) {
+      const w = window.innerWidth, h = window.innerHeight;
+      return { x: (x - camera.x) * camera.zoom + w / 2, y: (y - camera.y) * camera.zoom + h / 2 };
+    }
+
+    function drawBlob(x, y, mass, color, name, isMe) {
+      const s = worldToScreen(x, y);
+      const r = massToRadius(mass) * camera.zoom;
+      if (s.x < -r || s.x > window.innerWidth + r || s.y < -r || s.y > window.innerHeight + r) return;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = isMe ? 3 : 2;
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.stroke();
+      if (r > 14) {
+        ctx.fillStyle = "rgba(0,0,0,0.55)";
+        ctx.font = "600 " + clamp(r * 0.32, 10, 20) + "px Inter, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(name, s.x, s.y);
+      }
+    }
+
+    function render() {
+      const w = window.innerWidth, h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      // grid background
+      ctx.strokeStyle = "rgba(255,255,255,0.045)";
+      ctx.lineWidth = 1;
+      const grid = 140 * camera.zoom;
+      const offX = ((w / 2 - camera.x * camera.zoom) % grid + grid) % grid;
+      const offY = ((h / 2 - camera.y * camera.zoom) % grid + grid) % grid;
+      for (let x = offX; x < w; x += grid) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = offY; y < h; y += grid) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      // world border
+      const tl = worldToScreen(0, 0), br = worldToScreen(WORLD_W, WORLD_H);
+      ctx.strokeStyle = "rgba(77,243,255,0.35)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+
+      // food
+      for (const f of food) {
+        const s = worldToScreen(f.x, f.y);
+        if (s.x < -10 || s.x > w + 10 || s.y < -10 || s.y > h + 10) continue;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, FOOD_RADIUS * camera.zoom, 0, Math.PI * 2);
+        ctx.fillStyle = f.color;
+        ctx.fill();
+      }
+
+      if (mode === "solo") for (const b of bots) { if (!b.respawnAt) drawBlob(b.x, b.y, b.mass, b.color, b.name, false); }
+      if (mode === "online") for (const [id, rp] of remotePlayers) drawBlob(rp.x, rp.y, rp.mass, rp.color, rp.name || "Blob", false);
+      drawBlob(player.x, player.y, player.mass, player.color, player.name, true);
+
+      renderMinimap();
+    }
+
+    function renderMinimap() {
+      mctx.clearRect(0, 0, 110, 110);
+      mctx.fillStyle = "rgba(255,255,255,0.05)";
+      mctx.fillRect(0, 0, 110, 110);
+      const sx = 110 / WORLD_W, sy = 110 / WORLD_H;
+      if (mode === "solo") for (const b of bots) { if (!b.respawnAt) { mctx.fillStyle = b.color; mctx.beginPath(); mctx.arc(b.x * sx, b.y * sy, 2, 0, 7); mctx.fill(); } }
+      if (mode === "online") for (const [id, rp] of remotePlayers) { mctx.fillStyle = rp.color || "#fff"; mctx.beginPath(); mctx.arc(rp.x * sx, rp.y * sy, 2, 0, 7); mctx.fill(); }
+      mctx.fillStyle = player.color;
+      mctx.beginPath(); mctx.arc(player.x * sx, player.y * sy, 3, 0, 7); mctx.fill();
+    }
+
+    function renderLeaderboard() {
+      const all = [{ name: player.name, mass: player.mass, me: true }];
+      if (mode === "solo") for (const b of bots) if (!b.respawnAt) all.push({ name: b.name, mass: b.mass, me: false });
+      if (mode === "online") for (const [id, rp] of remotePlayers) all.push({ name: rp.name || "Blob", mass: rp.mass, me: false });
+      all.sort((a, b2) => b2.mass - a.mass);
+      leaderboardList.innerHTML = "";
+      all.slice(0, 5).forEach((e) => {
+        const li = document.createElement("li");
+        if (e.me) li.className = "me";
+        li.textContent = e.name + " — " + Math.round(e.mass);
+        leaderboardList.appendChild(li);
+      });
+      massText.textContent = Math.round(player.mass);
+    }
+
+    // ================================================================
+    // Main loop
+    // ================================================================
+    function loop(now) {
+      if (!running) return;
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      steerPlayer(dt);
+      updateFood();
+      if (mode === "solo") { updateBots(dt); updateSoloEating(); }
+      if (mode === "online") { updateOnlineEating(); pruneStaleRemotes(); pushOnlineState(now); }
+      updateCamera(dt);
+
+      render();
+      renderLeaderboard();
+
+      requestAnimationFrame(loop);
+    }
+  </script>
+</body>
+</html>

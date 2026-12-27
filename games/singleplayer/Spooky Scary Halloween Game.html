@@ -1,0 +1,725 @@
+<!-- Created by Connor Hall the Duck🦆🇺🇸 -->
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Spooky Scary Halloween Game</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071007;touch-action:none;font-family:Arial;color:white}
+canvas{width:100%;height:100%;display:block}
+#ui{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 4px black;font-size:14px}
+.panel{background:#071007dc;border:1px solid #657458;padding:9px 12px;border-radius:8px}
+#batteryBar{width:110px;height:8px;background:#333;margin-top:5px;border-radius:5px;overflow:hidden}
+#batteryFill{height:100%;width:100%;background:#d6dc78}
+#controls{position:fixed;bottom:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end}
+#joystick{width:120px;height:120px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff55;position:relative;touch-action:none}
+#stick{width:48px;height:48px;border-radius:50%;background:#ffffff65;border:2px solid #ffffff99;position:absolute;left:34px;top:34px}
+button{border:2px solid #a9b79b;background:#101b10e8;color:white;border-radius:12px;padding:14px 17px;font-size:14px;font-weight:bold}
+#message{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);font-size:30px;font-weight:bold;text-align:center;text-shadow:0 3px 8px black;display:none;width:90%}
+#restart{display:none;position:fixed;top:57%;left:50%;transform:translateX(-50%);font-size:17px}
+
+/* Jumpscare */
+#jumpscare{display:none;position:fixed;inset:0;z-index:20;background:#050000;align-items:center;justify-content:center;overflow:hidden}
+#scareFace{width:min(110vw,110vh);height:min(110vw,110vh);position:relative;display:flex;align-items:center;justify-content:center;animation:scareZoom .65s ease-out forwards}
+#scareFace svg{width:100%;height:100%;filter:drop-shadow(0 0 25px #a00000)}
+#scareFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#scareText{position:absolute;bottom:12%;font-size:clamp(25px,8vw,55px);font-weight:1000;color:#ed1717;text-shadow:0 0 12px black,0 0 25px red}
+@keyframes scareZoom{
+  0%{transform:scale(.15) rotate(-8deg)}
+  55%{transform:scale(1.2) rotate(4deg)}
+  70%{transform:scale(1.05) rotate(-3deg)}
+  100%{transform:scale(1.12)}
+}
+@keyframes shake{
+  0%,100%{transform:translate(0,0)}
+  10%{transform:translate(-15px,8px)}
+  20%{transform:translate(13px,-10px)}
+  30%{transform:translate(-12px,-8px)}
+  40%{transform:translate(14px,12px)}
+  50%{transform:translate(-10px,5px)}
+  60%{transform:translate(11px,-12px)}
+  70%{transform:translate(-13px,9px)}
+  80%{transform:translate(10px,5px)}
+  90%{transform:translate(-7px,-5px)}
+}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="ui">
+  <div class="panel">
+    <div>Pages: <span id="pages">0</span>/5</div>
+    <div style="margin-top:7px">Battery</div>
+    <div id="batteryBar"><div id="batteryFill"></div></div>
+  </div>
+  <div class="panel">Find all 5 pages</div>
+</div>
+
+<div id="controls">
+  <div id="joystick"><div id="stick"></div></div>
+  <button id="flashButton">FLASHLIGHT: ON</button>
+</div>
+
+<div id="message"></div>
+<button id="restart">Play again</button>
+
+<div id="jumpscare">
+  <div id="scareFace">
+    <svg viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg" aria-label="Hockey mask">
+      <defs>
+        <radialGradient id="mask" cx="45%" cy="32%" r="72%">
+          <stop offset="0%" stop-color="#f0ead5"/>
+          <stop offset="58%" stop-color="#d0c9b2"/>
+          <stop offset="100%" stop-color="#817e70"/>
+        </radialGradient>
+        <linearGradient id="hood" x2="0" y2="1">
+          <stop stop-color="#292d29"/>
+          <stop offset="1" stop-color="#030403"/>
+        </linearGradient>
+      </defs>
+      <path d="M42 440 Q5 300 18 150 Q25 12 200 3 Q375 12 382 150 Q395 300 358 440Z" fill="url(#hood)"/>
+      <path d="M55 150 Q200 105 345 150 L350 180 Q200 145 50 180Z M62 290 Q200 325 338 290 L344 318 Q200 355 56 318Z" fill="#171a17"/>
+      <path d="M93 420 Q72 355 70 270 L78 145 Q88 42 200 30 Q312 42 322 145 L330 270 Q328 355 307 420 Q200 455 93 420Z" fill="url(#mask)" stroke="#34362f" stroke-width="9"/>
+      <path d="M101 402 Q86 330 87 265 L94 150 Q103 61 200 51 Q297 61 306 150 L313 265 Q314 330 299 402" fill="none" stroke="#f5efd9" stroke-opacity=".35" stroke-width="4"/>
+      <path d="M105 177 Q135 143 177 164 L183 194 Q145 185 108 207Z M295 177 Q265 143 223 164 L217 194 Q255 185 292 207Z" fill="#090b0a" stroke="#777466" stroke-width="3"/>
+      <path d="M117 133 L153 115 L184 137 L174 148 L151 134 L126 148Z M283 133 L247 115 L216 137 L226 148 L249 134 L274 148Z" fill="#9d211b"/>
+      <path d="M185 190 L200 216 L215 190 L211 255 L200 266 L189 255Z" fill="#aaa38f" stroke="#777466" stroke-width="2"/>
+      <path d="M180 271 Q200 260 220 271 L215 294 Q200 302 185 294Z" fill="#34352f"/>
+      <g fill="#171916">
+        <ellipse cx="190" cy="280" rx="3.2" ry="5"/>
+        <ellipse cx="200" cy="278" rx="3.2" ry="5"/>
+        <ellipse cx="210" cy="280" rx="3.2" ry="5"/>
+      </g>
+      <path d="M133 316 Q200 337 267 316 L258 377 Q200 405 142 377Z" fill="#b8b19d" stroke="#777466" stroke-width="4"/>
+      <g fill="#242620">
+        <ellipse cx="157" cy="344" rx="4" ry="8"/>
+        <ellipse cx="178" cy="350" rx="4" ry="8"/>
+        <ellipse cx="200" cy="352" rx="4" ry="8"/>
+        <ellipse cx="222" cy="350" rx="4" ry="8"/>
+        <ellipse cx="243" cy="344" rx="4" ry="8"/>
+        <ellipse cx="170" cy="373" rx="3.5" ry="6"/>
+        <ellipse cx="190" cy="378" rx="3.5" ry="6"/>
+        <ellipse cx="210" cy="378" rx="3.5" ry="6"/>
+        <ellipse cx="230" cy="373" rx="3.5" ry="6"/>
+      </g>
+      <path d="M91 224 L123 242 L113 260 L86 246Z M309 224 L277 242 L287 260 L314 246Z M126 392 L151 405 L145 417 L119 406Z M274 392 L249 405 L255 417 L281 406Z" fill="#a3211c"/>
+      <g fill="#55564e" stroke="#d8d1bc" stroke-width="1.5">
+        <circle cx="91" cy="157" r="5"/>
+        <circle cx="309" cy="157" r="5"/>
+        <circle cx="83" cy="282" r="5"/>
+        <circle cx="317" cy="282" r="5"/>
+        <circle cx="112" cy="385" r="5"/>
+        <circle cx="288" cy="385" r="5"/>
+      </g>
+    </svg>
+  </div>
+  <div id="scareText"></div>
+  <div id="scareFlash"></div>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const lightCanvas=document.createElement("canvas");
+const lightCtx=lightCanvas.getContext("2d");
+
+let W,H,DPR;
+function resize(){
+  DPR=Math.min(devicePixelRatio||1,2);
+  W=innerWidth;H=innerHeight;
+  canvas.width=W*DPR;canvas.height=H*DPR;
+  lightCanvas.width=W*DPR;lightCanvas.height=H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  lightCtx.setTransform(DPR,0,0,DPR,0,0);
+}
+addEventListener("resize",resize);
+resize();
+
+const WORLD={w:2600,h:2200};
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const RANGE=690,ANGLE=.62;
+
+let player,jason,trees,bushes,pages,camps;
+let flashlight,battery,pageCount,gameOver,won;
+let camera={x:0,y:0},keys={},joy={x:0,y:0},lastTime=0;
+let scareStarted=false;
+
+function makeGame(){
+  player={x:1300,y:1100,r:11,speed:175,angle:0};
+  jason={x:1300,y:45,r:15,speed:150,angle:Math.PI/2};
+
+  flashlight=true;battery=100;pageCount=0;gameOver=false;won=false;
+  scareStarted=false;
+  trees=[];bushes=[];
+
+  document.getElementById("jumpscare").style.display="none";
+  document.getElementById("jumpscare").style.animation="none";
+  document.getElementById("scareFace").style.display="flex";
+  document.getElementById("scareFlash").style.opacity="0";
+  document.getElementById("scareText").textContent="";
+
+  pages=[
+    {x:1570,y:1030,r:10,got:false},
+    {x:1830,y:1300,r:10,got:false},
+    {x:1050,y:900,r:10,got:false},
+    {x:1400,y:650,r:10,got:false},
+    {x:2050,y:900,r:10,got:false}
+  ];
+
+  camps=[
+    {x:1450,y:1300,used:false},
+    {x:1850,y:850,used:false},
+    {x:900,y:1150,used:false},
+    {x:2050,y:1550,used:false},
+    {x:1200,y:1750,used:false},
+    {x:2250,y:1100,used:false},
+    {x:650,y:650,used:false}
+  ];
+
+  const reserved=[
+    {x:player.x,y:player.y,r:100},
+    {x:jason.x,y:jason.y,r:75},
+    ...pages.map(p=>({...p,r:45})),
+    ...camps.map(c=>({...c,r:50}))
+  ];
+
+  function overlaps(x,y,r,items){
+    return items.some(o=>Math.hypot(x-o.x,y-o.y)<r+(o.r||0)+25);
+  }
+
+  for(let i=0;i<150;i++){
+    let x,y,r,tries=0;
+    do{
+      x=rand(45,WORLD.w-45);y=rand(45,WORLD.h-45);r=rand(25,42);tries++;
+    }while(tries<100&&overlaps(x,y,r,reserved.concat(trees,bushes)));
+    trees.push({x,y,r,trunk:10,seed:rand(0,100)});
+  }
+
+  for(let i=0;i<105;i++){
+    let x,y,r,tries=0;
+    do{
+      x=rand(35,WORLD.w-35);y=rand(35,WORLD.h-35);r=rand(19,31);tries++;
+    }while(tries<100&&overlaps(x,y,r,reserved.concat(trees,bushes)));
+    bushes.push({x,y,r,seed:rand(0,100)});
+  }
+
+  document.getElementById("pages").textContent="0";
+  document.getElementById("batteryFill").style.width="100%";
+  document.getElementById("message").style.display="none";
+  document.getElementById("restart").style.display="none";
+}
+makeGame();
+
+function hitsTree(x,y,r){
+  return trees.some(t=>Math.hypot(x-t.x,y-t.y)<r+t.trunk);
+}
+
+function movePlayer(dx,dy){
+  let nx=clamp(player.x+dx,player.r,WORLD.w-player.r);
+  if(!hitsTree(nx,player.y,player.r))player.x=nx;
+  let ny=clamp(player.y+dy,player.r,WORLD.h-player.r);
+  if(!hitsTree(player.x,ny,player.r))player.y=ny;
+}
+
+function moveJason(dx,dy){
+  let nx=clamp(jason.x+dx,jason.r,WORLD.w-jason.r);
+  let ny=clamp(jason.y+dy,jason.r,WORLD.h-jason.r);
+  if(!hitsTree(nx,ny,jason.r)){jason.x=nx;jason.y=ny;}
+  else{
+    if(!hitsTree(nx,jason.y,jason.r))jason.x=nx;
+    if(!hitsTree(jason.x,ny,jason.r))jason.y=ny;
+  }
+}
+
+function rayCircleHit(px,py,dx,dy,cx,cy,r){
+  const ox=px-cx,oy=py-cy;
+  const b=ox*dx+oy*dy,c=ox*ox+oy*oy-r*r;
+  const h=b*b-c;
+  if(h<0)return null;
+  const root=Math.sqrt(h);
+  const near=-b-root;
+  const far=-b+root;
+  if(far<=0)return null;
+  return {near:Math.max(0,near),far};
+}
+
+function obstacleDistance(a){
+  const dx=Math.cos(a),dy=Math.sin(a);
+  let first=null;
+
+  for(const t of trees){
+    const hit=rayCircleHit(
+      player.x,player.y,dx,dy,
+      t.x,t.y-t.r*.23,t.r
+    );
+    if(hit&&(!first||hit.near<first.near))first=hit;
+  }
+
+  for(const b of bushes){
+    const hit=rayCircleHit(
+      player.x,player.y,dx,dy,
+      b.x,b.y,b.r*1.12
+    );
+    if(hit&&(!first||hit.near<first.near))first=hit;
+  }
+
+  return first?first.far:Infinity;
+}
+
+function drawGround(){
+  ctx.fillStyle="#17391b";
+  ctx.fillRect(0,0,WORLD.w,WORLD.h);
+  ctx.strokeStyle="#204722";
+  ctx.lineWidth=1;
+  for(let y=0;y<WORLD.h;y+=42){
+    for(let x=0;x<WORLD.w;x+=42){
+      ctx.beginPath();
+      ctx.moveTo(x+7,y+10);ctx.lineTo(x+12,y+15);
+      ctx.moveTo(x+28,y+25);ctx.lineTo(x+33,y+30);
+      ctx.stroke();
+    }
+  }
+  ctx.strokeStyle="#526b42";
+  ctx.lineWidth=12;
+  ctx.strokeRect(6,6,WORLD.w-12,WORLD.h-12);
+}
+
+function drawTree(t){
+  const r=t.r;
+  ctx.fillStyle="rgba(0,0,0,.25)";
+  ctx.beginPath();
+  ctx.ellipse(t.x+7,t.y+14,r*.65,r*.32,.15,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#493019";
+  ctx.beginPath();
+  ctx.moveTo(t.x-9,t.y+12);
+  ctx.lineTo(t.x-7,t.y-r*.35);
+  ctx.lineTo(t.x+5,t.y-r*.42);
+  ctx.lineTo(t.x+11,t.y+12);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle="#78502b";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(t.x-3,t.y+4);
+  ctx.lineTo(t.x-1,t.y-r*.3);
+  ctx.stroke();
+
+  ctx.fillStyle="#163f20";
+  ctx.beginPath();
+  ctx.arc(t.x,t.y-r*.23,r,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#245a2b";
+  ctx.beginPath();
+  ctx.arc(t.x-r*.28,t.y-r*.25,r*.67,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#2e6b34";
+  ctx.beginPath();
+  ctx.arc(t.x+r*.22,t.y-r*.42,r*.62,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#34783b";
+  ctx.beginPath();
+  ctx.arc(t.x-r*.08,t.y-r*.68,r*.43,0,Math.PI*2);
+  ctx.fill();
+
+  for(let i=0;i<7;i++){
+    const a=i*Math.PI*2/7+t.seed;
+    const lx=t.x+Math.cos(a)*r*.53;
+    const ly=t.y-r*.28+Math.sin(a)*r*.42;
+    ctx.fillStyle=i%2===0?"#438447":"#286333";
+    ctx.beginPath();
+    ctx.arc(lx,ly,r*.23,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle="rgba(125,177,91,.24)";
+  ctx.beginPath();
+  ctx.arc(t.x-r*.2,t.y-r*.55,r*.22,0,Math.PI*2);
+  ctx.fill();
+}
+
+function drawBush(b){
+  const r=b.r;
+  ctx.fillStyle="#173d1d";
+  ctx.beginPath();
+  ctx.ellipse(b.x,b.y+5,r*1.05,r*.65,0,0,Math.PI*2);
+  ctx.fill();
+
+  const leaves=[
+    [-.55,.05,.48],[-.25,-.35,.52],[.18,-.4,.5],
+    [.52,-.12,.48],[.35,.32,.48],[-.2,.35,.5],
+    [-.55,.3,.37],[0,0,.58]
+  ];
+
+  for(let i=0;i<leaves.length;i++){
+    const [ox,oy,size]=leaves[i];
+    ctx.fillStyle=[
+      "#245c2b","#347438","#2b682f","#3c7c3e",
+      "#205329","#39763a","#2c642f","#28602c"
+    ][i];
+    ctx.beginPath();
+    ctx.arc(b.x+ox*r,b.y+oy*r,r*size,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle="rgba(133,184,91,.3)";
+  for(let i=0;i<5;i++){
+    const a=i*1.25+b.seed;
+    ctx.beginPath();
+    ctx.arc(
+      b.x+Math.cos(a)*r*.4,
+      b.y+Math.sin(a)*r*.3-r*.15,
+      r*.1,0,Math.PI*2
+    );
+    ctx.fill();
+  }
+}
+
+function drawCamp(c){
+  ctx.fillStyle="#49311c";
+  ctx.beginPath();ctx.ellipse(c.x,c.y+12,25,12,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#b18a52";ctx.lineWidth=5;
+  ctx.beginPath();
+  ctx.moveTo(c.x-13,c.y+10);ctx.lineTo(c.x+13,c.y+16);
+  ctx.moveTo(c.x+13,c.y+10);ctx.lineTo(c.x-13,c.y+16);
+  ctx.stroke();
+  ctx.fillStyle="#ff8b25";
+  ctx.beginPath();ctx.moveTo(c.x,c.y-20);
+  ctx.quadraticCurveTo(c.x+20,c.y+1,c.x,c.y+10);
+  ctx.quadraticCurveTo(c.x-19,c.y+1,c.x,c.y-20);
+  ctx.fill();
+  ctx.fillStyle="#ffe477";
+  ctx.beginPath();ctx.arc(c.x,c.y+1,5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="white";ctx.font="12px Arial";ctx.textAlign="center";
+  ctx.fillText(c.used?"EMPTY":"BATTERY",c.x,c.y+34);
+}
+
+function drawPage(p){
+  ctx.save();
+  ctx.shadowColor="#fff4b2";ctx.shadowBlur=18;
+  ctx.fillStyle="#eee8ca";
+  ctx.fillRect(p.x-7,p.y-10,14,20);
+  ctx.restore();
+  ctx.strokeStyle="#a69c7c";ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(p.x-3,p.y-4);ctx.lineTo(p.x+3,p.y-4);
+  ctx.moveTo(p.x-3,p.y);ctx.lineTo(p.x+3,p.y);
+  ctx.moveTo(p.x-3,p.y+4);ctx.lineTo(p.x+3,p.y+4);
+  ctx.stroke();
+}
+
+function drawJason(){
+  ctx.save();ctx.translate(jason.x,jason.y);ctx.rotate(jason.angle);
+  ctx.fillStyle="#171a18";
+  ctx.beginPath();ctx.ellipse(0,5,14,20,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#c9c2aa";
+  ctx.beginPath();ctx.ellipse(0,-13,10,12,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#161616";ctx.fillRect(-7,-17,14,4);
+  ctx.fillStyle="#a51e16";ctx.fillRect(-5,-14,3,2);ctx.fillRect(3,-14,3,2);
+  ctx.restore();
+}
+
+function drawPlayer(){
+  ctx.fillStyle="#172a20";
+  ctx.beginPath();ctx.arc(player.x,player.y,11,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#c9bda0";
+  ctx.beginPath();ctx.arc(player.x,player.y-3,5,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#ddd5ad";ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(player.x,player.y);
+  ctx.lineTo(player.x+Math.cos(player.angle)*17,player.y+Math.sin(player.angle)*17);
+  ctx.stroke();
+}
+
+function drawLighting(){
+  lightCtx.setTransform(DPR,0,0,DPR,0,0);
+  lightCtx.clearRect(0,0,W,H);
+  lightCtx.globalCompositeOperation="source-over";
+  lightCtx.fillStyle="rgba(0,0,0,.985)";
+  lightCtx.fillRect(0,0,W,H);
+  lightCtx.globalCompositeOperation="destination-out";
+
+  const px=player.x-camera.x,py=player.y-camera.y;
+  const ambient=lightCtx.createRadialGradient(px,py,5,px,py,115);
+  ambient.addColorStop(0,"rgba(0,0,0,1)");
+  ambient.addColorStop(.65,"rgba(0,0,0,.7)");
+  ambient.addColorStop(1,"rgba(0,0,0,0)");
+  lightCtx.fillStyle=ambient;
+  lightCtx.beginPath();lightCtx.arc(px,py,115,0,Math.PI*2);lightCtx.fill();
+
+  if(flashlight){
+    lightCtx.beginPath();
+    lightCtx.moveTo(px,py);
+    const rays=140;
+    for(let i=0;i<=rays;i++){
+      const a=player.angle-ANGLE+(i/rays)*ANGLE*2;
+      const length=Math.min(RANGE,obstacleDistance(a));
+      lightCtx.lineTo(px+Math.cos(a)*length,py+Math.sin(a)*length);
+    }
+    lightCtx.closePath();
+    lightCtx.fillStyle="rgba(0,0,0,1)";
+    lightCtx.fill();
+  }
+
+  lightCtx.globalCompositeOperation="source-over";
+  ctx.drawImage(lightCanvas,0,0,W,H);
+}
+
+// ---------------- JUMPSCARE ----------------
+
+let scareAudio=null;
+
+function prepareAudio(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return null;
+    if(!scareAudio)scareAudio=new AC();
+    if(scareAudio.state==="suspended")scareAudio.resume().catch(()=>{});
+    return scareAudio;
+  }catch(e){return null;}
+}
+
+async function playScareSound(){
+  const audio=prepareAudio();
+  if(!audio)return;
+  try{
+    if(audio.state!=="running")await audio.resume();
+
+    const duration=1.25,now=audio.currentTime;
+    const master=audio.createGain();
+    master.gain.setValueAtTime(.0001,now);
+    master.gain.linearRampToValueAtTime(.95,now+.025);
+    master.gain.setValueAtTime(.75,now+.18);
+    master.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    master.connect(audio.destination);
+
+    // Deep impact.
+    const bass=audio.createOscillator(),bassGain=audio.createGain();
+    bass.type="sawtooth";
+    bass.frequency.setValueAtTime(125,now);
+    bass.frequency.exponentialRampToValueAtTime(30,now+.72);
+    bassGain.gain.setValueAtTime(.9,now);
+    bassGain.gain.exponentialRampToValueAtTime(.0001,now+.8);
+    bass.connect(bassGain);bassGain.connect(master);
+    bass.start(now);bass.stop(now+.85);
+
+    // Harsh noise layer.
+    const length=Math.floor(audio.sampleRate*duration);
+    const buffer=audio.createBuffer(1,length,audio.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<length;i++){
+      data[i]=(Math.random()*2-1)*Math.pow(1-i/length,1.25);
+    }
+
+    const noise=audio.createBufferSource();
+    const filter=audio.createBiquadFilter();
+    const ng=audio.createGain();
+    noise.buffer=buffer;
+    filter.type="lowpass";
+    filter.frequency.setValueAtTime(4200,now);
+    filter.frequency.exponentialRampToValueAtTime(650,now+.65);
+    ng.gain.setValueAtTime(.95,now);
+    ng.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    noise.connect(filter);filter.connect(ng);ng.connect(master);
+    noise.start(now);noise.stop(now+duration);
+
+    setTimeout(()=>{try{master.disconnect();}catch(e){}},1600);
+  }catch(e){}
+}
+
+function triggerJumpscare(){
+  if(scareStarted)return;
+  scareStarted=true;
+  gameOver=true;
+
+  document.getElementById("controls").style.display="none";
+  document.getElementById("ui").style.display="none";
+
+  const scare=document.getElementById("jumpscare");
+  const face=document.getElementById("scareFace");
+  const flash=document.getElementById("scareFlash");
+
+  scare.style.display="flex";
+  face.style.display="flex";
+  face.style.animation="none";
+  void face.offsetWidth;
+  face.style.animation="scareZoom .65s ease-out forwards";
+
+  document.body.style.animation="shake .45s linear 3";
+  flash.style.opacity="1";
+  setTimeout(()=>flash.style.opacity="0",80);
+
+  playScareSound();
+
+  // Remove the mask after the jumpscare. It will NOT appear on game over.
+  setTimeout(()=>{
+    document.body.style.animation="none";
+    face.style.display="none";
+    document.getElementById("scareText").textContent="YOU DIED";
+    document.getElementById("restart").style.display="block";
+    document.getElementById("restart").style.zIndex="30";
+  },1600);
+}
+
+// ---------------- GAME ----------------
+
+function update(dt){
+  if(gameOver||won)return;
+
+  let mx=joy.x,my=joy.y;
+  if(keys.w||keys.arrowup)my-=1;
+  if(keys.s||keys.arrowdown)my+=1;
+  if(keys.a||keys.arrowleft)mx-=1;
+  if(keys.d||keys.arrowright)mx+=1;
+
+  const mag=Math.hypot(mx,my);
+  if(mag>1){mx/=mag;my/=mag;}
+
+  if(mag>.08){
+    player.angle=Math.atan2(my,mx);
+    movePlayer(mx*player.speed*dt,my*player.speed*dt);
+  }
+
+  const dx=player.x-jason.x,dy=player.y-jason.y,d=Math.hypot(dx,dy);
+  if(d>1){
+    jason.angle=Math.atan2(dy,dx);
+    moveJason(dx/d*jason.speed*dt,dy/d*jason.speed*dt);
+  }
+
+  for(const p of pages){
+    if(!p.got&&dist(player,p)<30){
+      p.got=true;pageCount++;
+      document.getElementById("pages").textContent=pageCount;
+      if(pageCount===5){
+        won=true;
+        showMessage("YOU ESCAPED THE FOREST");
+      }
+    }
+  }
+
+  for(const c of camps){
+    if(!c.used&&dist(player,c)<48){
+      c.used=true;battery=Math.min(100,battery+48);
+    }
+  }
+
+  if(flashlight)battery=Math.max(0,battery-2.2*dt);
+  if(battery<=0)flashlight=false;
+
+  document.getElementById("batteryFill").style.width=battery+"%";
+  document.getElementById("flashButton").textContent="FLASHLIGHT: "+(flashlight?"ON":"OFF");
+
+  if(dist(player,jason)<27){
+    triggerJumpscare();
+  }
+}
+
+function showMessage(text){
+  document.getElementById("message").textContent=text;
+  document.getElementById("message").style.display="block";
+  document.getElementById("restart").style.display="block";
+}
+
+function render(){
+  camera.x=clamp(player.x-W/2,0,Math.max(0,WORLD.w-W));
+  camera.y=clamp(player.y-H/2,0,Math.max(0,WORLD.h-H));
+
+  ctx.save();
+  ctx.translate(-camera.x,-camera.y);
+  drawGround();
+  for(const t of trees)drawTree(t);
+  for(const b of bushes)drawBush(b);
+  for(const c of camps)drawCamp(c);
+  for(const p of pages)if(!p.got)drawPage(p);
+  drawJason();
+  drawPlayer();
+  ctx.restore();
+
+  drawLighting();
+
+  const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.75);
+  v.addColorStop(0,"rgba(0,0,0,0)");
+  v.addColorStop(1,"rgba(0,0,0,.35)");
+  ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+}
+
+function loop(time){
+  const dt=Math.min((time-lastTime)/1000||0,.04);
+  lastTime=time;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// Prime audio from a real user gesture for iPhone Safari.
+addEventListener("pointerdown",()=>prepareAudio(),{passive:true});
+addEventListener("touchstart",()=>prepareAudio(),{passive:true});
+addEventListener("keydown",()=>prepareAudio());
+
+// Keyboard controls.
+addEventListener("keydown",e=>{
+  keys[e.key.toLowerCase()]=true;
+  if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))e.preventDefault();
+});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+// Joystick.
+const joystick=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+let joyPointer=null;
+
+function setJoystick(e){
+  const rect=joystick.getBoundingClientRect();
+  let dx=e.clientX-(rect.left+rect.width/2);
+  let dy=e.clientY-(rect.top+rect.height/2);
+  const max=42,mag=Math.hypot(dx,dy);
+  if(mag>max){dx=dx/mag*max;dy=dy/mag*max;}
+  joy.x=dx/max;joy.y=dy/max;
+  stick.style.left=(34+dx)+"px";
+  stick.style.top=(34+dy)+"px";
+}
+
+joystick.addEventListener("pointerdown",e=>{
+  joyPointer=e.pointerId;
+  joystick.setPointerCapture(e.pointerId);
+  setJoystick(e);
+});
+joystick.addEventListener("pointermove",e=>{
+  if(e.pointerId===joyPointer)setJoystick(e);
+});
+
+function releaseJoystick(e){
+  if(e.pointerId!==joyPointer)return;
+  joyPointer=null;joy.x=0;joy.y=0;
+  stick.style.left="34px";stick.style.top="34px";
+}
+joystick.addEventListener("pointerup",releaseJoystick);
+joystick.addEventListener("pointercancel",releaseJoystick);
+
+document.getElementById("flashButton").addEventListener("click",()=>{
+  if(battery>0&&!gameOver&&!won)flashlight=!flashlight;
+});
+
+document.getElementById("restart").addEventListener("click",()=>{
+  document.getElementById("controls").style.display="flex";
+  document.getElementById("ui").style.display="flex";
+  document.getElementById("restart").style.zIndex="";
+  makeGame();
+});
+
+alert("Find all of the pages to win, but be cautious.");
+</script>
+</body>
+<style>/*Here write your styles*/</style><script>/*Here write your javascript code*/</script></html>

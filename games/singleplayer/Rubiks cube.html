@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#0b0e14" />
+<meta name="format-detection" content="telephone=no" />
+<title>Rubik's Cube 3D — Play &amp; Learn</title>
+<style>
+  :root{
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+    --vh: 100vh;
+
+    /* Theme tokens (overridden by JS) */
+    --bg: #0b0e14;
+    --panel-bg: rgba(13,16,23,.98);
+    --surface: rgba(24,29,40,.96);
+    --surface-hover: rgba(30,36,50,.98);
+    --border: rgba(255,255,255,.06);
+    --border-strong: rgba(255,255,255,.1);
+    --text: #e8ecf3;
+    --text-dim: #93a0b5;
+    --text-muted: #6b7a90;
+    --accent: #4ade80;
+    --accent-fg: #06210f;
+    --danger: #e03a3e;
+    --shadow-panel: 0 -18px 50px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{
+    margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-user-select:none;user-select:none;
+    overscroll-behavior:none;
+    -webkit-text-size-adjust:100%;
+    transition:background .3s ease, color .3s ease;
+  }
+  #scene{position:absolute;left:0;top:0;right:0;bottom:0;transition:right .28s cubic-bezier(.4,0,.2,1)}
+  canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+
+  .ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;
+       stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* Loading */
+  #loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:16px;background:var(--bg);z-index:100;font-size:14px;
+    color:var(--text-dim);transition:opacity .35s;padding:20px;text-align:center}
+  #loading.hidden{opacity:0;pointer-events:none}
+  .spinner{width:32px;height:32px;border:3px solid var(--surface);
+    border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;will-change:transform}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Menu bar */
+  .menubar{
+    position:absolute;top:0;left:0;right:0;z-index:14;
+    display:flex;align-items:center;gap:10px;
+    padding:calc(10px + var(--sat)) calc(12px + var(--sar)) 10px calc(12px + var(--sal));
+    pointer-events:none;
+    transition:right .28s cubic-bezier(.4,0,.2,1)
+  }
+  body.settings-open .menubar{right:360px}
+  .menubar > *{pointer-events:auto}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;
+    letter-spacing:.3px;white-space:nowrap;
+    text-shadow:0 2px 12px rgba(0,0,0,.7)}
+  .brand svg{width:22px;height:22px;flex:none}
+  .brand-text span{color:var(--accent)}
+  .tabs{display:flex;gap:2px;background:var(--panel-bg);padding:3px;border-radius:12px;
+    border:1px solid var(--border);margin-left:auto;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .tabs button{background:transparent;border:0;color:var(--text-dim);font:inherit;
+    font-size:13px;font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer;
+    transition:background .18s, color .18s;touch-action:manipulation;min-height:36px}
+  .tabs button.active{background:var(--accent);color:var(--accent-fg)}
+  .tabs button:not(.active):hover{color:var(--text)}
+  .tabs button:active{transform:scale(.97)}
+
+  .iconbtn{
+    width:40px;height:40px;border-radius:11px;
+    display:grid;place-items:center;
+    background:var(--panel-bg);border:1px solid var(--border);
+    color:var(--text);cursor:pointer;
+    transition:background .15s, color .15s, border-color .15s, transform .12s;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .iconbtn:active{transform:scale(.94)}
+  .iconbtn.active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+
+  /* HUD */
+  .hud{position:absolute;z-index:11;display:flex;gap:8px;
+    top:calc(58px + var(--sat));left:calc(12px + var(--sal));
+    transition:right .28s cubic-bezier(.4,0,.2,1)}
+  body.settings-open .hud{right:calc(360px + 12px)}
+  .stat{background:var(--panel-bg);border:1px solid var(--border);
+    border-radius:11px;padding:6px 12px;min-width:72px;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .stat label{display:block;font-size:9px;letter-spacing:1.3px;text-transform:uppercase;
+    color:var(--text-muted);font-weight:800;margin-bottom:1px}
+  .stat span{display:inline-block;font-size:15px;font-weight:700;
+    font-variant-numeric:tabular-nums;
+    transition:transform .25s cubic-bezier(.4,0,.2,1)}
+  .stat span.bump{animation:pop .25s cubic-bezier(.4,0,.2,1)}
+  @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+  /* Bottom bar */
+  .bottombar{
+    position:absolute;left:50%;bottom:calc(14px + var(--sab));
+    transform:translateX(-50%);z-index:12;
+    display:flex;gap:8px;justify-content:center;
+    width:min(520px, calc(100% - 24px));
+    transition:opacity .2s, transform .28s cubic-bezier(.4,0,.2,1)
+  }
+  body.settings-open .bottombar{opacity:0;transform:translateX(-50%) translateY(8px);pointer-events:none}
+  body.tutorial .bottombar{opacity:0;transform:translateX(-50%) translateY(8px);pointer-events:none}
+
+  .bottombar button{
+    flex:1 1 0;min-width:0;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--surface);border:1px solid var(--border-strong);
+    color:var(--text);font:inherit;font-size:13px;font-weight:700;
+    padding:12px 10px;border-radius:12px;cursor:pointer;
+    touch-action:manipulation;min-height:44px;
+    white-space:nowrap;overflow:hidden;
+    transition:background .15s, transform .12s, color .15s, border-color .15s;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .bottombar button:not(:disabled):hover{background:var(--surface-hover)}
+  .bottombar button:not(:disabled):active{transform:scale(.97)}
+  .bottombar button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  .bottombar button:disabled{opacity:.35;pointer-events:none}
+
+  /* Pad container (mobile face controls + prime toggle) */
+  .pad-container{
+    position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(14px + 44px + 8px + var(--sab));
+    width:min(480px, calc(100% - 24px));
+    display:none;gap:6px;z-index:12;
+    transition:opacity .2s, transform .28s cubic-bezier(.4,0,.2,1)
+  }
+  body.settings-open .pad-container,
+  body.tutorial .pad-container{opacity:0;transform:translateX(-50%) translateY(8px);pointer-events:none}
+  .pad{flex:1;display:flex;gap:6px;min-width:0}
+  .pad button{flex:1 1 0;min-width:0;height:44px;border-radius:12px;
+    background:var(--surface);border:1px solid var(--border-strong);color:var(--text);
+    font:inherit;font-size:16px;font-weight:800;cursor:pointer;touch-action:manipulation;
+    transition:background .15s, transform .12s, color .15s, border-color .15s;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .pad button:active{background:var(--accent);color:var(--accent-fg);transform:scale(.95)}
+
+  .prime-toggle{
+    flex:0 0 46px;height:44px;border-radius:12px;
+    background:var(--surface);border:1px solid var(--border-strong);
+    color:var(--text);font:inherit;font-size:14px;font-weight:800;
+    cursor:pointer;touch-action:manipulation;
+    transition:background .15s, color .15s, border-color .15s, transform .12s;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .prime-toggle:active{transform:scale(.95)}
+  .prime-toggle.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+
+  /* Tutorial panel */
+  #tutorial{position:absolute;top:0;right:0;bottom:0;width:390px;z-index:10;
+    background:var(--panel-bg);border-left:1px solid var(--border);
+    overflow-y:auto;padding:calc(72px + var(--sat)) 18px calc(88px + var(--sab));
+    display:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  body.tutorial #tutorial{display:block}
+  body.tutorial #scene{right:390px}
+  body.tutorial .menubar{right:390px}
+  body.tutorial .hud{right:calc(390px + 12px)}
+
+  .step{margin-bottom:22px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+  .step:last-child{border-bottom:0}
+  .step h3{margin:0 0 8px;font-size:14px;color:var(--accent);letter-spacing:.3px}
+  .step p{margin:0 0 12px;font-size:13px;line-height:1.6;color:var(--text-dim)}
+  .step b{color:var(--text)}
+
+  .algrow{display:flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:7px}
+  .algrow code{flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:13px;color:#ffd166;letter-spacing:1.1px;font-weight:600;word-spacing:3px}
+  .runbtn{background:var(--accent);border:0;color:var(--accent-fg);font:inherit;
+    font-size:12px;font-weight:800;padding:9px 14px;border-radius:9px;cursor:pointer;
+    transition:transform .12s, opacity .15s;white-space:nowrap;
+    touch-action:manipulation;min-height:36px;
+    display:inline-flex;align-items:center;gap:5px}
+  .runbtn:hover{opacity:.9}
+  .runbtn:active{transform:scale(.96)}
+  .runbtn svg{width:11px;height:11px;fill:currentColor;stroke:none}
+  .algdesc{font-size:11px;color:var(--text-muted);margin:-2px 0 12px 2px}
+
+  /* Settings panel */
+  #settings{
+    position:absolute;top:0;right:0;bottom:0;width:360px;z-index:15;
+    background:var(--panel-bg);
+    border-left:1px solid var(--border);
+    transform:translateX(100%);
+    transition:transform .28s cubic-bezier(.4,0,.2,1);
+    overflow-y:auto;overscroll-behavior:contain;
+    padding:calc(16px + var(--sat)) 18px calc(24px + var(--sab));
+    box-shadow:-8px 0 40px rgba(0,0,0,.4);
+  }
+  body.settings-open #settings{transform:translateX(0)}
+  body.settings-open #scene{right:360px}
+
+  .settings-head{display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:22px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+  .settings-head h3{margin:0;font-size:16px;font-weight:800;color:var(--text);letter-spacing:.3px}
+
+  .set-section{margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+  .set-section:last-of-type{border-bottom:0;padding-bottom:0}
+  .set-section h4{margin:0 0 10px;font-size:10px;letter-spacing:1.4px;
+    text-transform:uppercase;color:var(--text-muted);font-weight:800}
+
+  .set-row{display:flex;align-items:center;justify-content:space-between;
+    gap:12px;padding:9px 0;font-size:13.5px;min-height:40px}
+  .set-row > label:first-child{color:#c5cede;flex:1;min-width:0}
+
+  .set-row input[type=range]{flex:0 0 140px;accent-color:var(--accent);cursor:pointer;height:24px}
+  .set-row input[type=number]{
+    width:64px;background:var(--surface);border:1px solid var(--border-strong);
+    color:var(--text);border-radius:8px;padding:6px 8px;
+    font:inherit;font-size:13px;text-align:right;
+    transition:border-color .15s}
+  .set-row input[type=number]:focus{outline:none;border-color:var(--accent)}
+  .set-row select{
+    background:var(--surface);border:1px solid var(--border-strong);
+    color:var(--text);border-radius:8px;padding:7px 30px 7px 10px;
+    font:inherit;font-size:13px;cursor:pointer;
+    appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2393a0b5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center;
+    transition:border-color .15s}
+  .set-row select:focus{outline:none;border-color:var(--accent)}
+
+  .switch{position:relative;width:44px;height:26px;flex:none;display:inline-block;cursor:pointer}
+  .switch input{position:absolute;opacity:0;width:0;height:0}
+  .switch span{position:absolute;inset:0;border-radius:99px;
+    background:#2a3242;transition:background .2s}
+  .switch span::before{content:"";position:absolute;top:3px;left:3px;
+    width:20px;height:20px;border-radius:50%;background:#fff;
+    transition:transform .22s cubic-bezier(.4,0,.2,1)}
+  .switch input:checked + span{background:var(--accent)}
+  .switch input:checked + span::before{transform:translateX(18px)}
+
+  details.advanced{margin-top:4px}
+  details.advanced summary{cursor:pointer;font-size:10px;font-weight:800;
+    letter-spacing:1.4px;text-transform:uppercase;color:var(--text-muted);
+    padding:10px 0;list-style:none;user-select:none;
+    display:flex;align-items:center;gap:6px}
+  details.advanced summary::-webkit-details-marker{display:none}
+  details.advanced summary::before{content:"";display:inline-block;
+    width:0;height:0;border-left:5px solid currentColor;
+    border-top:4px solid transparent;border-bottom:4px solid transparent;
+    transition:transform .2s}
+  details.advanced[open] summary::before{transform:rotate(90deg)}
+  details.advanced[open] summary{color:var(--accent)}
+
+  .danger-btn{background:var(--danger)!important;color:#fff!important;border-color:transparent!important}
+
+  .credits{margin-top:22px;padding-top:18px;border-top:1px solid var(--border);text-align:center}
+  .credits-title{font-size:13px;font-weight:800;color:var(--text);margin-bottom:4px}
+  .credits-line{font-size:11.5px;color:var(--text-dim);margin:2px 0}
+  .credits-line b{color:var(--text);font-weight:700}
+  .credits-version{font-size:10px;color:var(--text-muted);
+    margin-top:8px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+
+  /* Toast */
+  #toast{position:absolute;left:50%;transform:translate(-50%,-14px);
+    top:calc(58px + var(--sat));
+    background:var(--accent);color:var(--accent-fg);font-weight:800;font-size:13px;
+    padding:11px 20px;border-radius:12px;opacity:0;pointer-events:none;
+    transition:opacity .25s, transform .25s cubic-bezier(.4,0,.2,1);
+    z-index:20;max-width:calc(100% - 40px);text-align:center;line-height:1.35;
+    box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* Responsive */
+  @media (max-width:820px), (pointer:coarse){
+    .pad-container{display:flex}
+    .brand-text{font-size:12.5px}
+    .tabs button{font-size:12px;padding:7px 11px;min-height:34px}
+    .stat{min-width:64px;padding:5px 10px}
+    .stat span{font-size:14px}
+    #toast{top:calc(98px + var(--sat));font-size:12.5px}
+    .step p{font-size:13.5px}
+  }
+
+  @media (max-width:820px){
+    .menubar{gap:6px;padding:calc(8px + var(--sat)) calc(10px + var(--sar)) 8px calc(10px + var(--sal))}
+    body.settings-open .menubar{right:0}
+    body.settings-open .hud{right:12px}
+
+    #tutorial{width:100%;top:auto;left:0;right:0;
+      height:calc(var(--vh) * 0.52);
+      border-left:0;border-top:1px solid var(--border-strong);
+      padding:44px 16px calc(24px + var(--sab));border-radius:20px 20px 0 0;
+      box-shadow:var(--shadow-panel)}
+    #tutorial::before{content:"";position:sticky;top:-30px;display:block;
+      width:44px;height:5px;border-radius:99px;background:#2f3a4f;margin:-30px auto 16px}
+    body.tutorial #scene{right:0;bottom:calc(var(--vh) * 0.52)}
+    body.tutorial .menubar{right:0}
+    body.tutorial .hud{right:12px}
+
+    #settings{
+      top:auto;left:0;right:0;bottom:0;
+      width:100%;
+      height:min(78vh, 620px);
+      border-left:0;border-top:1px solid var(--border-strong);
+      border-radius:20px 20px 0 0;
+      transform:translateY(100%);
+      padding:44px 16px calc(24px + var(--sab));
+      box-shadow:var(--shadow-panel)}
+    body.settings-open #settings{transform:translateY(0)}
+    body.settings-open #scene{right:0}
+    #settings::before{content:"";position:sticky;top:-28px;display:block;
+      width:44px;height:5px;border-radius:99px;background:#2f3a4f;margin:-28px auto 16px}
+    .bottombar{width:calc(100% - 24px)}
+  }
+
+  @media (max-width:480px){
+    .brand-text{display:none}
+    .tabs{margin-left:0;flex:1;justify-content:center}
+    .tabs button{flex:1;padding:7px 6px}
+    .bottombar button .lbl{display:none}
+    .bottombar button{font-size:16px;padding:12px 4px}
+  }
+
+  @media (max-height:480px){
+    .pad button,.prime-toggle{height:40px;font-size:15px}
+    .bottombar button{padding:9px 4px;font-size:12px;min-height:40px}
+    #toast{top:calc(88px + var(--sat))}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <div>Loading 3D...</div>
+</div>
+
+<div id="scene"></div>
+
+<header class="menubar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M12 2 3 7v10l9 5 9-5V7z"/>
+      <path d="M3 7l9 5 9-5"/>
+      <path d="M12 12v10"/>
+    </svg>
+    <span class="brand-text">RUBIK'S <span>3D</span></span>
+  </div>
+  <nav class="tabs">
+    <button id="tabPlay" class="active">Play</button>
+    <button id="tabTutorial">Tutorial</button>
+  </nav>
+  <button id="btnSettings" class="iconbtn" aria-label="Settings">
+    <svg class="ico" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+</header>
+
+<div class="hud">
+  <div class="stat"><label>Time</label><span id="time">0.00</span></div>
+  <div class="stat"><label>Moves</label><span id="moves">0</span></div>
+</div>
+
+<div class="pad-container">
+  <div class="pad" id="pad">
+    <button data-face="U">U</button>
+    <button data-face="D">D</button>
+    <button data-face="L">L</button>
+    <button data-face="R">R</button>
+    <button data-face="F">F</button>
+    <button data-face="B">B</button>
+  </div>
+  <button id="primeToggle" class="prime-toggle" aria-label="Toggle inverse">'</button>
+</div>
+
+<div class="bottombar" id="bottombar">
+  <button id="btnUndo" disabled>
+    <svg class="ico" viewBox="0 0 24 24">
+      <path d="M3 7v6h6"/>
+      <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+    </svg>
+    <span class="lbl">Undo</span>
+  </button>
+  <button id="btnScramble" class="primary">
+    <svg class="ico" viewBox="0 0 24 24">
+      <polyline points="16 3 21 3 21 8"/>
+      <line x1="4" y1="20" x2="21" y2="3"/>
+      <polyline points="21 16 21 21 16 21"/>
+      <line x1="15" y1="15" x2="21" y2="21"/>
+      <line x1="4" y1="4" x2="9" y2="9"/>
+    </svg>
+    <span class="lbl">Scramble</span>
+  </button>
+  <button id="btnReset">
+    <svg class="ico" viewBox="0 0 24 24">
+      <polyline points="1 4 1 10 7 10"/>
+      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+    </svg>
+    <span class="lbl">Reset</span>
+  </button>
+  <button id="btnView">
+    <svg class="ico" viewBox="0 0 24 24">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+    <span class="lbl">View</span>
+  </button>
+</div>
+
+<aside id="tutorial"></aside>
+
+<aside id="settings" aria-hidden="true">
+  <div class="settings-head">
+    <h3>Settings</h3>
+    <button class="iconbtn" id="btnCloseSettings" aria-label="Close settings" style="width:34px;height:34px">
+      <svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="set-section">
+    <h4>Playback</h4>
+    <div class="set-row">
+      <label for="sSpeed">Turn speed</label>
+      <input id="sSpeed" type="range" min="1" max="10" step="1" value="7">
+    </div>
+    <div class="set-row">
+      <label for="sScrambleLen">Scramble length</label>
+      <input id="sScrambleLen" type="number" min="5" max="40" value="22">
+    </div>
+  </div>
+
+  <div class="set-section">
+    <h4>Display</h4>
+    <div class="set-row">
+      <label for="sTheme">Theme</label>
+      <select id="sTheme">
+        <option value="dark">Dark</option>
+        <option value="midnight">Midnight</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="set-section">
+    <h4>Controls</h4>
+    <div class="set-row">
+      <label for="sHaptic">Haptic feedback</label>
+      <label class="switch"><input id="sHaptic" type="checkbox" checked><span></span></label>
+    </div>
+    <div class="set-row">
+      <label for="sSound">Sound effects</label>
+      <label class="switch"><input id="sSound" type="checkbox"><span></span></label>
+    </div>
+  </div>
+
+  <details class="advanced">
+    <summary>Advanced</summary>
+    <div class="set-row">
+      <label for="sQuality">Render quality</label>
+      <select id="sQuality">
+        <option value="auto">Auto</option>
+        <option value="low">Low</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+  </details>
+
+  <div class="set-section" style="margin-top:18px">
+    <h4>Data</h4>
+    <div class="set-row" style="padding:6px 0">
+      <button class="runbtn" id="btnResetSettings" style="width:100%;justify-content:center">Reset all settings</button>
+    </div>
+    <div class="set-row" style="padding:6px 0">
+      <button class="runbtn danger-btn" id="btnClearData" style="width:100%;justify-content:center">Clear saved data</button>
+    </div>
+  </div>
+
+  <div class="credits">
+    <div class="credits-title">Rubik's Cube 3D</div>
+    <div class="credits-line">by <b>Michael Kilong</b></div>
+    <div class="credits-line">MIT License</div>
+    <div class="credits-version">Version 1.2.0</div>
+  </div>
+</aside>
+
+<div id="toast"></div>
+
+<script type="module">
+/* =========================================================
+   Rubik's Cube 3D
+   Author: Michael Kilong
+   License: MIT
+   ========================================================= */
+
+let THREE;
+try {
+  THREE = await import('assets/three.module.js');
+} catch (e) {
+  const el = document.getElementById('loading');
+  el.innerHTML = '<div style="color:#ff6b6b">Failed to load 3D engine. Check your connection.</div>';
+  throw e;
+}
+
+const isTouch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+const maxDPR  = isTouch ? 1.5 : 2;
+
+function setVH() {
+  document.documentElement.style.setProperty('--vh', window.innerHeight + 'px');
+}
+setVH();
+addEventListener('resize', setVH);
+addEventListener('orientationchange', () => setTimeout(setVH, 250));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => setTimeout(setVH, 60));
+}
+
+/* =========================================================
+   SETTINGS
+   ========================================================= */
+const DEFAULTS = {
+  speed: 180,
+  scrambleLen: 22,
+  theme: 'dark',
+  haptic: true,
+  sound: false,
+  quality: 'auto'
+};
+const settings = { ...DEFAULTS };
+try {
+  const saved = JSON.parse(localStorage.getItem('cube-settings') || 'null');
+  if (saved && typeof saved === 'object') {
+    Object.keys(DEFAULTS).forEach(k => { if (k in saved) settings[k] = saved[k]; });
+  }
+} catch (_) {}
+
+function saveSettings() {
+  try { localStorage.setItem('cube-settings', JSON.stringify(settings)); } catch (_) {}
+}
+
+const THEMES = {
+  dark: {
+    bg: 0x0b0e14,
+    vars: {
+      '--bg': '#0b0e14',
+      '--panel-bg': 'rgba(13,16,23,.98)',
+      '--surface': 'rgba(24,29,40,.96)',
+      '--surface-hover': 'rgba(30,36,50,.98)',
+      '--border': 'rgba(255,255,255,.06)',
+      '--border-strong': 'rgba(255,255,255,.1)',
+      '--text': '#e8ecf3',
+      '--text-dim': '#93a0b5',
+      '--text-muted': '#6b7a90',
+      '--accent': '#4ade80',
+      '--accent-fg': '#06210f'
+    }
+  },
+  midnight: {
+    bg: 0x050810,
+    vars: {
+      '--bg': '#050810',
+      '--panel-bg': 'rgba(8,12,22,.99)',
+      '--surface': 'rgba(15,22,38,.96)',
+      '--surface-hover': 'rgba(20,28,48,.98)',
+      '--border': 'rgba(255,255,255,.06)',
+      '--border-strong': 'rgba(255,255,255,.1)',
+      '--text': '#e8ecf3',
+      '--text-dim': '#93a0b5',
+      '--text-muted': '#6b7a90',
+      '--accent': '#60a5fa',
+      '--accent-fg': '#0a1628'
+    }
+  }
+};
+
+/* =========================================================
+   1. RENDERER / SCENE / CAMERA
+   ========================================================= */
+const host = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({
+  antialias: !isTouch,
+  alpha: false,
+  powerPreference: isTouch ? 'default' : 'high-performance',
+  stencil: false,
+  depth: true
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDPR));
+host.appendChild(renderer.domElement);
+const canvas = renderer.domElement;
+canvas.style.touchAction = 'none';
+
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  showToast('Graphics context lost. Please refresh.', 8000);
+}, false);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0e14);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
+
+let camTheta = 0.72, camPhi = 1.05, camDist = 8, zoomFactor = 1;
+const DEFAULT_THETA = 0.72, DEFAULT_PHI = 1.05;
+const FIT_R = 2.1, MARGIN = 1.28;
+
+/* camera smoothing targets */
+let camThetaT = camTheta, camPhiT = camPhi, zoomT = zoomFactor, camLerp = false;
+
+function fitCamera() {
+  const t = Math.tan((camera.fov * Math.PI / 180) / 2);
+  camDist = Math.max((FIT_R * MARGIN) / t, (FIT_R * MARGIN) / (t * camera.aspect)) * zoomFactor;
+}
+function updateCamera() {
+  camera.position.set(
+    camDist * Math.sin(camPhi) * Math.sin(camTheta),
+    camDist * Math.cos(camPhi),
+    camDist * Math.sin(camPhi) * Math.cos(camTheta)
+  );
+  camera.lookAt(0, 0, 0);
+}
+
+function resize() {
+  const w = host.clientWidth || 1;
+  const h = host.clientHeight || 1;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  fitCamera();
+  needsRender = true;
+}
+new ResizeObserver(resize).observe(host);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a4a66, 1.7));
+const dir = new THREE.DirectionalLight(0xffffff, 1.9);
+dir.position.set(5, 10, 7);
+scene.add(dir);
+
+/* =========================================================
+   2. CUBE
+   ========================================================= */
+const cubeGroup = new THREE.Group();
+scene.add(cubeGroup);
+
+const COLORS = {
+  R: 0xe03a3e, L: 0xff8c1a, U: 0xf5f7fa,
+  D: 0xffd700, F: 0x00b24a, B: 0x1a6dd4,
+  IN: 0x1a1d24
+};
+const sharedMat = new THREE.MeshLambertMaterial({ vertexColors: true, color: 0xffffff });
+const SIZE = 0.955;
+const LOCAL_AXES = [
+  [ 1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]
+];
+
+function makeCubieGeometry(stickers) {
+  const g = new THREE.BoxGeometry(SIZE, SIZE, SIZE);
+  const count = g.attributes.position.count;
+  const colors = new Float32Array(count * 3);
+  const tmp = new THREE.Color();
+  for (let f = 0; f < 6; f++) {
+    tmp.setHex(stickers[f] ? COLORS[stickers[f]] : COLORS.IN);
+    for (let v = 0; v < 4; v++) {
+      const i = (f * 4 + v) * 3;
+      colors[i] = tmp.r; colors[i + 1] = tmp.g; colors[i + 2] = tmp.b;
+    }
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return g;
+}
+
+const cubies = [];
+function buildCube() {
+  for (const c of cubies) { cubeGroup.remove(c); c.geometry.dispose(); }
+  cubies.length = 0;
+  for (let x = -1; x <= 1; x++)
+  for (let y = -1; y <= 1; y++)
+  for (let z = -1; z <= 1; z++) {
+    if (!x && !y && !z) continue;
+    const stickers = [
+      x ===  1 ? 'R' : null, x === -1 ? 'L' : null,
+      y ===  1 ? 'U' : null, y === -1 ? 'D' : null,
+      z ===  1 ? 'F' : null, z === -1 ? 'B' : null
+    ];
+    const mesh = new THREE.Mesh(makeCubieGeometry(stickers), sharedMat);
+    mesh.position.set(x, y, z);
+    mesh.userData.stickers = stickers;
+    mesh.userData.home = new THREE.Vector3(x, y, z);
+    cubeGroup.add(mesh);
+    cubies.push(mesh);
+  }
+}
+buildCube();
+
+/* =========================================================
+   3. SOLVED DETECTION
+   ========================================================= */
+const _m4 = new THREE.Matrix4();
+const _v3 = new THREE.Vector3();
+const FACE_OF = (n) =>
+  n.x >  0.5 ? 'R' : n.x < -0.5 ? 'L' :
+  n.y >  0.5 ? 'U' : n.y < -0.5 ? 'D' :
+  n.z >  0.5 ? 'F' : n.z < -0.5 ? 'B' : null;
+
+function isSolved() {
+  for (const c of cubies) {
+    _m4.makeRotationFromQuaternion(c.quaternion);
+    for (let i = 0; i < 6; i++) {
+      const n = _v3.set(...LOCAL_AXES[i]).transformDirection(_m4).round();
+      const face = FACE_OF(n);
+      if (!face) continue;
+      if (Math.abs(c.position.dot(n) - 1) < 0.05 && c.userData.stickers[i] !== face) return false;
+    }
+  }
+  return true;
+}
+
+/* =========================================================
+   4. ROTATION ENGINE
+   ========================================================= */
+const AXIS_VEC = {
+  x: new THREE.Vector3(1, 0, 0),
+  y: new THREE.Vector3(0, 1, 0),
+  z: new THREE.Vector3(0, 0, 1)
+};
+
+const moveQueue = [];
+let animating = false;
+let animToken = 0;
+let needsRender = true;
+let currentPivot = null;
+let currentTurn  = null;
+
+const easeInOut = t => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+
+function snapQuaternion(obj) {
+  const m = new THREE.Matrix4().makeRotationFromQuaternion(obj.quaternion);
+  const e = m.elements;
+  for (let i = 0; i < 16; i++) e[i] = Math.round(e[i]);
+  obj.quaternion.setFromRotationMatrix(m);
+}
+
+function settleTurn() {
+  if (!currentPivot || !currentTurn) { currentPivot = null; currentTurn = null; return; }
+  const pivot = currentPivot;
+  const { axisVec, target, affected } = currentTurn;
+  pivot.setRotationFromAxisAngle(axisVec, target);
+  pivot.updateMatrixWorld(true);
+  for (const c of affected) {
+    cubeGroup.attach(c);
+    c.position.set(Math.round(c.position.x), Math.round(c.position.y), Math.round(c.position.z));
+    snapQuaternion(c);
+  }
+  cubeGroup.remove(pivot);
+  currentPivot = null;
+  currentTurn  = null;
+  needsRender  = true;
+}
+
+function hardStop() {
+  animToken++;
+  settleTurn();
+  animating = false;
+  moveQueue.length = 0;
+}
+
+function animateRotation(mv, onDone) {
+  const token = ++animToken;
+  const axisVec = AXIS_VEC[mv.axis];
+  const affected = [];
+  for (const c of cubies) {
+    if (Math.round(c.position[mv.axis]) === mv.layer) affected.push(c);
+  }
+  if (affected.length === 0) { onDone(); return; }
+
+  const pivot = new THREE.Group();
+  cubeGroup.add(pivot);
+  for (const c of affected) pivot.attach(c);
+
+  const target = mv.dir * Math.PI / 2;
+  currentPivot = pivot;
+  currentTurn  = { axisVec, target, affected };
+
+  const start = performance.now();
+  const dur = mv.duration || settings.speed;
+
+  function step(now) {
+    if (token !== animToken) return;
+    const t = Math.min(1, (now - start) / dur);
+    pivot.setRotationFromAxisAngle(axisVec, target * easeInOut(t));
+    needsRender = true;
+    if (t < 1) requestAnimationFrame(step);
+    else { settleTurn(); onDone(); }
+  }
+  requestAnimationFrame(step);
+}
+
+function nextMove() {
+  if (moveQueue.length === 0) { animating = false; onQueueEmpty(); return; }
+  animating = true;
+  animateRotation(moveQueue.shift(), nextMove);
+}
+
+function pushMove(axis, layer, dir, duration) {
+  moveQueue.push({ axis, layer, dir, duration: duration || settings.speed });
+  if (!animating) nextMove();
+}
+
+const MOVES = {
+  R: { axis: 'x', layer:  1, dir: -1 }, L: { axis: 'x', layer: -1, dir:  1 },
+  U: { axis: 'y', layer:  1, dir: -1 }, D: { axis: 'y', layer: -1, dir:  1 },
+  F: { axis: 'z', layer:  1, dir: -1 }, B: { axis: 'z', layer: -1, dir:  1 },
+  M: { axis: 'x', layer:  0, dir:  1 }, E: { axis: 'y', layer:  0, dir:  1 },
+  S: { axis: 'z', layer:  0, dir: -1 }
+};
+
+function parseAlg(str) {
+  return str.trim().toUpperCase().split(/\s+/).filter(Boolean).map(tok => {
+    const m = tok.match(/^([RLUDFBMES])(['2]?)$/);
+    if (!m) return null;
+    const base = MOVES[m[1]];
+    let d = base.dir, times = 1;
+    if (m[2] === "'") d = -d;
+    if (m[2] === '2') times = 2;
+    return { axis: base.axis, layer: base.layer, dir: d, times };
+  }).filter(Boolean);
+}
+
+function runAlg(str, speed = 170, count = false) {
+  const moves = parseAlg(str);
+  for (const mv of moves) {
+    for (let i = 0; i < mv.times; i++) {
+      moveQueue.push({ axis: mv.axis, layer: mv.layer, dir: mv.dir, duration: speed });
+      if (count) state.moves++;
+    }
+  }
+  if (count) { ensureTimer(); updateHUD(); }
+  if (!animating) nextMove();
+}
+
+/* =========================================================
+   5. STATE / HUD
+   ========================================================= */
+const state = {
+  mode: 'play',
+  scrambled: false,
+  timerRunning: false,
+  startTime: 0,
+  elapsed: 0,
+  moves: 0
+};
+const history = [];
+
+const timeEl = document.getElementById('time');
+const movesEl = document.getElementById('moves');
+const toastEl = document.getElementById('toast');
+const loadingEl = document.getElementById('loading');
+const undoBtn = document.getElementById('btnUndo');
+
+let toastTimer;
+function showToast(msg, ms = 3200) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+}
+
+function ensureTimer() {
+  if (state.scrambled && !state.timerRunning) {
+    state.timerRunning = true;
+    state.startTime = performance.now() - state.elapsed * 1000;
+  }
+}
+
+let lastMovesShown = 0;
+function updateHUD() {
+  timeEl.textContent = state.elapsed.toFixed(2);
+  if (movesEl.textContent !== String(state.moves)) {
+    movesEl.textContent = state.moves;
+    if (state.moves !== lastMovesShown) {
+      movesEl.classList.remove('bump');
+      void movesEl.offsetWidth;
+      movesEl.classList.add('bump');
+      lastMovesShown = state.moves;
+    }
+  }
+  updateUndoButton();
+}
+
+function updateUndoButton() {
+  undoBtn.disabled = history.length === 0;
+}
+
+function bumpHaptic(ms = 8) {
+  if (settings.haptic && navigator.vibrate) navigator.vibrate(ms);
+}
+
+/* Sound */
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playClick(freq = 240, dur = 0.035, vol = 0.05) {
+  if (!settings.sound) return;
+  const ac = ensureAudio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  o.connect(g); g.connect(ac.destination);
+  const t = ac.currentTime;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.start(t); o.stop(t + dur);
+}
+function playSolved() {
+  if (!settings.sound) return;
+  const ac = ensureAudio(); if (!ac) return;
+  [523.25, 659.25, 783.99].forEach((f, i) => {
+    setTimeout(() => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      o.connect(g); g.connect(ac.destination);
+      const t = ac.currentTime;
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+      o.start(t); o.stop(t + 0.25);
+    }, i * 90);
+  });
+}
+
+function onQueueEmpty() {
+  if (state.mode !== 'play') return;
+  if (state.scrambled && isSolved() && state.moves > 0) {
+    state.scrambled = false;
+    state.timerRunning = false;
+    bumpHaptic([30, 60, 30]);
+    playSolved();
+    showToast(`Solved in ${state.elapsed.toFixed(2)}s with ${state.moves} moves`, 5000);
+  }
+}
+
+/* =========================================================
+   6. POINTER INPUT
+   ========================================================= */
+const raycaster = new THREE.Raycaster();
+const pointers = new Map();
+let gesture = null;
+let orbitDrag = null, turnDrag = null, pinchDrag = null;
+
+function toNDC(e) {
+  const r = canvas.getBoundingClientRect();
+  return new THREE.Vector2(
+    ((e.clientX - r.left) / r.width) * 2 - 1,
+    -((e.clientY - r.top) / r.height) * 2 + 1
+  );
+}
+function worldToScreen(v) {
+  const p = v.clone().project(camera);
+  const r = canvas.getBoundingClientRect();
+  return new THREE.Vector2((p.x * .5 + .5) * r.width, (-p.y * .5 + .5) * r.height);
+}
+function pick(e) {
+  raycaster.setFromCamera(toNDC(e), camera);
+  const hits = raycaster.intersectObjects(cubies, false);
+  return hits.length ? hits[0] : null;
+}
+
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (document.body.classList.contains('settings-open') && isTouch) {
+    setSettings(false);
+    return;
+  }
+  if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    pinchDrag = {
+      dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+      cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2,
+      zoom: zoomFactor, theta: camTheta, phi: camPhi
+    };
+    gesture = 'pinch'; orbitDrag = null; turnDrag = null;
+    return;
+  }
+  if (pointers.size > 2) return;
+
+  if (e.button === 2) {
+    orbitDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, theta: camTheta, phi: camPhi };
+    gesture = 'orbit'; return;
+  }
+
+  const hit = animating ? null : pick(e);
+  if (hit) {
+    const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).round();
+    turnDrag = {
+      id: e.pointerId, sx: e.clientX, sy: e.clientY,
+      normal: n, point: hit.point.clone(), object: hit.object,
+      threshold: e.pointerType === 'touch' ? 11 : 8,
+      done: false
+    };
+    gesture = 'turn';
+  } else {
+    orbitDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, theta: camTheta, phi: camPhi };
+    gesture = 'orbit';
+  }
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  const rec = pointers.get(e.pointerId);
+  if (rec) { rec.x = e.clientX; rec.y = e.clientY; }
+
+  if (gesture === 'pinch' && pointers.size >= 2 && pinchDrag) {
+    const [a, b] = [...pointers.values()];
+    const d  = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+    const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+    zoomFactor = Math.max(0.62, Math.min(2.2, pinchDrag.zoom * (pinchDrag.dist / d)));
+    camTheta = pinchDrag.theta - (cx - pinchDrag.cx) * 0.008;
+    camPhi   = Math.max(0.18, Math.min(Math.PI - 0.18, pinchDrag.phi - (cy - pinchDrag.cy) * 0.008));
+    camLerp = false; fitCamera(); needsRender = true;
+    return;
+  }
+
+  if (gesture === 'orbit' && orbitDrag && orbitDrag.id === e.pointerId) {
+    camTheta = orbitDrag.theta - (e.clientX - orbitDrag.x) * 0.0075;
+    camPhi   = Math.max(0.18, Math.min(Math.PI - 0.18,
+               orbitDrag.phi - (e.clientY - orbitDrag.y) * 0.0075));
+    camLerp = false; needsRender = true;
+    return;
+  }
+
+  if (gesture === 'turn' && turnDrag && turnDrag.id === e.pointerId && !turnDrag.done) {
+    const dx = e.clientX - turnDrag.sx, dy = e.clientY - turnDrag.sy;
+    if (Math.hypot(dx, dy) > turnDrag.threshold) {
+      decideTurn(dx, dy);
+      turnDrag.done = true;
+      bumpHaptic(8);
+    }
+  }
+});
+
+function releasePointer(e) {
+  pointers.delete(e.pointerId);
+  if (orbitDrag && orbitDrag.id === e.pointerId) { orbitDrag = null; if (gesture === 'orbit') gesture = null; }
+  if (turnDrag  && turnDrag.id  === e.pointerId) { turnDrag  = null; if (gesture === 'turn')  gesture = null; }
+  if (pointers.size < 2) { pinchDrag = null; if (gesture === 'pinch') gesture = null; }
+  if (pointers.size === 0) { gesture = null; orbitDrag = null; turnDrag = null; pinchDrag = null; }
+}
+canvas.addEventListener('pointerup', releasePointer);
+canvas.addEventListener('pointercancel', releasePointer);
+
+function decideTurn(dx, dy) {
+  const n = turnDrag.normal, p = turnDrag.point;
+  const candidates = [];
+  for (const ax of [AXIS_VEC.x, AXIS_VEC.y, AXIS_VEC.z]) {
+    if (Math.abs(ax.dot(n)) > 0.5) continue;
+    for (const s of [1, -1]) {
+      const t = ax.clone().multiplyScalar(s);
+      const a = worldToScreen(p);
+      const b = worldToScreen(p.clone().addScaledVector(t, 0.5));
+      const sd = b.sub(a).normalize();
+      candidates.push({ score: sd.x * dx + sd.y * dy, t });
+    }
+  }
+  if (!candidates.length) return;
+
+  candidates.sort((a, b) => b.score - a.score);
+  const tangent = candidates[0].t;
+  const axisVec = new THREE.Vector3().crossVectors(n, tangent).round();
+
+  let axisName = 'x', d = 1;
+  if (Math.abs(axisVec.x) > 0.5)      { axisName = 'x'; d = Math.sign(axisVec.x); }
+  else if (Math.abs(axisVec.y) > 0.5) { axisName = 'y'; d = Math.sign(axisVec.y); }
+  else                                { axisName = 'z'; d = Math.sign(axisVec.z); }
+
+  const layer = Math.round(turnDrag.object.position[axisName]);
+  userTurn(axisName, layer, d, 1);
+}
+
+/* keyboard */
+const KEYMAP = { r:'R', l:'L', u:'U', d:'D', f:'F', b:'B', m:'M', e:'E', s:'S' };
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape') { setSettings(false); return; }
+  const k = e.key.toLowerCase();
+  if (!KEYMAP[k] || moveQueue.length > 6) return;
+  const mv = MOVES[KEYMAP[k]];
+  const d = e.shiftKey ? -mv.dir : mv.dir;
+  userTurn(mv.axis, mv.layer, d, 1);
+});
+
+/* =========================================================
+   7. USER MOVE / UNDO
+   ========================================================= */
+function userTurn(axis, layer, dir, times = 1) {
+  for (let i = 0; i < times; i++) {
+    history.push({ axis, layer, dir });
+    state.moves++;
+    pushMove(axis, layer, dir, settings.speed);
+  }
+  ensureTimer();
+  updateHUD();
+  playClick(240);
+}
+
+function doUndo() {
+  if (history.length === 0) return;
+  const m = history.pop();
+  state.moves = Math.max(0, state.moves - 1);
+  pushMove(m.axis, m.layer, -m.dir, settings.speed);
+  updateHUD();
+  bumpHaptic(6);
+  playClick(180);
+}
+
+/* =========================================================
+   8. ACTIONS
+   ========================================================= */
+function doScramble() {
+  if (animating && moveQueue.length > 0) hardStop();
+  history.length = 0;
+  state.moves = 0;
+  state.elapsed = 0;
+  state.timerRunning = false;
+  updateHUD();
+
+  const faces = ['R','L','U','D','F','B'], mods = ['', "'", '2'];
+  const alg = [];
+  let last = '';
+  const len = Math.max(5, Math.min(40, +settings.scrambleLen || 22));
+  for (let i = 0; i < len; i++) {
+    let f;
+    do { f = faces[(Math.random() * 6) | 0]; } while (f === last);
+    last = f;
+    alg.push(f + mods[(Math.random() * 3) | 0]);
+  }
+
+  state.scrambled = true;
+  runAlg(alg.join(' '), isTouch ? 85 : 78);
+  showToast('Timer starts on your first move');
+}
+
+function doReset() {
+  hardStop();
+  history.length = 0;
+  for (const c of cubies) {
+    c.position.copy(c.userData.home);
+    c.quaternion.identity();
+  }
+  state.moves = 0;
+  state.elapsed = 0;
+  state.timerRunning = false;
+  state.scrambled = false;
+  updateHUD();
+  needsRender = true;
+}
+
+function resetView() {
+  camThetaT = DEFAULT_THETA;
+  camPhiT   = DEFAULT_PHI;
+  zoomT     = 1;
+  camLerp   = true;
+  needsRender = true;
+}
+
+document.getElementById('btnUndo').onclick = doUndo;
+document.getElementById('btnScramble').onclick = doScramble;
+document.getElementById('btnReset').onclick = doReset;
+document.getElementById('btnView').onclick = resetView;
+
+/* mobile pad */
+let primeOn = false;
+const primeBtn = document.getElementById('primeToggle');
+primeBtn.addEventListener('click', () => {
+  primeOn = !primeOn;
+  primeBtn.classList.toggle('on', primeOn);
+  primeBtn.textContent = primeOn ? "'" : "'";
+  bumpHaptic(6);
+});
+document.querySelectorAll('#pad button[data-face]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (moveQueue.length > 6) return;
+    const mv = MOVES[btn.dataset.face];
+    const d = primeOn ? -mv.dir : mv.dir;
+    userTurn(mv.axis, mv.layer, d, 1);
+  });
+});
+
+/* =========================================================
+   9. TUTORIAL
+   ========================================================= */
+const TUTORIAL = [
+  { title: '0 - Notation',
+    body: `<b>R L U D F B</b> = Right, Left, Up, Down, Front, Back face. Turn 90 degrees clockwise as you look at that face.<br>
+           <b>R'</b> (prime) = counter-clockwise. <b>R2</b> = 180 degrees.<br>
+           Hold the cube the same way for every algorithm below.`,
+    algs: [] },
+  { title: '1 - The White Cross',
+    body: `Turn the cube so the <b>white centre is on the bottom</b>. Build a white plus sign around it. Each edge's side colour must match the centre next to it.<br><br>
+           <b>How:</b> bring a white edge to the top layer, rotate the top until its side colour matches that face's centre, then turn that face twice (e.g. <b>F2</b>) to drop it into the bottom layer. Repeat for all four edges.`,
+    algs: [] },
+  { title: '2 - The White Corners',
+    body: `White still on the bottom. Find a white corner in the top layer and rotate the top until it sits <b>directly above the slot it belongs in</b>. Then repeat this move until the corner is solved (1 to 5 times).`,
+    algs: [{ alg: "R' D' R D", label: 'Corner insert. Repeat until solved.' }] },
+  { title: '3 - The Middle Layer',
+    body: `Flip the cube so <b>white is on the bottom and yellow on top</b>. Find a top-layer edge with <b>no yellow</b>. Line its front colour up with the front centre, then use one of these:`,
+    algs: [
+      { alg: "U R U' R' U' F' U F", label: 'Insert edge into the RIGHT slot' },
+      { alg: "U' L' U L U F U' F'", label: 'Insert edge into the LEFT slot' }
+    ] },
+  { title: '4 - The Yellow Cross',
+    body: `Yellow on top. You will see a dot, an L-shape, a line, or the cross. Apply the move and check again (1 to 3 times). For the <b>L-shape</b>, hold it so it points to the top-left.`,
+    algs: [{ alg: "F R U R' U' F'", label: 'Repeat until the yellow cross appears' }] },
+  { title: '5 - Orient the Yellow Corners',
+    body: `Now make the whole top face yellow. Hold the cube so an <b>unsolved corner sits at the front-right-top</b> and run the Sune. When that corner is yellow, turn <b>only the U layer</b> to bring the next unsolved corner to front-right and repeat. The rest of the cube scrambles temporarily and fixes itself.`,
+    algs: [{ alg: "R U R' U R U2 R'", label: 'Sune. Orient one corner.' }] },
+  { title: '6 - Position the Yellow Corners',
+    body: `Every corner is yellow on top but may be in the wrong spot. Find a corner already in the correct position, hold it at the <b>front-right</b>, and apply the move. Repeat (rotating the top layer only) until all four corners sit correctly.`,
+    algs: [{ alg: "U R U' L' U R' U' L", label: 'Cycle three top corners' }] },
+  { title: '7 - Position the Yellow Edges',
+    body: `Only the four top edges are left. Hold a <b>solved edge at the back</b> and apply the move. It cycles the other three edges. Repeat until the cube is solved.`,
+    algs: [{ alg: "F2 U L R' F2 L' R U F2", label: 'Cycle three top edges' }] }
+];
+
+const tutPanel = document.getElementById('tutorial');
+const playIcon = '<svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+
+function renderTutorial() {
+  tutPanel.innerHTML = TUTORIAL.map(step => {
+    const algs = step.algs.map(a => `
+      <div class="algrow">
+        <code>${a.alg}</code>
+        <button class="runbtn" data-alg="${a.alg}">${playIcon} Run</button>
+      </div>
+      <div class="algdesc">${a.label}</div>`).join('');
+    return `<div class="step"><h3>${step.title}</h3><p>${step.body}</p>${algs}</div>`;
+  }).join('');
+  tutPanel.querySelectorAll('.runbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      runAlg(btn.dataset.alg, Math.max(180, settings.speed + 60));
+      playClick(300, 0.04);
+    });
+  });
+}
+renderTutorial();
+
+/* =========================================================
+   10. MODE / SETTINGS UI
+   ========================================================= */
+const tabPlay = document.getElementById('tabPlay');
+const tabTutorial = document.getElementById('tabTutorial');
+const settingsPanel = document.getElementById('settings');
+const btnSettings = document.getElementById('btnSettings');
+
+function setMode(mode) {
+  state.mode = mode;
+  if (mode === 'tutorial') setSettings(false);
+  document.body.classList.toggle('tutorial', mode === 'tutorial');
+  tabPlay.classList.toggle('active', mode === 'play');
+  tabTutorial.classList.toggle('active', mode === 'tutorial');
+  setTimeout(resize, 320);
+}
+tabPlay.onclick = () => setMode('play');
+tabTutorial.onclick = () => setMode('tutorial');
+
+function setSettings(open) {
+  if (open && document.body.classList.contains('tutorial')) {
+    document.body.classList.remove('tutorial');
+    state.mode = 'play';
+    tabPlay.classList.add('active');
+    tabTutorial.classList.remove('active');
+  }
+  document.body.classList.toggle('settings-open', open);
+  settingsPanel.setAttribute('aria-hidden', String(!open));
+  btnSettings.classList.toggle('active', open);
+  setTimeout(resize, 320);
+}
+btnSettings.onclick = () => setSettings(!document.body.classList.contains('settings-open'));
+document.getElementById('btnCloseSettings').onclick = () => setSettings(false);
+
+/* =========================================================
+   11. APPLY SETTINGS
+   ========================================================= */
+function applyTheme(name) {
+  const t = THEMES[name] || THEMES.dark;
+  Object.entries(t.vars).forEach(([k, v]) => {
+    document.documentElement.style.setProperty(k, v);
+  });
+  if (typeof scene !== 'undefined' && scene.background) {
+    scene.background.setHex(t.bg);
+    needsRender = true;
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t.vars['--bg']);
+}
+
+function applyQuality() {
+  let dpr;
+  if (settings.quality === 'low') dpr = 1;
+  else if (settings.quality === 'high') dpr = Math.min(window.devicePixelRatio || 1, 2);
+  else dpr = Math.min(window.devicePixelRatio || 1, maxDPR);
+  renderer.setPixelRatio(dpr);
+  needsRender = true;
+}
+
+function applySettings() {
+  applyTheme(settings.theme);
+  applyQuality();
+}
+
+function syncInputs() {
+  document.getElementById('sSpeed').value = Math.max(1, Math.min(10, Math.round((460 - settings.speed) / 40)));
+  document.getElementById('sScrambleLen').value = settings.scrambleLen;
+  document.getElementById('sTheme').value = settings.theme;
+  document.getElementById('sHaptic').checked = settings.haptic;
+  document.getElementById('sSound').checked = settings.sound;
+  document.getElementById('sQuality').value = settings.quality;
+}
+
+function bindInput(id, key, type = 'value') {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const handler = () => {
+    if (type === 'checked') settings[key] = el.checked;
+    else if (el.type === 'number') settings[key] = +el.value || DEFAULTS[key];
+    else if (el.type === 'range') settings[key] = 460 - (+el.value * 40);
+    else settings[key] = el.value;
+    saveSettings();
+    applySettings();
+    if (el.type === 'number') el.value = settings[key];
+  };
+  if (el.type === 'range' || el.type === 'number') el.addEventListener('change', handler);
+  else el.addEventListener('input', handler);
+}
+
+bindInput('sSpeed', 'speed');
+bindInput('sScrambleLen', 'scrambleLen');
+bindInput('sTheme', 'theme');
+bindInput('sHaptic', 'haptic', 'checked');
+bindInput('sSound', 'sound', 'checked');
+bindInput('sQuality', 'quality');
+
+document.getElementById('btnResetSettings').onclick = () => {
+  Object.assign(settings, DEFAULTS);
+  saveSettings();
+  syncInputs();
+  applySettings();
+  showToast('Settings reset');
+};
+
+document.getElementById('btnClearData').onclick = () => {
+  try { localStorage.removeItem('cube-settings'); } catch (_) {}
+  Object.assign(settings, DEFAULTS);
+  syncInputs();
+  applySettings();
+  showToast('Saved data cleared');
+};
+
+syncInputs();
+applySettings();
+
+/* =========================================================
+   12. RENDER LOOP
+   ========================================================= */
+let lastHUDTick = 0;
+
+/* camera intro */
+camTheta = -0.4;
+camPhi   = 1.55;
+zoomFactor = 1.9;
+camThetaT = DEFAULT_THETA;
+camPhiT   = DEFAULT_PHI;
+zoomT     = 1;
+camLerp   = true;
+
+function loop(now) {
+  requestAnimationFrame(loop);
+
+  if (camLerp) {
+    camTheta += (camThetaT - camTheta) * 0.18;
+    camPhi   += (camPhiT   - camPhi)   * 0.18;
+    zoomFactor += (zoomT   - zoomFactor) * 0.18;
+    if (Math.abs(camThetaT - camTheta) < 0.001 &&
+        Math.abs(camPhiT   - camPhi)   < 0.001 &&
+        Math.abs(zoomT     - zoomFactor) < 0.001) {
+      camTheta = camThetaT;
+      camPhi   = camPhiT;
+      zoomFactor = zoomT;
+      camLerp = false;
+    }
+    fitCamera();
+    needsRender = true;
+  }
+
+  if (needsRender) {
+    needsRender = false;
+    updateCamera();
+    renderer.render(scene, camera);
+  }
+
+  if (state.timerRunning && now - lastHUDTick > 80) {
+    state.elapsed = (now - state.startTime) / 1000;
+    timeEl.textContent = state.elapsed.toFixed(2);
+    lastHUDTick = now;
+  }
+}
+
+/* =========================================================
+   13. BOOT
+   ========================================================= */
+resize();
+updateCamera();
+needsRender = true;
+updateHUD();
+requestAnimationFrame(loop);
+
+loadingEl.classList.add('hidden');
+setTimeout(() => loadingEl.remove(), 400);
+
+setTimeout(() => {
+  const el = document.getElementById('loading');
+  if (el && !el.classList.contains('hidden')) {
+    el.innerHTML = '<div style="color:#ff6b6b">Still loading. Check your connection and refresh.</div>';
+  }
+}, 9000);
+
+showToast('Drag a face to turn. Drag background to orbit. Pinch to zoom.', 4600);
+</script>
+</body>
+<style>
+</style><script>/*Here write your javascript code*/</script></html>

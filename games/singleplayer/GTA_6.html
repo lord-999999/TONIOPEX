@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3D City Shooter - Parachute, F5 Camera & Medkits</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+        body { overflow: hidden; background-color: #000; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; touch-action: none; }
+
+        #crosshair {
+            position: absolute; top: 50%; left: 50%;
+            width: 14px; height: 14px;
+            border: 2px solid #ff3838; border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none; z-index: 10;
+            box-shadow: 0 0 6px rgba(255, 56, 56, 0.8);
+        }
+        #crosshair::before {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            width: 4px; height: 4px; background: #fff;
+            transform: translate(-50%, -50%); border-radius: 50%;
+        }
+
+        #ui-container {
+            position: absolute; top: 15px; left: 15px;
+            color: #fff; text-shadow: 0 2px 5px rgba(0,0,0,0.9);
+            pointer-events: none; z-index: 10;
+        }
+        .bar-container {
+            width: 160px; height: 16px; background: rgba(15, 15, 15, 0.75);
+            border: 2px solid #ffffff; border-radius: 6px; margin-top: 4px; overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+        }
+        #health-bar { width: 100%; height: 100%; background: linear-gradient(90deg, #ff3838, #2ed573); transition: width 0.1s ease; }
+
+        #weapon-card {
+            margin-top: 8px; font-size: 14px; font-weight: 800;
+            background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 4px;
+            border-left: 4px solid #f1c40f; display: inline-block;
+        }
+
+        #f5-cam-btn {
+            position: absolute; top: 145px; right: 25px;
+            padding: 8px 14px;
+            background: rgba(20, 20, 20, 0.85);
+            border: 2px solid #f1c40f; border-radius: 18px;
+            color: #f1c40f; font-weight: 900; font-size: 12px;
+            box-shadow: 0 0 10px rgba(241, 196, 15, 0.4);
+            z-index: 30; touch-action: none; cursor: pointer;
+        }
+        #f5-cam-btn:active { transform: scale(0.95); background: #f1c40f; color: #000; }
+
+        #minimap-container {
+            position: absolute; top: 15px; right: 15px;
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            background: rgba(10, 15, 20, 0.85);
+            border: 2px solid #2ed573;
+            box-shadow: 0 0 12px rgba(46, 213, 115, 0.4), inset 0 0 8px rgba(0, 0, 0, 0.8);
+            z-index: 25; pointer-events: none; overflow: hidden;
+        }
+        #minimap { width: 100%; height: 100%; display: block; }
+
+        #touch-controls {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 15;
+        }
+
+        #joystick-zone {
+            position: absolute; bottom: 35px; left: 30px;
+            width: 125px; height: 125px;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(0,0,0,0.4) 100%);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%; touch-action: none;
+            backdrop-filter: blur(2px);
+        }
+        #joystick-knob {
+            position: absolute; top: 50%; left: 50%;
+            width: 52px; height: 52px;
+            background: radial-gradient(circle, #ffffff 0%, #bdc3c7 100%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+        }
+
+        #fire-btn {
+            position: absolute; bottom: 40px; right: 30px;
+            width: 85px; height: 85px;
+            background: linear-gradient(135deg, #ff4757, #ee5253);
+            border: 3px solid #ffffff; border-radius: 50%;
+            color: white; font-weight: 800; font-size: 18px; letter-spacing: 1px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 6px 15px rgba(238, 82, 83, 0.5);
+            z-index: 20; touch-action: none;
+        }
+        #fire-btn:active { background: #c0392b; transform: scale(0.94); }
+
+        #pickup-btn {
+            display: none;
+            position: absolute; bottom: 135px; right: 30px;
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #f1c40f, #e67e22);
+            border: 2px solid #fff; border-radius: 20px;
+            color: black; font-weight: 900; font-size: 13px;
+            text-align: center; box-shadow: 0 4px 12px rgba(241, 196, 15, 0.5);
+            z-index: 20; touch-action: none;
+        }
+        #pickup-btn:active { transform: scale(0.95); }
+
+        #medkit-btn {
+            display: none;
+            position: absolute; bottom: 185px; right: 30px;
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #2ed573, #10ac84);
+            border: 2px solid #fff; border-radius: 20px;
+            color: white; font-weight: 900; font-size: 13px;
+            text-align: center; box-shadow: 0 4px 12px rgba(46, 213, 115, 0.5);
+            z-index: 20; touch-action: none;
+        }
+        #medkit-btn:active { transform: scale(0.95); }
+
+        #vehicle-btn {
+            display: none;
+            position: absolute; bottom: 235px; right: 30px;
+            padding: 12px 18px;
+            border: 2px solid #fff; border-radius: 25px;
+            color: white; font-weight: 900; font-size: 13px;
+            text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 20; touch-action: none;
+        }
+        #vehicle-btn:active { transform: scale(0.94); }
+
+        #heli-controls {
+            display: none;
+            position: absolute; bottom: 180px; left: 35px;
+            flex-direction: column; gap: 12px; z-index: 20;
+        }
+        .heli-btn {
+            width: 65px; height: 50px;
+            background: rgba(0, 210, 211, 0.85);
+            border: 2px solid #fff; border-radius: 12px;
+            color: black; font-weight: 900; font-size: 13px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4); touch-action: none;
+        }
+        .heli-btn:active { transform: scale(0.95); background: #00a8ff; }
+
+        #aim-zone {
+            position: absolute; top: 0; right: 0; width: 60%; height: 100%;
+            touch-action: none;
+        }
+
+        #game-over-screen {
+            display: none; position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(20,20,20,0.95) 0%, rgba(0,0,0,0.98) 100%);
+            flex-direction: column; align-items: center; justify-content: center;
+            z-index: 100; color: white; text-align: center;
+        }
+        #game-over-screen h1 { font-size: 48px; color: #ff4757; margin-bottom: 10px; font-weight: 900; letter-spacing: 2px; }
+        #game-over-screen p { font-size: 22px; margin-bottom: 25px; color: #ced6e0; }
+        #respawn-btn {
+            padding: 14px 38px; font-size: 18px; font-weight: bold;
+            background: linear-gradient(135deg, #2ed573, #2bcbba);
+            color: white; border: none; border-radius: 30px;
+            cursor: pointer; box-shadow: 0 6px 18px rgba(46, 213, 115, 0.4);
+            transition: 0.2s; letter-spacing: 1px;
+        }
+        #respawn-btn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+
+    <div id="crosshair"></div>
+
+    <div id="ui-container">
+        <h2 style="font-weight: 800; font-size: 22px;">SCORE: <span id="score" style="color: #ffd32a;">0</span></h2>
+        <div style="font-size: 13px; font-weight: 600; margin-top: 4px; letter-spacing: 1px;">HEALTH</div>
+        <div class="bar-container">
+            <div id="health-bar"></div>
+        </div>
+        <div id="weapon-card">EQUIPPED: <span id="current-weapon-name" style="color: #f1c40f;">PISTOL</span></div>
+        <div id="enemy-counter" style="font-size: 13px; font-weight: bold; margin-top: 4px; color: #ff6b6b;">ENEMIES: 16</div>
+        <div id="vehicle-status" style="font-size: 14px; margin-top: 6px; color: #00d2d3; font-weight: bold;"></div>
+    </div>
+
+    <div id="f5-cam-btn">F5 (1ST/3RD)</div>
+
+    <div id="minimap-container">
+        <canvas id="minimap" width="120" height="120"></canvas>
+    </div>
+
+    <div id="touch-controls">
+        <div id="aim-zone"></div>
+        <div id="joystick-zone">
+            <div id="joystick-knob"></div>
+        </div>
+        <div id="fire-btn">FIRE</div>
+        <div id="pickup-btn">PICK UP</div>
+        <div id="medkit-btn">USE MEDKIT (+50 HP)</div>
+        <div id="vehicle-btn">ENTER</div>
+
+        <div id="heli-controls">
+            <div id="heli-up" class="heli-btn">▲ UP</div>
+            <div id="heli-down" class="heli-btn">▼ DOWN</div>
+        </div>
+    </div>
+
+    <div id="game-over-screen">
+        <h1>YOU DIED</h1>
+        <p>Final Score: <span id="final-score">0</span></p>
+        <button id="respawn-btn">RESPAWN</button>
+    </div>
+
+    <script src="three.min.js"></script>
+
+    <script>
+        let scene, camera, renderer;
+        let enemies = [], dyingEnemies = [], particles = [], droppedGuns = [], medkits = [];
+        let playerArmGroup, playerGunMesh, muzzleLight;
+        let playerCharacterGroup = null;
+        let isThirdPerson = false;
+        let score = 0, health = 100;
+        let isGameOver = false;
+        let pitch = 0, yaw = 0;
+        let audioCtx = null;
+
+        let playerPos = new THREE.Vector3(0, 1.7, 0);
+
+        let isParachuting = false;
+        let parachuteMesh = null;
+
+        const WEAPONS = {
+            pistol: { name: 'PISTOL', damage: 1, fireRate: 280, pellets: 1, soundType: 'pistol', modelType: 'pistol' },
+            groza: { name: 'GROZA (AR)', damage: 1.5, fireRate: 130, pellets: 1, soundType: 'groza', modelType: 'groza' },
+            m1887: { name: 'M1887 (SHOTGUN)', damage: 1, fireRate: 680, pellets: 6, soundType: 'm1887', modelType: 'm1887' },
+            mp40: { name: 'MP40 (SMG)', damage: 0.75, fireRate: 85, pellets: 1, soundType: 'mp40', modelType: 'mp40' },
+            woodpecker: { name: 'WOODPECKER (MR)', damage: 3.2, fireRate: 480, pellets: 1, soundType: 'woodpecker', modelType: 'woodpecker' }
+        };
+        let currentWeapon = WEAPONS.pistol;
+        let lastShotTime = 0;
+        let nearbyDroppedGun = null;
+        let nearbyMedkit = null;
+
+        let mapCanvas, mapCtx;
+        const MAP_RANGE = 85;
+
+        const MAX_ENEMIES = 16;
+        const CHUNK_SIZE = 60;
+        const RENDER_RADIUS = 2;
+        let worldChunks = new Map();
+        
+        let buildingTex1, buildingTex2, roadGroundTex, camoTex, blueCamoTex;
+
+        let carMesh = null;
+        let isDrivingCar = false;
+        let carSpeed = 0, carHeading = 0, carWheels = [];
+
+        let heliMesh = null;
+        let isFlyingHeli = false;
+        let heliSpeed = 0, heliHeading = 0, heliAltitude = 0.5;
+        let heliMainRotor = null, heliTailRotor = null;
+        let heliVerticalInput = 0;
+
+        let moveInput = { x: 0, z: 0 };
+        let joyTouchId = null, joyCenter = { x: 0, y: 0 };
+        let aimTouchId = null, lastAimX = 0, lastAimY = 0;
+        let keys = {};
+
+        function getAudioContext() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function createNoiseBuffer(ctx, duration) {
+            let bufferSize = ctx.sampleRate * duration;
+            let buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            let data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+            return buffer;
+        }
+
+        function playHealSound() {
+            try {
+                let ctx = getAudioContext();
+                let now = ctx.currentTime;
+
+                let osc = ctx.createOscillator();
+                let gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, now);
+                osc.frequency.exponentialRampToValueAtTime(740, now + 0.3);
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } catch (e) {}
+        }
+
+        function playUniqueGunSound(soundType) {
+            try {
+                let ctx = getAudioContext();
+                let now = ctx.currentTime;
+
+                if (soundType === 'groza') {
+                    let osc = ctx.createOscillator();
+                    let gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(260, now);
+                    osc.frequency.exponentialRampToValueAtTime(30, now + 0.16);
+                    gain.gain.setValueAtTime(0.45, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                } else if (soundType === 'm1887') {
+                    let noise = ctx.createBufferSource();
+                    noise.buffer = createNoiseBuffer(ctx, 0.35);
+                    let noiseFilter = ctx.createBiquadFilter();
+                    noiseFilter.type = 'lowpass';
+                    noiseFilter.frequency.setValueAtTime(1400, now);
+                    noiseFilter.frequency.exponentialRampToValueAtTime(200, now + 0.3);
+
+                    let noiseGain = ctx.createGain();
+                    noiseGain.gain.setValueAtTime(0.65, now);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+
+                    noise.connect(noiseFilter);
+                    noiseFilter.connect(noiseGain);
+                    noiseGain.connect(ctx.destination);
+                    noise.start(now);
+                } else if (soundType === 'mp40') {
+                    let osc = ctx.createOscillator();
+                    let gain = ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(750, now);
+                    osc.frequency.exponentialRampToValueAtTime(70, now + 0.07);
+                    gain.gain.setValueAtTime(0.32, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (soundType === 'woodpecker') {
+                    let crack = ctx.createOscillator();
+                    let crackGain = ctx.createGain();
+                    crack.type = 'sawtooth';
+                    crack.frequency.setValueAtTime(950, now);
+                    crackGain.gain.setValueAtTime(0.6, now);
+                    crackGain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+                    crack.connect(crackGain);
+                    crackGain.connect(ctx.destination);
+                    crack.start(now);
+                    crack.stop(now + 0.24);
+                } else {
+                    let osc = ctx.createOscillator();
+                    let gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(420, now);
+                    gain.gain.setValueAtTime(0.35, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.11);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.11);
+                }
+            } catch (e) {}
+        }
+
+        // --- 3D MEDKIT BUILDER ---
+        function createMedkitMesh() {
+            let kit = new THREE.Group();
+            let caseMat = new THREE.MeshStandardMaterial({ color: 0xf5f6fa, roughness: 0.3 });
+            let crossMat = new THREE.MeshBasicMaterial({ color: 0x2ed573 });
+            let handleMat = new THREE.MeshStandardMaterial({ color: 0x2f3542, roughness: 0.4 });
+
+            let box = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, 0.22), caseMat);
+            
+            // Cross signs on both sides
+            let crossV = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.23), crossMat);
+            let crossH = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.23), crossMat);
+            
+            let handle = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.06, 0.06), handleMat);
+            handle.position.set(0, 0.23, 0);
+
+            kit.add(box, crossV, crossH, handle);
+            return kit;
+        }
+
+        function createDroppedMedkit(x, z) {
+            let group = new THREE.Group();
+            let mesh = createMedkitMesh();
+            mesh.scale.set(1.4, 1.4, 1.4);
+
+            let ringGeo = new THREE.RingGeometry(0.35, 0.5, 16);
+            let ringMat = new THREE.MeshBasicMaterial({ color: 0x2ed573, side: THREE.DoubleSide });
+            let ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.y = 0.05;
+
+            group.add(mesh, ring);
+            mesh.position.y = 0.6;
+            group.position.set(x, 0, z);
+
+            scene.add(group);
+            medkits.push(group);
+            return group;
+        }
+
+        function spawnAllMapMedkits() {
+            createDroppedMedkit(4, 4);
+            createDroppedMedkit(-12, 10);
+            createDroppedMedkit(25, -20);
+            createDroppedMedkit(-30, 25);
+        }
+
+        function applyMedkit(medkitGroup) {
+            if (health >= 100) return;
+            health = Math.min(100, health + 50);
+            document.getElementById('health-bar').style.width = health + '%';
+
+            playHealSound();
+            createHealParticles(playerPos);
+
+            let index = medkits.indexOf(medkitGroup);
+            if (index !== -1) {
+                scene.remove(medkitGroup);
+                medkits.splice(index, 1);
+            }
+            nearbyMedkit = null;
+            document.getElementById('medkit-btn').style.display = 'none';
+        }
+
+        function createHealParticles(pos) {
+            let pCount = 20;
+            for (let i = 0; i < pCount; i++) {
+                let p = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.12, 0.12, 0.12),
+                    new THREE.MeshBasicMaterial({ color: 0x2ed573, transparent: true, opacity: 0.9 })
+                );
+                p.position.set(
+                    pos.x + (Math.random() - 0.5) * 1.2,
+                    pos.y - 0.5 + Math.random() * 0.5,
+                    pos.z + (Math.random() - 0.5) * 1.2
+                );
+                p.userData.velocity = new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.05,
+                    Math.random() * 0.12 + 0.04,
+                    (Math.random() - 0.5) * 0.05
+                );
+                p.userData.life = 35;
+                scene.add(p);
+                particles.push(p);
+            }
+        }
+
+        // --- 3D PARACHUTE BUILDER ---
+        function createParachuteMesh() {
+            let group = new THREE.Group();
+            
+            let canopyGeo = new THREE.SphereGeometry(2.8, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.45);
+            let canopyMat = new THREE.MeshStandardMaterial({ 
+                color: 0xe67e22, 
+                side: THREE.DoubleSide, 
+                roughness: 0.4,
+                wireframe: false 
+            });
+            let canopy = new THREE.Mesh(canopyGeo, canopyMat);
+            canopy.position.y = 3.5;
+            group.add(canopy);
+
+            let lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 });
+            let linePts = [
+                new THREE.Vector3(-2.2, 3.5, 0), new THREE.Vector3(0, 0.2, 0),
+                new THREE.Vector3(2.2, 3.5, 0), new THREE.Vector3(0, 0.2, 0),
+                new THREE.Vector3(0, 3.5, -2.2), new THREE.Vector3(0, 0.2, 0),
+                new THREE.Vector3(0, 3.5, 2.2), new THREE.Vector3(0, 0.2, 0)
+            ];
+            let lineGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+            let lines = new THREE.LineSegments(lineGeo, lineMat);
+            group.add(lines);
+
+            group.visible = false;
+            scene.add(group);
+            return group;
+        }
+
+        // --- 3D THIRD PERSON PLAYER MODEL ---
+        function createPlayerCharacter() {
+            let human = new THREE.Group();
+
+            let skinMat = new THREE.MeshLambertMaterial({ color: 0xd29062 });
+            let shirtMat = new THREE.MeshLambertMaterial({ color: 0x222f3e });
+            let vestMat = new THREE.MeshLambertMaterial({ color: 0x10ac84 });
+            let pantsMat = new THREE.MeshLambertMaterial({ color: 0x341f97 });
+            let bootsMat = new THREE.MeshLambertMaterial({ color: 0x0f1418 });
+            let capMat = new THREE.MeshLambertMaterial({ color: 0xee5253 });
+
+            let torso = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.82, 0.36), shirtMat);
+            torso.position.y = 1.25;
+            let vest = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.62, 0.42), vestMat);
+            vest.position.set(0, 0.05, 0);
+            torso.add(vest);
+            human.add(torso);
+
+            let headGroup = new THREE.Group();
+            headGroup.position.y = 1.85;
+            let head = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), skinMat);
+            let cap = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.36), capMat);
+            cap.position.y = 0.14;
+            headGroup.add(head, cap);
+            human.add(headGroup);
+
+            let legGeo = new THREE.BoxGeometry(0.2, 0.75, 0.2);
+            let bootGeo = new THREE.BoxGeometry(0.22, 0.22, 0.28);
+
+            let leftLegGroup = new THREE.Group();
+            leftLegGroup.position.set(-0.18, 0.8, 0);
+            let leftLeg = new THREE.Mesh(legGeo, pantsMat);
+            leftLeg.position.y = -0.37;
+            let leftBoot = new THREE.Mesh(bootGeo, bootsMat);
+            leftBoot.position.set(0, -0.65, -0.04);
+            leftLegGroup.add(leftLeg, leftBoot);
+            human.add(leftLegGroup);
+            human.userData.leftLeg = leftLegGroup;
+
+            let rightLegGroup = new THREE.Group();
+            rightLegGroup.position.set(0.18, 0.8, 0);
+            let rightLeg = new THREE.Mesh(legGeo, pantsMat);
+            rightLeg.position.y = -0.37;
+            let rightBoot = new THREE.Mesh(bootGeo, bootsMat);
+            rightBoot.position.set(0, -0.65, -0.04);
+            rightLegGroup.add(rightLeg, rightBoot);
+            human.add(rightLegGroup);
+            human.userData.rightLeg = rightLegGroup;
+
+            let armGeo = new THREE.BoxGeometry(0.15, 0.65, 0.15);
+            let leftArm = new THREE.Mesh(armGeo, shirtMat);
+            leftArm.position.set(-0.42, 1.25, 0);
+            human.add(leftArm);
+            human.userData.leftArm = leftArm;
+
+            let rightArm = new THREE.Mesh(armGeo, shirtMat);
+            rightArm.position.set(0.42, 1.25, -0.15);
+            rightArm.rotation.x = Math.PI / 2.3;
+            human.add(rightArm);
+
+            human.visible = false;
+            scene.add(human);
+            return human;
+        }
+
+        function toggleCameraView() {
+            isThirdPerson = !isThirdPerson;
+            if (isThirdPerson) {
+                playerArmGroup.visible = false;
+                if (!isDrivingCar && !isFlyingHeli) playerCharacterGroup.visible = true;
+            } else {
+                playerCharacterGroup.visible = false;
+                if (!isDrivingCar && !isFlyingHeli) playerArmGroup.visible = true;
+            }
+        }
+
+        function spawnHelicopter(x, z) {
+            let heli = new THREE.Group();
+
+            let bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e3799, roughness: 0.2, metalness: 0.8 });
+            let glassMat = new THREE.MeshStandardMaterial({ color: 0x00d2d3, roughness: 0.1, metalness: 0.9 });
+            let darkMat = new THREE.MeshStandardMaterial({ color: 0x0c2461, roughness: 0.4 });
+            let rotorMat = new THREE.MeshStandardMaterial({ color: 0x2f3542, roughness: 0.2 });
+            let skidMat = new THREE.MeshStandardMaterial({ color: 0xdcdde1, roughness: 0.3, metalness: 0.7 });
+
+            let cockpit = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.8, 4.2), bodyMat);
+            cockpit.position.y = 1.6;
+            let windshield = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.2, 1.6), glassMat);
+            windshield.position.set(0, 1.8, -1.5);
+            heli.add(cockpit, windshield);
+
+            let tailBoom = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 5.0, 8), darkMat);
+            tailBoom.rotation.x = Math.PI / 2;
+            tailBoom.position.set(0, 1.8, 4.2);
+            let tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.4, 0.8), bodyMat);
+            tailFin.position.set(0, 2.2, 6.4);
+            heli.add(tailBoom, tailFin);
+
+            let skid1 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.6), skidMat);
+            skid1.rotation.x = Math.PI / 2;
+            skid1.position.set(-1.1, 0.25, 0);
+            let skid2 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.6), skidMat);
+            skid2.rotation.x = Math.PI / 2;
+            skid2.position.set(1.1, 0.25, 0);
+            heli.add(skid1, skid2);
+
+            heliMainRotor = new THREE.Group();
+            let rotorShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.6), rotorMat);
+            rotorShaft.position.y = 2.7;
+            heli.add(rotorShaft);
+
+            let bladeGeo = new THREE.BoxGeometry(0.35, 0.04, 7.8);
+            let blade1 = new THREE.Mesh(bladeGeo, rotorMat);
+            let blade2 = new THREE.Mesh(bladeGeo, rotorMat);
+            blade2.rotation.y = Math.PI / 2;
+            heliMainRotor.add(blade1, blade2);
+            heliMainRotor.position.y = 3.0;
+            heli.add(heliMainRotor);
+
+            heliTailRotor = new THREE.Group();
+            let tailBlade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.6, 0.04), rotorMat);
+            heliTailRotor.add(tailBlade);
+            heliTailRotor.position.set(0.2, 2.4, 6.4);
+            heli.add(heliTailRotor);
+
+            heli.position.set(x, 0, z);
+            scene.add(heli);
+            return heli;
+        }
+
+        function createWeaponMeshByType(type) {
+            let gun = new THREE.Group();
+            let metalMat = new THREE.MeshStandardMaterial({ color: 0x1e272e, roughness: 0.3, metalness: 0.8 });
+            let darkMetal = new THREE.MeshStandardMaterial({ color: 0x0f1418, roughness: 0.2, metalness: 0.9 });
+            let woodMat = new THREE.MeshLambertMaterial({ color: 0x8b4513 });
+            let gripMat = new THREE.MeshLambertMaterial({ color: 0x2f3542 });
+
+            if (type === 'groza') {
+                let body = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.12, 0.42), metalMat);
+                let topHandle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.24), metalMat);
+                topHandle.position.set(0, 0.08, -0.05);
+                let barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.25), darkMetal);
+                barrel.rotation.x = Math.PI / 2;
+                barrel.position.set(0, 0.03, -0.26);
+                let mag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.08), woodMat);
+                mag.position.set(0, -0.1, 0.12);
+                let grip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.06), gripMat);
+                grip.position.set(0, -0.08, -0.08);
+                grip.rotation.x = -0.3;
+                gun.add(body, topHandle, barrel, mag, grip);
+            } else if (type === 'm1887') {
+                let stock = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.28), woodMat);
+                stock.position.set(0, -0.02, 0.12);
+                let b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.45), darkMetal);
+                b1.rotation.x = Math.PI / 2;
+                b1.position.set(-0.015, 0.03, -0.2);
+                let b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.45), darkMetal);
+                b2.rotation.x = Math.PI / 2;
+                b2.position.set(0.015, 0.03, -0.2);
+                let lever = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.08, 0.05), metalMat);
+                lever.position.set(0, -0.08, 0.02);
+                gun.add(stock, b1, b2, lever);
+            } else if (type === 'mp40') {
+                let body = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.36), metalMat);
+                let longBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.35), darkMetal);
+                longBarrel.rotation.x = Math.PI / 2;
+                longBarrel.position.set(0, 0.02, -0.28);
+                let mag = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.04), darkMetal);
+                mag.position.set(0, -0.14, -0.05);
+                let grip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.06), woodMat);
+                grip.position.set(0, -0.08, 0.12);
+                grip.rotation.x = -0.3;
+                gun.add(body, longBarrel, mag, grip);
+            } else if (type === 'woodpecker') {
+                let stock = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.09, 0.5), woodMat);
+                let heavyBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.48), darkMetal);
+                heavyBarrel.rotation.x = Math.PI / 2;
+                heavyBarrel.position.set(0, 0.03, -0.35);
+                let scope = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.2), metalMat);
+                scope.rotation.x = Math.PI / 2;
+                scope.position.set(0, 0.08, -0.05);
+                let mag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.06), darkMetal);
+                mag.position.set(0, -0.1, -0.02);
+                gun.add(stock, heavyBarrel, scope, mag);
+            } else {
+                let body = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.3), metalMat);
+                let barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.32), darkMetal);
+                barrel.rotation.x = Math.PI / 2;
+                barrel.position.set(0, 0.03, -0.16);
+                let handle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.13, 0.07), gripMat);
+                handle.position.set(0, -0.07, 0.08);
+                handle.rotation.x = -0.3;
+                gun.add(body, barrel, handle);
+            }
+            return gun;
+        }
+
+        function createDroppedGun(type, x, z) {
+            let group = new THREE.Group();
+            let gunMesh = createWeaponMeshByType(type);
+            gunMesh.scale.set(1.4, 1.4, 1.4);
+
+            let ringGeo = new THREE.RingGeometry(0.3, 0.45, 16);
+            let ringMat = new THREE.MeshBasicMaterial({ color: 0xf1c40f, side: THREE.DoubleSide });
+            let ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.y = 0.05;
+
+            group.add(gunMesh, ring);
+            gunMesh.position.y = 0.6;
+            group.position.set(x, 0, z);
+            group.userData.weaponKey = type;
+            group.userData.weaponConfig = WEAPONS[type];
+
+            scene.add(group);
+            droppedGuns.push(group);
+        }
+
+        function spawnAllMapGuns() {
+            createDroppedGun('groza', 8, -12);
+            createDroppedGun('m1887', -10, -18);
+            createDroppedGun('mp40', 16, 12);
+            createDroppedGun('woodpecker', -14, 16);
+            createDroppedGun('groza', 35, 40);
+            createDroppedGun('m1887', -40, -35);
+        }
+
+        function equipWeapon(weaponKey) {
+            currentWeapon = WEAPONS[weaponKey];
+            document.getElementById('current-weapon-name').innerText = currentWeapon.name;
+
+            if (playerGunMesh) playerArmGroup.remove(playerGunMesh);
+            playerGunMesh = createWeaponMeshByType(currentWeapon.modelType);
+            playerGunMesh.position.set(0.22, -0.15, -0.45);
+            playerArmGroup.add(playerGunMesh);
+        }
+
+        function createBuildingTexture(style = 1) {
+            let canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 512;
+            let ctx = canvas.getContext('2d');
+            ctx.fillStyle = style === 1 ? '#2c3e50' : '#34495e';
+            ctx.fillRect(0, 0, 256, 512);
+
+            ctx.strokeStyle = '#1a252f';
+            ctx.lineWidth = 3;
+            for (let y = 0; y < 512; y += 32) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
+            }
+            for (let x = 0; x < 256; x += 32) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
+            }
+
+            for (let y = 6; y < 512; y += 32) {
+                for (let x = 6; x < 256; x += 32) {
+                    let rand = Math.random();
+                    if (rand > 0.35) {
+                        let winGrad = ctx.createLinearGradient(x, y, x + 20, y + 20);
+                        winGrad.addColorStop(0, '#5dade2');
+                        winGrad.addColorStop(1, '#1b4f72');
+                        ctx.fillStyle = winGrad;
+                    } else if (rand > 0.15) {
+                        ctx.fillStyle = '#f9e79f';
+                    } else {
+                        ctx.fillStyle = '#17202a';
+                    }
+                    ctx.fillRect(x, y, 20, 20);
+                    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+                    ctx.fillRect(x, y, 20, 3);
+                }
+            }
+
+            let tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(2, 4);
+            return tex;
+        }
+
+        function createRoadGroundTexture() {
+            let canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            let ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#22252a';
+            ctx.fillRect(0, 0, 512, 512);
+            for (let i = 0; i < 4000; i++) {
+                ctx.fillStyle = Math.random() > 0.5 ? '#2c3038' : '#1a1b1e';
+                ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+            }
+
+            ctx.fillStyle = '#57606f';
+            ctx.fillRect(0, 0, 70, 512);
+            ctx.fillRect(442, 0, 70, 512);
+            ctx.fillRect(0, 0, 512, 70);
+            ctx.fillRect(0, 442, 512, 70);
+
+            ctx.fillStyle = '#8395a7';
+            ctx.fillRect(66, 0, 6, 512);
+            ctx.fillRect(440, 0, 6, 512);
+            ctx.fillRect(0, 66, 512, 6);
+            ctx.fillRect(0, 440, 512, 6);
+
+            ctx.fillStyle = '#f1c40f';
+            for (let y = 80; y < 440; y += 45) ctx.fillRect(252, y, 8, 26);
+            for (let x = 80; x < 440; x += 45) ctx.fillRect(x, 252, 26, 8);
+
+            let tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            return tex;
+        }
+
+        function createCamoTexture(isBlue = false) {
+            let canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            let ctx = canvas.getContext('2d');
+            ctx.fillStyle = isBlue ? '#2c3e50' : '#3b4d28';
+            ctx.fillRect(0, 0, 128, 128);
+
+            let colors = isBlue 
+                ? ['#1b2631', '#415b76', '#5d6d7e', '#17202a']
+                : ['#233017', '#566938', '#1c1f18', '#635336'];
+
+            for (let i = 0; i < 22; i++) {
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.beginPath();
+                ctx.arc(Math.random() * 128, Math.random() * 128, 8 + Math.random() * 16, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function createWorldChunk(chunkX, chunkZ) {
+            let chunkGroup = new THREE.Group();
+            let posX = chunkX * CHUNK_SIZE;
+            let posZ = chunkZ * CHUNK_SIZE;
+
+            let groundGeo = new THREE.PlaneGeometry(CHUNK_SIZE, CHUNK_SIZE);
+            let groundMat = new THREE.MeshLambertMaterial({ map: roadGroundTex });
+            let ground = new THREE.Mesh(groundGeo, groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            chunkGroup.add(ground);
+
+            let buildingPositions = [
+                { x: -16, z: -16 },
+                { x: 16, z: -16 },
+                { x: -16, z: 16 },
+                { x: 16, z: 16 }
+            ];
+
+            buildingPositions.forEach((bp, idx) => {
+                if (chunkX === 0 && chunkZ === 0 && Math.abs(bp.x) < 20 && Math.abs(bp.z) < 20) return;
+                let h = 24 + Math.random() * 34;
+                let bGeo = new THREE.BoxGeometry(17, h, 17);
+                let selectedTex = (chunkX + chunkZ + idx) % 2 === 0 ? buildingTex1 : buildingTex2;
+                let bMat = new THREE.MeshLambertMaterial({ map: selectedTex });
+                let bMesh = new THREE.Mesh(bGeo, bMat);
+                bMesh.position.set(bp.x, h / 2, bp.z);
+
+                let acBox = new THREE.Mesh(new THREE.BoxGeometry(3, 1.2, 3), new THREE.MeshLambertMaterial({ color: 0x57606f }));
+                acBox.position.set(bp.x + 2, h + 0.6, bp.z - 2);
+                chunkGroup.add(bMesh, acBox);
+            });
+
+            chunkGroup.position.set(posX, 0, posZ);
+            scene.add(chunkGroup);
+            return chunkGroup;
+        }
+
+        function updateEndlessWorld(pos) {
+            let curChunkX = Math.round(pos.x / CHUNK_SIZE);
+            let curChunkZ = Math.round(pos.z / CHUNK_SIZE);
+            let activeKeys = new Set();
+
+            for (let cx = curChunkX - RENDER_RADIUS; cx <= curChunkX + RENDER_RADIUS; cx++) {
+                for (let cz = curChunkZ - RENDER_RADIUS; cz <= curChunkZ + RENDER_RADIUS; cz++) {
+                    let key = `${cx},${cz}`;
+                    activeKeys.add(key);
+
+                    if (!worldChunks.has(key)) {
+                        let chunk = createWorldChunk(cx, cz);
+                        worldChunks.set(key, chunk);
+                    }
+                }
+            }
+
+            for (let [key, chunkGroup] of worldChunks.entries()) {
+                if (!activeKeys.has(key)) {
+                    scene.remove(chunkGroup);
+                    chunkGroup.traverse((child) => {
+                        if (child.geometry) child.geometry.dispose();
+                    });
+                    worldChunks.delete(key);
+                }
+            }
+        }
+
+        function createHitParticles(pos) {
+            let pCount = 14;
+            for (let i = 0; i < pCount; i++) {
+                let p = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.09, 0.09, 0.09),
+                    new THREE.MeshBasicMaterial({ color: Math.random() > 0.4 ? 0xff3838 : 0xeb4d4b })
+                );
+                p.position.copy(pos);
+                p.userData.velocity = new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.22,
+                    Math.random() * 0.18 + 0.06,
+                    (Math.random() - 0.5) * 0.22
+                );
+                p.userData.life = 25;
+                scene.add(p);
+                particles.push(p);
+            }
+        }
+
+        function spawnCar(x, z) {
+            let car = new THREE.Group();
+            let bodyMat = new THREE.MeshStandardMaterial({ color: 0xe84118, roughness: 0.3, metalness: 0.4 });
+            let stripeMat = new THREE.MeshLambertMaterial({ color: 0xf5f6fa });
+            let cabinMat = new THREE.MeshStandardMaterial({ color: 0x1e272e, roughness: 0.1, metalness: 0.9 });
+            let wheelMat = new THREE.MeshLambertMaterial({ color: 0x111111 });
+            let rimMat = new THREE.MeshStandardMaterial({ color: 0xdcdde1, roughness: 0.2, metalness: 0.8 });
+            let lightMat = new THREE.MeshBasicMaterial({ color: 0xfffa65 });
+            let tailLightMat = new THREE.MeshBasicMaterial({ color: 0xff3838 });
+
+            let chassis = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.62, 4.4), bodyMat);
+            chassis.position.y = 0.6;
+            let stripe = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.63, 4.42), stripeMat);
+            stripe.position.y = 0.6;
+            let cabin = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.58, 2.2), cabinMat);
+            cabin.position.set(0, 1.15, -0.2);
+
+            let lightGeo = new THREE.BoxGeometry(0.35, 0.14, 0.1);
+            let hlLeft = new THREE.Mesh(lightGeo, lightMat);
+            hlLeft.position.set(-0.75, 0.65, -2.2);
+            let hlRight = new THREE.Mesh(lightGeo, lightMat);
+            hlRight.position.set(0.75, 0.65, -2.2);
+
+            let tlLeft = new THREE.Mesh(lightGeo, tailLightMat);
+            tlLeft.position.set(-0.75, 0.65, 2.2);
+            let tlRight = new THREE.Mesh(lightGeo, tailLightMat);
+            tlRight.position.set(0.75, 0.65, 2.2);
+
+            car.add(chassis, stripe, cabin, hlLeft, hlRight, tlLeft, tlRight);
+
+            let wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.28, 18);
+            let wheelOffsets = [
+                { x: -1.08, y: 0.4, z: -1.3 }, { x: 1.08, y: 0.4, z: -1.3 },
+                { x: -1.08, y: 0.4, z: 1.3 }, { x: 1.08, y: 0.4, z: 1.3 }
+            ];
+
+            carWheels = [];
+            wheelOffsets.forEach((offset) => {
+                let wGroup = new THREE.Group();
+                wGroup.position.set(offset.x, offset.y, offset.z);
+                let wheel = new THREE.Mesh(wheelGeo, wheelMat);
+                wheel.rotation.z = Math.PI / 2;
+                let rim = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.3, 8), rimMat);
+                rim.rotation.z = Math.PI / 2;
+                wGroup.add(wheel, rim);
+                car.add(wGroup);
+                carWheels.push(wGroup);
+            });
+
+            car.position.set(x, 0, z);
+            scene.add(car);
+            return car;
+        }
+
+        function init() {
+            scene = new THREE.Scene();
+            let skyColor = 0x70a1ff;
+            scene.background = new THREE.Color(skyColor);
+            scene.fog = new THREE.FogExp2(skyColor, 0.007);
+
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.rotation.order = 'YXZ';
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            document.body.appendChild(renderer.domElement);
+
+            scene.add(new THREE.HemisphereLight(0xffffff, 0x47535e, 0.95));
+            let sunLight = new THREE.DirectionalLight(0xfff8e7, 1.2);
+            sunLight.position.set(70, 130, 50);
+            scene.add(sunLight);
+
+            mapCanvas = document.getElementById('minimap');
+            mapCtx = mapCanvas.getContext('2d');
+
+            buildingTex1 = createBuildingTexture(1);
+            buildingTex2 = createBuildingTexture(2);
+            roadGroundTex = createRoadGroundTexture();
+            camoTex = createCamoTexture(false);
+            blueCamoTex = createCamoTexture(true);
+
+            updateEndlessWorld(new THREE.Vector3(0, 0, 0));
+
+            playerArmGroup = new THREE.Group();
+            let armGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.45);
+            let armMat = new THREE.MeshLambertMaterial({ color: 0xd7a17c });
+            let arm = new THREE.Mesh(armGeo, armMat);
+            arm.rotation.x = Math.PI / 2.3;
+            arm.rotation.z = -0.3;
+            arm.position.set(0.24, -0.22, -0.3);
+
+            muzzleLight = new THREE.PointLight(0xffaa00, 0, 8);
+            muzzleLight.position.set(0.22, -0.12, -0.65);
+
+            playerArmGroup.add(arm, muzzleLight);
+            camera.add(playerArmGroup);
+            scene.add(camera);
+
+            playerCharacterGroup = createPlayerCharacter();
+            parachuteMesh = createParachuteMesh();
+
+            equipWeapon('pistol');
+
+            camera.position.set(0, 1.7, 0);
+
+            for (let i = 0; i < MAX_ENEMIES; i++) spawnTacticalEnemy();
+            
+            carMesh = spawnCar(5, -6);
+            heliMesh = spawnHelicopter(-10, -8);
+
+            spawnAllMapGuns();
+            spawnAllMapMedkits();
+
+            setupTouchEvents();
+            setupDesktopControls();
+
+            document.getElementById('respawn-btn').addEventListener('click', respawnPlayer);
+            document.getElementById('f5-cam-btn').addEventListener('click', toggleCameraView);
+            document.getElementById('f5-cam-btn').addEventListener('touchstart', (e) => {
+                e.preventDefault(); toggleCameraView();
+            }, { passive: false });
+
+            document.getElementById('pickup-btn').addEventListener('touchstart', (e) => {
+                e.preventDefault(); pickupNearbyGun();
+            }, { passive: false });
+            document.getElementById('pickup-btn').addEventListener('click', pickupNearbyGun);
+
+            let medBtn = document.getElementById('medkit-btn');
+            medBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault(); if (nearbyMedkit) applyMedkit(nearbyMedkit);
+            }, { passive: false });
+            medBtn.addEventListener('click', () => {
+                if (nearbyMedkit) applyMedkit(nearbyMedkit);
+            });
+
+            document.getElementById('vehicle-btn').addEventListener('touchstart', (e) => {
+                e.preventDefault(); handleVehicleInteraction();
+            }, { passive: false });
+            document.getElementById('vehicle-btn').addEventListener('click', handleVehicleInteraction);
+
+            window.addEventListener('resize', onWindowResize);
+
+            animate();
+        }
+
+        function spawnTacticalEnemy() {
+            let human = new THREE.Group();
+            let typeRoll = Math.random();
+            let type = typeRoll < 0.5 ? 'normal' : (typeRoll < 0.8 ? 'runner' : 'tank');
+
+            let speed = 0.04;
+            let enemyHealth = 1;
+            let scale = 1.0;
+            let visorColor = 0x00d2d3;
+            let suitCamo = camoTex;
+
+            if (type === 'runner') {
+                speed = 0.065;
+                suitCamo = blueCamoTex;
+                visorColor = 0xfffa65;
+                scale = 0.88;
+            } else if (type === 'tank') {
+                speed = 0.026;
+                enemyHealth = 2;
+                visorColor = 0xff3838;
+                scale = 1.25;
+            }
+
+            human.userData.speed = speed;
+            human.userData.health = enemyHealth;
+            human.userData.type = type;
+
+            let skinMat = new THREE.MeshLambertMaterial({ color: 0xd29062 });
+            let camoMat = new THREE.MeshLambertMaterial({ map: suitCamo });
+            let vestMat = new THREE.MeshLambertMaterial({ color: type === 'tank' ? 0x0a0a0a : 0x1e272e });
+            let pantsMat = new THREE.MeshLambertMaterial({ color: 0x2f3542 });
+            let bootsMat = new THREE.MeshLambertMaterial({ color: 0x0f1418 });
+            let helmetMat = new THREE.MeshLambertMaterial({ color: type === 'tank' ? 0x111111 : 0x3d4b2e });
+            let visorMat = new THREE.MeshBasicMaterial({ color: visorColor });
+
+            let torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.85, 0.38), camoMat);
+            torso.position.y = 1.25;
+            let vest = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.65, 0.44), vestMat);
+            vest.position.set(0, 0.05, 0);
+            torso.add(vest);
+            human.add(torso);
+
+            let headGroup = new THREE.Group();
+            headGroup.position.y = 1.85;
+            let head = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.32), skinMat);
+            let helmet = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.38), helmetMat);
+            helmet.position.y = 0.12;
+            let visor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.06), visorMat);
+            visor.position.set(0, 0.02, -0.17);
+            headGroup.add(head, helmet, visor);
+            human.add(headGroup);
+
+            let legGeo = new THREE.BoxGeometry(0.22, 0.75, 0.22);
+            let bootGeo = new THREE.BoxGeometry(0.24, 0.22, 0.3);
+
+            let leftLegGroup = new THREE.Group();
+            leftLegGroup.position.set(-0.2, 0.8, 0);
+            let leftLeg = new THREE.Mesh(legGeo, pantsMat);
+            leftLeg.position.y = -0.37;
+            let leftBoot = new THREE.Mesh(bootGeo, bootsMat);
+            leftBoot.position.set(0, -0.65, -0.04);
+            leftLegGroup.add(leftLeg, leftBoot);
+            human.add(leftLegGroup);
+            human.userData.leftLeg = leftLegGroup;
+
+            let rightLegGroup = new THREE.Group();
+            rightLegGroup.position.set(0.2, 0.8, 0);
+            let rightLeg = new THREE.Mesh(legGeo, pantsMat);
+            rightLeg.position.y = -0.37;
+            let rightBoot = new THREE.Mesh(bootGeo, bootsMat);
+            rightBoot.position.set(0, -0.65, -0.04);
+            rightLegGroup.add(rightLeg, rightBoot);
+            human.add(rightLegGroup);
+            human.userData.rightLeg = rightLegGroup;
+
+            let armGeo = new THREE.BoxGeometry(0.16, 0.65, 0.16);
+            let leftArm = new THREE.Mesh(armGeo, camoMat);
+            leftArm.position.set(-0.45, 1.25, 0);
+            human.add(leftArm);
+            human.userData.leftArm = leftArm;
+
+            let rightArm = new THREE.Mesh(armGeo, camoMat);
+            rightArm.position.set(0.45, 1.25, -0.15);
+            rightArm.rotation.x = Math.PI / 2.3;
+
+            let enemyGun = createWeaponMeshByType('mp40');
+            enemyGun.position.set(0, -0.3, -0.2);
+            enemyGun.rotation.x = -Math.PI / 2.3;
+            rightArm.add(enemyGun);
+            human.add(rightArm);
+
+            human.scale.set(scale, scale, scale);
+
+            let targetCenter = isFlyingHeli ? heliMesh.position : (isDrivingCar ? carMesh.position : playerPos);
+            let angle = Math.random() * Math.PI * 2;
+            let distance = 30 + Math.random() * 45;
+            human.position.set(targetCenter.x + Math.cos(angle) * distance, 0, targetCenter.z + Math.sin(angle) * distance);
+            human.userData.walkCycle = Math.random() * 10;
+
+            scene.add(human);
+            enemies.push(human);
+        }
+
+        function pickupNearbyGun() {
+            if (nearbyDroppedGun) {
+                let key = nearbyDroppedGun.userData.weaponKey;
+                equipWeapon(key);
+
+                let angle = Math.random() * Math.PI * 2;
+                let dist = 25 + Math.random() * 40;
+                nearbyDroppedGun.position.set(playerPos.x + Math.cos(angle) * dist, 0, playerPos.z + Math.sin(angle) * dist);
+            }
+        }
+
+        function handleVehicleInteraction() {
+            let distCar = playerPos.distanceTo(carMesh.position);
+            let distHeli = playerPos.distanceTo(heliMesh.position);
+
+            if (isDrivingCar) {
+                isDrivingCar = false;
+                document.getElementById('crosshair').style.display = 'block';
+                document.getElementById('vehicle-status').innerText = '';
+                let exitOffset = new THREE.Vector3(-2.2, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), carHeading);
+                playerPos.copy(carMesh.position).add(exitOffset);
+                playerPos.y = 1.7;
+                if (isThirdPerson) playerCharacterGroup.visible = true;
+                else playerArmGroup.visible = true;
+            } else if (isFlyingHeli) {
+                isFlyingHeli = false;
+                document.getElementById('heli-controls').style.display = 'none';
+                
+                let exitOffset = new THREE.Vector3(-3.0, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), heliHeading);
+                playerPos.copy(heliMesh.position).add(exitOffset);
+
+                if (heliMesh.position.y > 4.5) {
+                    isParachuting = true;
+                    parachuteMesh.visible = true;
+                    playerCharacterGroup.visible = true;
+                    playerArmGroup.visible = false;
+                    document.getElementById('vehicle-status').innerText = 'GLIDING (PARACHUTE OPEN)';
+                } else {
+                    playerPos.y = 1.7;
+                    document.getElementById('vehicle-status').innerText = '';
+                    if (isThirdPerson) playerCharacterGroup.visible = true;
+                    else playerArmGroup.visible = true;
+                }
+            } else {
+                if (distHeli < 4.5) {
+                    isFlyingHeli = true;
+                    playerArmGroup.visible = false;
+                    playerCharacterGroup.visible = false;
+                    document.getElementById('heli-controls').style.display = 'flex';
+                    document.getElementById('vehicle-status').innerText = 'FLYING ATTACK HELI';
+                } else if (distCar < 4.0) {
+                    isDrivingCar = true;
+                    playerArmGroup.visible = false;
+                    playerCharacterGroup.visible = false;
+                    document.getElementById('crosshair').style.display = 'none';
+                    document.getElementById('vehicle-status').innerText = 'DRIVING CAR (Smash enemies!)';
+                }
+            }
+        }
+
+        function setupDesktopControls() {
+            window.addEventListener('keydown', (e) => {
+                let k = e.key.toLowerCase();
+                keys[k] = true;
+                if (e.key === 'F5' || e.code === 'F5') {
+                    e.preventDefault();
+                    toggleCameraView();
+                }
+                if (k === 'f') handleVehicleInteraction();
+                if (k === 'e') pickupNearbyGun();
+                if (k === 'q') {
+                    if (nearbyMedkit) applyMedkit(nearbyMedkit);
+                }
+                if (k === ' ' && isFlyingHeli) heliVerticalInput = 1;
+                if (k === 'shift' && isFlyingHeli) heliVerticalInput = -1;
+            });
+            window.addEventListener('keyup', (e) => {
+                let k = e.key.toLowerCase();
+                keys[k] = false;
+                if ((k === ' ' || k === 'shift') && isFlyingHeli) heliVerticalInput = 0;
+            });
+            document.body.addEventListener('click', () => {
+                if (!isGameOver && document.body.requestPointerLock && !aimTouchId) {
+                    document.body.requestPointerLock();
+                }
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!isGameOver && document.pointerLockElement === document.body) {
+                    yaw -= e.movementX * 0.003;
+                    pitch -= e.movementY * 0.003;
+                    pitch = Math.max(-Math.PI / 2.3, Math.min(Math.PI / 2.3, pitch));
+                }
+            });
+            window.addEventListener('mousedown', (e) => {
+                if (!isGameOver && document.pointerLockElement === document.body && e.button === 0) {
+                    shoot();
+                }
+            });
+        }
+
+        function setupTouchEvents() {
+            let joyZone = document.getElementById('joystick-zone');
+            let knob = document.getElementById('joystick-knob');
+            let fireBtn = document.getElementById('fire-btn');
+            let aimZone = document.getElementById('aim-zone');
+            let heliUp = document.getElementById('heli-up');
+            let heliDown = document.getElementById('heli-down');
+
+            fireBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault(); shoot();
+            }, { passive: false });
+
+            heliUp.addEventListener('touchstart', (e) => { e.preventDefault(); heliVerticalInput = 1; }, { passive: false });
+            heliUp.addEventListener('touchend', (e) => { e.preventDefault(); heliVerticalInput = 0; });
+            heliDown.addEventListener('touchstart', (e) => { e.preventDefault(); heliVerticalInput = -1; }, { passive: false });
+            heliDown.addEventListener('touchend', (e) => { e.preventDefault(); heliVerticalInput = 0; });
+
+            joyZone.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                let touch = e.changedTouches[0];
+                joyTouchId = touch.identifier;
+                let rect = joyZone.getBoundingClientRect();
+                joyCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+            }, { passive: false });
+
+            window.addEventListener('touchmove', (e) => {
+                for (let i = 0; i < e.touches.length; i++) {
+                    let touch = e.touches[i];
+                    if (touch.identifier === joyTouchId) {
+                        let dx = touch.clientX - joyCenter.x;
+                        let dy = touch.clientY - joyCenter.y;
+                        let dist = Math.min(45, Math.hypot(dx, dy));
+                        let angle = Math.atan2(dy, dx);
+                        let kx = Math.cos(angle) * dist;
+                        let ky = Math.sin(angle) * dist;
+                        knob.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
+
+                        moveInput.x = kx / 45;
+                        moveInput.z = ky / 45;
+                    }
+                    if (touch.identifier === aimTouchId) {
+                        let deltaX = touch.clientX - lastAimX;
+                        let deltaY = touch.clientY - lastAimY;
+                        lastAimX = touch.clientX;
+                        lastAimY = touch.clientY;
+
+                        yaw -= deltaX * 0.005;
+                        pitch -= deltaY * 0.005;
+                        pitch = Math.max(-Math.PI / 2.3, Math.min(Math.PI / 2.3, pitch));
+                    }
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchend', (e) => {
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    let touch = e.changedTouches[i];
+                    if (touch.identifier === joyTouchId) {
+                        joyTouchId = null;
+                        moveInput = { x: 0, z: 0 };
+                        knob.style.transform = 'translate(-50%, -50%)';
+                    }
+                    if (touch.identifier === aimTouchId) aimTouchId = null;
+                }
+            });
+
+            aimZone.addEventListener('touchstart', (e) => {
+                let touch = e.changedTouches[0];
+                aimTouchId = touch.identifier;
+                lastAimX = touch.clientX;
+                lastAimY = touch.clientY;
+            });
+        }
+
+        function shoot() {
+            if (isGameOver || isDrivingCar) return;
+            let now = Date.now();
+            if (now - lastShotTime < currentWeapon.fireRate) return;
+            lastShotTime = now;
+
+            playUniqueGunSound(currentWeapon.soundType);
+
+            if (!isFlyingHeli && !isThirdPerson && !isParachuting) {
+                playerArmGroup.position.z += 0.08;
+                playerArmGroup.rotation.x += 0.05;
+                muzzleLight.intensity = 2.5;
+
+                setTimeout(() => {
+                    playerArmGroup.position.z -= 0.08;
+                    playerArmGroup.rotation.x -= 0.05;
+                    muzzleLight.intensity = 0;
+                }, 60);
+            }
+
+            let raycaster = new THREE.Raycaster();
+            let pellets = currentWeapon.pellets || 1;
+
+            for (let p = 0; p < pellets; p++) {
+                let spreadX = (Math.random() - 0.5) * (pellets > 1 ? 0.08 : 0.015);
+                let spreadY = (Math.random() - 0.5) * (pellets > 1 ? 0.08 : 0.015);
+                raycaster.setFromCamera(new THREE.Vector2(spreadX, spreadY), camera);
+
+                let intersects = raycaster.intersectObjects(enemies, true);
+                if (intersects.length > 0) {
+                    let hitEnemy = intersects[0].object;
+                    while (hitEnemy.parent && hitEnemy.parent !== scene) {
+                        hitEnemy = hitEnemy.parent;
+                    }
+                    
+                    hitEnemy.userData.health -= currentWeapon.damage;
+                    createHitParticles(intersects[0].point);
+
+                    if (hitEnemy.userData.health <= 0) {
+                        eliminateEnemy(hitEnemy, intersects[0].point);
+                    }
+                }
+            }
+        }
+
+        function eliminateEnemy(enemyMesh, hitPos) {
+            let index = enemies.indexOf(enemyMesh);
+            if (index !== -1) {
+                enemies.splice(index, 1);
+                createHitParticles(hitPos || enemyMesh.position);
+
+                // 40% chance of dropping a medkit upon elimination
+                if (Math.random() < 0.4) {
+                    createDroppedMedkit(enemyMesh.position.x, enemyMesh.position.z);
+                }
+
+                enemyMesh.userData.isDying = true;
+                enemyMesh.userData.fallAngle = 0;
+                enemyMesh.userData.fadeTimer = 40;
+                dyingEnemies.push(enemyMesh);
+
+                score += 100;
+                document.getElementById('score').innerText = score;
+                setTimeout(spawnTacticalEnemy, 800);
+            }
+        }
+
+        function renderMinimap() {
+            if (!mapCtx) return;
+            const w = mapCanvas.width, h = mapCanvas.height;
+            const cx = w / 2, cy = h / 2, radius = w / 2 - 2;
+
+            mapCtx.clearRect(0, 0, w, h);
+
+            mapCtx.strokeStyle = 'rgba(46, 213, 115, 0.25)';
+            mapCtx.lineWidth = 1;
+            mapCtx.beginPath(); mapCtx.arc(cx, cy, radius * 0.5, 0, Math.PI * 2); mapCtx.stroke();
+            mapCtx.beginPath(); mapCtx.arc(cx, cy, radius * 0.85, 0, Math.PI * 2); mapCtx.stroke();
+
+            mapCtx.beginPath();
+            mapCtx.moveTo(cx, 0); mapCtx.lineTo(cx, h);
+            mapCtx.moveTo(0, cy); mapCtx.lineTo(w, cy);
+            mapCtx.stroke();
+
+            let targetP = isFlyingHeli ? heliMesh.position : (isDrivingCar ? carMesh.position : playerPos);
+            let scale = radius / MAP_RANGE;
+
+            // Render Weapon Drops (Yellow)
+            for (let g of droppedGuns) {
+                let dx = g.position.x - targetP.x;
+                let dz = g.position.z - targetP.z;
+                let dist = Math.hypot(dx, dz);
+                let angle = Math.atan2(dz, dx);
+                let mapDist = Math.min(dist * scale, radius - 4);
+
+                let gx = cx + Math.cos(angle) * mapDist;
+                let gy = cy + Math.sin(angle) * mapDist;
+
+                mapCtx.fillStyle = '#f1c40f';
+                mapCtx.beginPath(); mapCtx.arc(gx, gy, 3, 0, Math.PI * 2); mapCtx.fill();
+            }
+
+            // Render Medkits (Green)
+            for (let m of medkits) {
+                let dx = m.position.x - targetP.x;
+                let dz = m.position.z - targetP.z;
+                let dist = Math.hypot(dx, dz);
+                let angle = Math.atan2(dz, dx);
+                let mapDist = Math.min(dist * scale, radius - 4);
+
+                let mx = cx + Math.cos(angle) * mapDist;
+                let my = cy + Math.sin(angle) * mapDist;
+
+                mapCtx.fillStyle = '#2ed573';
+                mapCtx.beginPath(); mapCtx.arc(mx, my, 3.5, 0, Math.PI * 2); mapCtx.fill();
+            }
+
+            // Render Enemies (Red)
+            for (let i = 0; i < enemies.length; i++) {
+                let e = enemies[i];
+                let dx = e.position.x - targetP.x;
+                let dz = e.position.z - targetP.z;
+                let dist = Math.hypot(dx, dz);
+                let angle = Math.atan2(dz, dx);
+                let mapDist = Math.min(dist * scale, radius - 4);
+
+                let ex = cx + Math.cos(angle) * mapDist;
+                let ey = cy + Math.sin(angle) * mapDist;
+
+                mapCtx.fillStyle = '#ff4757';
+                mapCtx.beginPath(); mapCtx.arc(ex, ey, 3.5, 0, Math.PI * 2); mapCtx.fill();
+            }
+
+            if (carMesh && !isDrivingCar) {
+                let dx = carMesh.position.x - targetP.x;
+                let dz = carMesh.position.z - targetP.z;
+                let dist = Math.hypot(dx, dz);
+                let angle = Math.atan2(dz, dx);
+                let mapDist = Math.min(dist * scale, radius - 4);
+
+                mapCtx.fillStyle = '#1e90ff';
+                mapCtx.beginPath(); mapCtx.arc(cx + Math.cos(angle) * mapDist, cy + Math.sin(angle) * mapDist, 4, 0, Math.PI * 2); mapCtx.fill();
+            }
+
+            if (heliMesh && !isFlyingHeli) {
+                let dx = heliMesh.position.x - targetP.x;
+                let dz = heliMesh.position.z - targetP.z;
+                let dist = Math.hypot(dx, dz);
+                let angle = Math.atan2(dz, dx);
+                let mapDist = Math.min(dist * scale, radius - 4);
+
+                mapCtx.fillStyle = '#00d2d3';
+                mapCtx.beginPath(); mapCtx.arc(cx + Math.cos(angle) * mapDist, cy + Math.sin(angle) * mapDist, 5, 0, Math.PI * 2); mapCtx.fill();
+            }
+
+            mapCtx.save();
+            mapCtx.translate(cx, cy);
+            let facingAngle = isFlyingHeli ? -heliHeading : (isDrivingCar ? -carHeading : -yaw);
+            mapCtx.rotate(facingAngle);
+
+            mapCtx.fillStyle = '#2ed573';
+            mapCtx.beginPath();
+            mapCtx.moveTo(0, -7);
+            mapCtx.lineTo(6, 6);
+            mapCtx.lineTo(0, 3.5);
+            mapCtx.lineTo(-6, 6);
+            mapCtx.closePath();
+            mapCtx.fill();
+            mapCtx.restore();
+        }
+
+        function triggerGameOver() {
+            isGameOver = true;
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('game-over-screen').style.display = 'flex';
+            if (document.exitPointerLock) document.exitPointerLock();
+        }
+
+        function respawnPlayer() {
+            health = 100;
+            score = 0;
+            document.getElementById('health-bar').style.width = '100%';
+            document.getElementById('score').innerText = '0';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            equipWeapon('pistol');
+
+            playerPos.set(0, 1.7, 0);
+            yaw = 0;
+            pitch = 0;
+
+            isParachuting = false;
+            parachuteMesh.visible = false;
+
+            if (isDrivingCar || isFlyingHeli) {
+                isDrivingCar = false;
+                isFlyingHeli = false;
+                document.getElementById('crosshair').style.display = 'block';
+                document.getElementById('heli-controls').style.display = 'none';
+                document.getElementById('vehicle-status').innerText = '';
+            }
+
+            if (isThirdPerson) {
+                playerCharacterGroup.visible = true;
+                playerArmGroup.visible = false;
+            } else {
+                playerCharacterGroup.visible = false;
+                playerArmGroup.visible = true;
+            }
+
+            carMesh.position.set(5, 0, -6);
+            carMesh.rotation.set(0, 0, 0);
+            carHeading = 0; carSpeed = 0;
+
+            heliMesh.position.set(-10, 0, -8);
+            heliMesh.rotation.set(0, 0, 0);
+            heliHeading = 0; heliSpeed = 0; heliAltitude = 0.5;
+
+            for (let e of enemies) scene.remove(e);
+            enemies = [];
+            for (let d of dyingEnemies) scene.remove(d);
+            dyingEnemies = [];
+            for (let p of particles) scene.remove(p);
+            particles = [];
+            for (let m of medkits) scene.remove(m);
+            medkits = [];
+
+            for (let i = 0; i < MAX_ENEMIES; i++) spawnTacticalEnemy();
+            spawnAllMapMedkits();
+
+            updateEndlessWorld(playerPos);
+            isGameOver = false;
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (!isGameOver) {
+                let inputX = moveInput.x;
+                let inputZ = moveInput.z;
+                if (keys['w'] || keys['arrowup']) inputZ = -1;
+                if (keys['s'] || keys['arrowdown']) inputZ = 1;
+                if (keys['a'] || keys['arrowleft']) inputX = -1;
+                if (keys['d'] || keys['arrowright']) inputX = 1;
+
+                let vehicleBtn = document.getElementById('vehicle-btn');
+                let pickupBtn = document.getElementById('pickup-btn');
+                let medkitBtn = document.getElementById('medkit-btn');
+
+                let time = Date.now() * 0.003;
+                nearbyDroppedGun = null;
+                nearbyMedkit = null;
+
+                // Animate and detect weapon pick-ups
+                for (let g of droppedGuns) {
+                    g.children[0].rotation.y += 0.03;
+                    g.children[0].position.y = 0.6 + Math.sin(time + g.position.x) * 0.1;
+
+                    let dist = playerPos.distanceTo(g.position);
+                    if (dist < 2.8 && !isDrivingCar && !isFlyingHeli && !isParachuting) {
+                        nearbyDroppedGun = g;
+                    }
+                }
+
+                if (nearbyDroppedGun) {
+                    pickupBtn.style.display = 'block';
+                    pickupBtn.innerText = `PICK UP ${nearbyDroppedGun.userData.weaponConfig.name}`;
+                } else {
+                    pickupBtn.style.display = 'none';
+                }
+
+                // Animate and detect medkit pick-ups
+                for (let m of medkits) {
+                    m.children[0].rotation.y += 0.025;
+                    m.children[0].position.y = 0.55 + Math.sin(time * 1.2 + m.position.z) * 0.08;
+
+                    let dist = playerPos.distanceTo(m.position);
+                    if (dist < 2.8 && !isDrivingCar && !isFlyingHeli && !isParachuting && health < 100) {
+                        nearbyMedkit = m;
+                    }
+                }
+
+                if (nearbyMedkit) {
+                    medkitBtn.style.display = 'block';
+                } else {
+                    medkitBtn.style.display = 'none';
+                }
+
+                // --- 1. PARACHUTE GLIDE MODE ---
+                if (isParachuting) {
+                    vehicleBtn.style.display = 'none';
+                    medkitBtn.style.display = 'none';
+                    
+                    playerPos.y = Math.max(1.7, playerPos.y - 0.12);
+
+                    let glideMove = new THREE.Vector3(inputX * 0.15, 0, (inputZ < 0 ? inputZ * 0.25 : inputZ * 0.1));
+                    glideMove.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+                    playerPos.add(glideMove);
+
+                    playerCharacterGroup.visible = true;
+                    playerCharacterGroup.position.set(playerPos.x, playerPos.y - 1.7, playerPos.z);
+                    playerCharacterGroup.rotation.y = yaw;
+
+                    parachuteMesh.visible = true;
+                    parachuteMesh.position.set(playerPos.x, playerPos.y - 1.7, playerPos.z);
+                    parachuteMesh.rotation.y = yaw;
+
+                    camera.position.set(
+                        playerPos.x - Math.sin(yaw) * 4.5,
+                        playerPos.y + 2.0,
+                        playerPos.z - Math.cos(yaw) * 4.5
+                    );
+                    camera.rotation.set(pitch, yaw, 0);
+
+                    if (playerPos.y <= 1.7) {
+                        isParachuting = false;
+                        parachuteMesh.visible = false;
+                        document.getElementById('vehicle-status').innerText = '';
+                        if (!isThirdPerson) {
+                            playerCharacterGroup.visible = false;
+                            playerArmGroup.visible = true;
+                        }
+                    }
+                    updateEndlessWorld(playerPos);
+                }
+                // --- 2. HELICOPTER FLIGHT SYSTEM ---
+                else if (isFlyingHeli) {
+                    vehicleBtn.style.display = 'block';
+                    vehicleBtn.innerText = 'EXIT HELI';
+                    vehicleBtn.style.background = 'linear-gradient(135deg, #e67e22, #e74c3c)';
+
+                    heliMainRotor.rotation.y += 0.45;
+                    heliTailRotor.rotation.x += 0.55;
+
+                    let vInput = heliVerticalInput;
+                    if (keys[' ']) vInput = 1;
+                    if (keys['shift']) vInput = -1;
+
+                    heliAltitude = Math.max(0.2, Math.min(65, heliAltitude + vInput * 0.3));
+                    heliMesh.position.y = heliAltitude;
+
+                    if (inputZ < 0) heliSpeed = Math.min(heliSpeed + 0.02, 0.65);
+                    else if (inputZ > 0) heliSpeed = Math.max(heliSpeed - 0.015, -0.3);
+                    else heliSpeed *= 0.96;
+
+                    heliHeading -= inputX * 0.04;
+
+                    let pitchTilt = (heliSpeed / 0.65) * 0.25;
+                    let rollTilt = inputX * 0.2;
+                    heliMesh.rotation.set(pitchTilt, heliHeading, rollTilt);
+
+                    let forward = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), heliHeading);
+                    heliMesh.position.addScaledVector(forward, heliSpeed);
+
+                    let camOffset = new THREE.Vector3(0, 4.5, 9.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), heliHeading);
+                    camera.position.lerp(new THREE.Vector3().copy(heliMesh.position).add(camOffset), 0.15);
+                    camera.lookAt(heliMesh.position.x, heliMesh.position.y + 1.0, heliMesh.position.z);
+
+                    updateEndlessWorld(heliMesh.position);
+                } 
+                // --- 3. CAR DRIVING SYSTEM ---
+                else if (isDrivingCar) {
+                    vehicleBtn.style.display = 'block';
+                    vehicleBtn.innerText = 'EXIT CAR';
+                    vehicleBtn.style.background = 'linear-gradient(135deg, #e67e22, #e74c3c)';
+
+                    if (inputZ < 0) carSpeed = Math.min(carSpeed + 0.015, 0.45);
+                    else if (inputZ > 0) carSpeed = Math.max(carSpeed - 0.01, -0.2);
+                    else carSpeed *= 0.94;
+
+                    if (Math.abs(carSpeed) > 0.01) {
+                        let steerFactor = carSpeed > 0 ? 1 : -1;
+                        carHeading -= inputX * 0.045 * steerFactor;
+                    }
+
+                    carMesh.rotation.y = carHeading;
+                    let forward = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), carHeading);
+                    carMesh.position.addScaledVector(forward, carSpeed);
+
+                    carWheels.forEach((w) => {
+                        w.children[0].rotation.x += carSpeed * 2.5;
+                    });
+
+                    let camOffset = new THREE.Vector3(0, 3.2, 6.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), carHeading);
+                    camera.position.lerp(new THREE.Vector3().copy(carMesh.position).add(camOffset), 0.15);
+                    camera.lookAt(carMesh.position.x, carMesh.position.y + 1.2, carMesh.position.z);
+
+                    for (let i = enemies.length - 1; i >= 0; i--) {
+                        let enemy = enemies[i];
+                        if (carMesh.position.distanceTo(enemy.position) < 2.4 && Math.abs(carSpeed) > 0.05) {
+                            score += 100;
+                            eliminateEnemy(enemy, enemy.position);
+                        }
+                    }
+
+                    updateEndlessWorld(carMesh.position);
+                } 
+                // --- 4. ON FOOT (1ST / 3RD PERSON) ---
+                else {
+                    let isMoving = (inputX !== 0 || inputZ !== 0);
+                    if (isMoving) {
+                        let speed = 0.2;
+                        let move = new THREE.Vector3(inputX, 0, inputZ);
+                        move.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+                        playerPos.addScaledVector(move, speed);
+                    }
+
+                    playerCharacterGroup.position.set(playerPos.x, playerPos.y - 1.7, playerPos.z);
+                    playerCharacterGroup.rotation.y = yaw;
+
+                    if (isMoving) {
+                        let walkCycle = Date.now() * 0.012;
+                        playerCharacterGroup.userData.leftLeg.rotation.x = Math.sin(walkCycle) * 0.5;
+                        playerCharacterGroup.userData.rightLeg.rotation.x = -Math.sin(walkCycle) * 0.5;
+                        playerCharacterGroup.userData.leftArm.rotation.x = -Math.sin(walkCycle) * 0.4;
+                    } else {
+                        playerCharacterGroup.userData.leftLeg.rotation.x = 0;
+                        playerCharacterGroup.userData.rightLeg.rotation.x = 0;
+                        playerCharacterGroup.userData.leftArm.rotation.x = 0;
+                    }
+
+                    if (isThirdPerson) {
+                        let camOffset = new THREE.Vector3(0.5, 2.2, 3.8).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+                        camera.position.copy(playerPos).add(camOffset);
+                        camera.rotation.set(pitch, yaw, 0);
+                    } else {
+                        camera.position.copy(playerPos);
+                        camera.rotation.set(pitch, yaw, 0);
+                    }
+
+                    let distCar = playerPos.distanceTo(carMesh.position);
+                    let distHeli = playerPos.distanceTo(heliMesh.position);
+
+                    if (distHeli < 4.5) {
+                        vehicleBtn.style.display = 'block';
+                        vehicleBtn.innerText = 'FLY HELICOPTER';
+                        vehicleBtn.style.background = 'linear-gradient(135deg, #00d2d3, #54a0ff)';
+                    } else if (distCar < 3.8) {
+                        vehicleBtn.style.display = 'block';
+                        vehicleBtn.innerText = 'DRIVE CAR';
+                        vehicleBtn.style.background = 'linear-gradient(135deg, #2ed573, #1e90ff)';
+                    } else {
+                        vehicleBtn.style.display = 'none';
+                    }
+
+                    updateEndlessWorld(playerPos);
+                }
+
+                // AI Tracking
+                let targetPos = isFlyingHeli ? heliMesh.position : (isDrivingCar ? carMesh.position : playerPos);
+                for (let i = 0; i < enemies.length; i++) {
+                    let enemy = enemies[i];
+                    let dir = new THREE.Vector3().subVectors(targetPos, enemy.position);
+                    dir.y = 0;
+                    let dist = dir.length();
+                    dir.normalize();
+
+                    let moveSpeed = enemy.userData.speed || 0.04;
+                    enemy.position.addScaledVector(dir, moveSpeed);
+                    enemy.lookAt(targetPos.x, 0, targetPos.z);
+
+                    enemy.userData.walkCycle += moveSpeed * 3.0;
+                    if (enemy.userData.leftLeg && enemy.userData.rightLeg) {
+                        enemy.userData.leftLeg.rotation.x = Math.sin(enemy.userData.walkCycle) * 0.5;
+                        enemy.userData.rightLeg.rotation.x = -Math.sin(enemy.userData.walkCycle) * 0.5;
+                    }
+                    if (enemy.userData.leftArm) {
+                        enemy.userData.leftArm.rotation.x = -Math.sin(enemy.userData.walkCycle) * 0.4;
+                    }
+
+                    if (dist < 1.8 && !isDrivingCar && !isFlyingHeli && !isParachuting) {
+                        health -= 0.35;
+                        document.getElementById('health-bar').style.width = Math.max(0, health) + '%';
+                        if (health <= 0 && !isGameOver) {
+                            triggerGameOver();
+                            return;
+                        }
+                    }
+                }
+
+                // Dying Enemy Animation
+                for (let i = dyingEnemies.length - 1; i >= 0; i--) {
+                    let d = dyingEnemies[i];
+                    if (d.userData.fallAngle < Math.PI / 2) {
+                        d.userData.fallAngle += 0.12;
+                        d.rotation.x = -d.userData.fallAngle;
+                        d.position.y = Math.max(0, d.position.y - 0.05);
+                    } else {
+                        d.userData.fadeTimer--;
+                        d.scale.multiplyScalar(0.95);
+                        if (d.userData.fadeTimer <= 0) {
+                            scene.remove(d);
+                            dyingEnemies.splice(i, 1);
+                        }
+                    }
+                }
+
+                // Particles (Healing + Hit Damage)
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    let p = particles[i];
+                    p.position.add(p.userData.velocity);
+                    p.userData.life--;
+                    if (p.userData.life <= 0) {
+                        scene.remove(p);
+                        particles.splice(i, 1);
+                    }
+                }
+
+                renderMinimap();
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

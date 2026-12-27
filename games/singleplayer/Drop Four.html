@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drop Four</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eceffd;--ink:#17133a;--muted:#585486;--board:#2f3fbf;--hole:#dfe3fb;
+  --you:#ffc800;--ai:#ff4d7e;--panel:#ffffff;--line:#cdd1f0;
+  --w:min(92vw,520px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d0b21;--ink:#eceafc;--muted:#9f9bd0;--board:#3447d6;--hole:#15123a;
+    --panel:#191640;--line:#2d2a63;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d0b21;--ink:#eceafc;--muted:#9f9bd0;--board:#3447d6;--hole:#15123a;
+  --panel:#191640;--line:#2d2a63;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;min-height:100vh;background:var(--bg);color:var(--ink);
+  font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-weight:500;display:flex;justify-content:center;
+}
+main{width:var(--w);padding:28px 0 36px}
+h1{margin:0;font-size:clamp(2.3rem,10vw,3.5rem);font-weight:800;letter-spacing:-.03em;line-height:1}
+.sub{margin:8px 0 0;color:var(--muted);font-size:1rem;max-width:34ch;line-height:1.4}
+.bar{display:flex;align-items:center;gap:10px;margin-top:20px;min-height:28px}
+.chip{flex:none;width:22px;height:22px;border-radius:50%;background:var(--line)}
+.chip.p1{background:var(--you)}.chip.p2{background:var(--ai)}
+#status{font-size:1.1rem;font-weight:800}
+.board{
+  width:var(--w);margin-top:calc(var(--w) / 7);
+  display:grid;grid-template-columns:repeat(7,1fr);
+  background:var(--board);border-radius:20px;padding:8px;
+  box-shadow:0 10px 0 rgba(0,0,0,.18);
+}
+.col{
+  position:relative;display:flex;flex-direction:column;
+  background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:12px;
+  font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;
+}
+.col.off{cursor:not-allowed}
+.ghost{
+  position:absolute;left:8%;right:8%;bottom:100%;aspect-ratio:1;margin-bottom:10px;
+  border-radius:50%;background:var(--you);opacity:0;pointer-events:none;
+}
+.col:focus-visible{outline:3px solid var(--you);outline-offset:1px}
+.col:focus-visible:not(.off) .ghost{opacity:.55}
+@media (hover:hover){
+  .col:hover:not(.off){background:rgba(255,255,255,.1)}
+  .col:hover:not(.off) .ghost{opacity:.55}
+}
+.cell{position:relative;aspect-ratio:1}
+.cell::before{
+  content:"";position:absolute;inset:8%;border-radius:50%;
+  background:var(--hole);box-shadow:inset 0 3px 6px rgba(0,0,0,.35);
+}
+.d{position:absolute;inset:8%;border-radius:50%}
+.d.p1{background:var(--you);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.d.p2{background:var(--ai);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.d.win{box-shadow:0 0 0 4px var(--ink),inset 0 -4px 0 rgba(0,0,0,.18)}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:26px}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{
+  font:inherit;font-weight:800;color:var(--muted);background:none;border:0;
+  padding:8px 16px;border-radius:999px;cursor:pointer;
+}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.go{
+  font:inherit;font-weight:800;color:#17133a;background:var(--you);border:0;
+  padding:12px 22px;border-radius:999px;cursor:pointer;
+}
+button:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+.tally{display:flex;gap:22px;margin-top:22px;color:var(--muted);font-size:.95rem}
+.tally b{display:block;color:var(--ink);font-size:1.6rem;font-weight:800;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Drop Four</h1>
+  <p class="sub">You’re yellow. Line up four discs before the AI does.</p>
+  <div class="bar"><span class="chip p1" id="chip"></span><span id="status" aria-live="polite"></span></div>
+  <div class="board" id="board" role="group" aria-label="Game board"></div>
+  <div class="row">
+    <div class="seg" role="group" aria-label="Difficulty">
+      <button data-d="0" aria-pressed="false">Easy</button>
+      <button data-d="1" aria-pressed="true">Medium</button>
+      <button data-d="2" aria-pressed="false">Hard</button>
+    </div>
+    <button class="go" id="again">New game</button>
+  </div>
+  <div class="tally">
+    <div><b id="sYou">0</b>You</div>
+    <div><b id="sAi">0</b>AI</div>
+    <div><b id="sDraw">0</b>Draws</div>
+  </div>
+</main>
+<script>
+const R=6,C=7,ORDER=[3,2,4,1,5,0,6],DEPTH=[1,4,6];
+const boardEl=document.getElementById("board"),statusEl=document.getElementById("status"),chip=document.getElementById("chip");
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
+let b,over=false,busy=false,diff=1;
+const score={you:0,ai:0,draw:0};
+const colEls=[],cells=[];
+
+for(let c=0;c<C;c++){
+  const btn=document.createElement("button");
+  btn.className="col";
+  btn.setAttribute("aria-label","Drop a disc in column "+(c+1));
+  const g=document.createElement("div");g.className="ghost";btn.appendChild(g);
+  cells[c]=[];
+  for(let r=0;r<R;r++){
+    const cell=document.createElement("div");cell.className="cell";
+    const d=document.createElement("div");d.className="d";
+    cell.appendChild(d);btn.appendChild(cell);cells[c][r]=d;
+  }
+  btn.addEventListener("click",()=>play(c));
+  boardEl.appendChild(btn);colEls.push(btn);
+}
+
+/* ---- rules ---- */
+function put(bd,c,p){for(let r=R-1;r>=0;r--)if(!bd[r][c]){bd[r][c]=p;return r}return -1}
+function undo(bd,c){for(let r=0;r<R;r++)if(bd[r][c]){bd[r][c]=0;return}}
+function winAt(bd,r,c,p){
+  for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+    const line=[[r,c]];
+    for(const s of [1,-1]){
+      let rr=r+dr*s,cc=c+dc*s;
+      while(rr>=0&&rr<R&&cc>=0&&cc<C&&bd[rr][cc]===p){line.push([rr,cc]);rr+=dr*s;cc+=dc*s}
+    }
+    if(line.length>=4)return line;
+  }
+  return null;
+}
+const full=bd=>bd[0].every(v=>v);
+
+/* ---- AI: minimax with alpha-beta ---- */
+const W=[];
+for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+  const er=r+3*dr,ec=c+3*dc;
+  if(er<0||er>=R||ec<0||ec>=C)continue;
+  W.push([[r,c],[r+dr,c+dc],[r+2*dr,c+2*dc],[er,ec]]);
+}
+function heur(bd){
+  let s=0;
+  for(let r=0;r<R;r++)s+=bd[r][3]===2?3:bd[r][3]===1?-3:0;
+  for(const w of W){
+    let a=0,h=0;
+    for(const [r,c] of w){const v=bd[r][c];if(v===2)a++;else if(v===1)h++}
+    if(a&&h)continue;
+    if(a===3)s+=5;else if(a===2)s+=2;else if(h===3)s-=6;else if(h===2)s-=2;
+  }
+  return s;
+}
+function mm(bd,d,al,be,max){
+  const v=ORDER.filter(c=>!bd[0][c]);
+  if(!v.length)return 0;
+  if(d===0)return heur(bd);
+  const p=max?2:1;
+  let best=max?-Infinity:Infinity;
+  for(const c of v){
+    const r=put(bd,c,p);
+    let sc;
+    if(winAt(bd,r,c,p))sc=(max?1:-1)*(1e6+d);
+    else sc=mm(bd,d-1,al,be,!max);
+    undo(bd,c);
+    if(max){best=Math.max(best,sc);al=Math.max(al,best)}
+    else{best=Math.min(best,sc);be=Math.min(be,best)}
+    if(al>=be)break;
+  }
+  return best;
+}
+function pickAI(){
+  const d=DEPTH[diff],v=ORDER.filter(c=>!b[0][c]);
+  let best=-Infinity,pick=v[0];
+  for(const c of v){
+    const r=put(b,c,2);
+    let s;
+    if(winAt(b,r,c,2))s=1e7;
+    else s=mm(b,d-1,-Infinity,Infinity,false)+Math.random()*(diff===0?20:.5);
+    undo(b,c);
+    if(s>best){best=s;pick=c}
+  }
+  return pick;
+}
+
+/* ---- UI ---- */
+function say(t,p){statusEl.textContent=t;chip.className="chip"+(p?" p"+p:"")}
+function paint(){
+  for(let c=0;c<C;c++)for(let r=0;r<R;r++){
+    const v=b[r][c];cells[c][r].className="d"+(v?" p"+v:"");
+  }
+}
+function refresh(){
+  colEls.forEach((el,c)=>el.classList.toggle("off",over||busy||!!b[0][c]));
+  document.getElementById("sYou").textContent=score.you;
+  document.getElementById("sAi").textContent=score.ai;
+  document.getElementById("sDraw").textContent=score.draw;
+}
+function land(r,c){
+  paint();
+  if(reduce.matches)return;
+  const d=cells[c][r],h=d.parentElement.offsetHeight;
+  d.animate([{transform:"translateY("+(-(r+1)*h-8)+"px)"},{transform:"none"}],
+    {duration:240+r*55,easing:"cubic-bezier(.55,0,.9,.65)"});
+}
+function finish(w,line){
+  over=true;busy=false;
+  if(line)line.forEach(([r,c])=>cells[c][r].classList.add("win"));
+  if(w===1){score.you++;say("You win! Four in a row.",1)}
+  else if(w===2){score.ai++;say("The AI got four in a row.",2)}
+  else{score.draw++;say("Draw. The board is full.")}
+  refresh();
+}
+function play(c){
+  if(over||busy||b[0][c])return;
+  busy=true;
+  const r=put(b,c,1);
+  land(r,c);
+  const w=winAt(b,r,c,1);
+  if(w)return finish(1,w);
+  if(full(b))return finish(0);
+  say("AI is thinking…",2);refresh();
+  setTimeout(aiTurn,450);
+}
+function aiTurn(){
+  const c=pickAI(),r=put(b,c,2);
+  land(r,c);
+  const w=winAt(b,r,c,2);
+  if(w)return finish(2,w);
+  if(full(b))return finish(0);
+  busy=false;say("Your turn. Pick a column.",1);refresh();
+}
+function newGame(){
+  b=Array.from({length:R},()=>Array(C).fill(0));
+  over=false;busy=false;
+  paint();say("Your turn. Pick a column.",1);refresh();
+}
+document.getElementById("again").addEventListener("click",newGame);
+document.querySelectorAll(".seg button").forEach(btn=>btn.addEventListener("click",()=>{
+  diff=+btn.dataset.d;
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===btn));
+}));
+document.addEventListener("keydown",e=>{
+  if(e.key>="1"&&e.key<="7")play(+e.key-1);
+});
+newGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,3449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vortex: Gods of Elements Arena</title>
+</head>
+<body>
+
+  <!-- 1. JAGGED LETTER MICRO-BLOOD INTRO -->
+  <div id="intro-screen">
+    <div class="intro-content">
+      <div class="intro-sub">MADE BY AND DEVELOPED BY</div>
+      <div class="intro-title" id="intro-title">VORTEX DEVELOPMENT</div>
+      <div class="intro-line"></div>
+    </div>
+    <canvas id="blood-canvas"></canvas>
+  </div>
+
+  <!-- 2. AAA GOD-MODE ARENA MENU -->
+  <div id="main-menu">
+    <div class="menu-box">
+      <div class="game-logo">GODS OF ELEMENTS</div>
+      <div class="dev-tag">VORTEX DEVELOPMENT // CITADEL OF ASH</div>
+
+      <div class="option-group">
+        <span class="option-label">CHAMPION (PIXEL-ART RIG &amp; UNIQUE SKILL)</span>
+        <div class="btn-grid" id="char-options">
+          <button class="toggle-btn active" data-val="suit">
+            <span class="swatch s-suit"></span>VOID SUIT
+          </button>
+          <button class="toggle-btn" data-val="hood">
+            <span class="swatch s-hood"></span>SHADOW HOOD
+          </button>
+          <button class="toggle-btn" data-val="paladin">
+            <span class="swatch s-paladin"></span>PALADIN
+          </button>
+          <button class="toggle-btn" data-val="firegod">
+            <span class="swatch s-fire"></span>INFERNO GOD
+          </button>
+          <button class="toggle-btn" data-val="stormgod">
+            <span class="swatch s-storm"></span>STORM GOD
+          </button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <span class="option-label">VOXEL WEAPON (TWO-HANDED COMBAT &amp; SLASHES)</span>
+        <div class="btn-grid" id="weapon-options">
+          <button class="toggle-btn active" data-val="scythe">
+            <span class="swatch w-scythe"></span>PURPLE SCYTHE
+          </button>
+          <button class="toggle-btn" data-val="flamesword">
+            <span class="swatch w-flame"></span>SOULFLAME BLADE
+          </button>
+          <button class="toggle-btn" data-val="naginata">
+            <span class="swatch w-nag"></span>AMETHYST GLAIVE
+          </button>
+          <button class="toggle-btn" data-val="crimsonblade">
+            <span class="swatch w-crim"></span>CRIMSON TITAN
+          </button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <span class="option-label">ARENA CHALLENGE</span>
+        <div class="btn-row" id="mode-options">
+          <button class="toggle-btn active" data-val="duel">GOD DUEL</button>
+          <button class="toggle-btn" data-val="horde">GODS &amp; GUARDS</button>
+        </div>
+      </div>
+
+      <button id="start-btn">ENTER THE CITADEL</button>
+
+      <div class="controls-hint">
+        <b>PC:</b> WASD Move | Drag Camera | SPACE Jump | Click/J Attack | B Guard/Parry<br>
+        <b>COMBOS:</b> Jump + Attack = <span>2-HANDED METEOR SLAM</span> | E Skill | Shift Dash | F Ult
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. IN-GAME AAA HUD -->
+  <div id="hud">
+    <div id="impact-flash"></div>
+
+    <div class="hud-top">
+      <div class="stat-bars">
+        <div class="bar-label">
+          <span id="mode-badge">GOD DUEL</span>
+          <span id="wave-txt">DUEL 1</span>
+        </div>
+        <div class="bar-bg"><div id="hp-fill"></div></div>
+        <div class="bar-bg small"><div id="ult-fill"></div></div>
+        <div class="sub-stats">
+          <span id="sig-cd-txt">SKILL: READY</span>
+          <span id="destruct-txt">RUINED: 0%</span>
+        </div>
+      </div>
+
+      <!-- ENEMY ELEMENTAL GOD BOSS BAR -->
+      <div id="boss-hud">
+        <div class="boss-title-row">
+          <span id="boss-name">INFERNO GOD</span>
+          <span id="boss-state">STALKING</span>
+        </div>
+        <div class="boss-bar-bg"><div id="boss-hp-fill"></div></div>
+        <div id="boss-sub">SOVEREIGN OF ASH &amp; FLAME</div>
+      </div>
+
+      <div class="hud-right">
+        <div id="kills-txt">SLAIN: 0</div>
+        <button id="menu-btn">GEAR</button>
+      </div>
+    </div>
+
+    <div id="combo-box">
+      <div id="combo-num">0x</div>
+      <div id="combo-rank">GODLIKE</div>
+    </div>
+
+    <div id="move-banner">GOD MODE SLAM!</div>
+  </div>
+
+  <!-- 4. MOBILE TOUCH CONTROLS -->
+  <div id="mobile-controls">
+    <div id="joystick-zone">
+      <div id="joystick-base">
+        <div id="joystick-knob"></div>
+      </div>
+    </div>
+
+    <div class="action-pad">
+      <button class="act-btn ult" id="btn-ult">ULT</button>
+      <button class="act-btn sig" id="btn-sig">SKILL</button>
+      <button class="act-btn dash" id="btn-dash">DASH</button>
+      <button class="act-btn blk" id="btn-blk">GUARD</button>
+      <button class="act-btn jump" id="btn-jump">JUMP</button>
+      <button class="act-btn atk" id="btn-atk">SLASH</button>
+    </div>
+  </div>
+
+  <canvas id="glCanvas"></canvas>
+
+</body>
+<style>* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', 'Trebuchet MS', sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #040108;
+  color: #fff;
+}
+
+canvas#glCanvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* =========================================
+   1. JAGGED LETTER MICRO-BLOOD INTRO
+========================================= */
+#intro-screen {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #09050c 0%, #000000 78%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 1.3s ease-in-out;
+}
+
+#intro-screen.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 18px;
+}
+
+.intro-content.shake {
+  animation: impactShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.intro-sub {
+  font-size: 12px;
+  letter-spacing: 9px;
+  color: #8f848a;
+  opacity: 0;
+  transform: translateY(-24px);
+  animation: slideDownSlam 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.35s;
+}
+
+/* Jagged, chiseled steel lettering */
+.intro-title {
+  display: inline-block;
+  font-size: clamp(24px, 6.2vw, 46px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 5px;
+  margin-top: 10px;
+  padding: 4px 10px;
+  color: #f4f1f8;
+  text-shadow:
+    -2px -1px 0 #2b0710,
+     2px  2px 0 #1b050a,
+     0px  0px 14px rgba(255, 255, 255, 0.25);
+  clip-path: polygon(
+    0% 10%, 7% 0%, 14% 12%, 23% 2%, 31% 14%, 42% 0%, 51% 11%, 62% 2%, 74% 13%, 86% 0%, 94% 12%, 100% 3%,
+    98% 92%, 90% 100%, 82% 88%, 71% 100%, 60% 89%, 49% 100%, 38% 87%, 27% 100%, 16% 89%, 6% 100%, 0% 88%
+  );
+  opacity: 0;
+  transform: scale(2.6);
+  animation: impactSlam 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.85s;
+}
+
+.intro-line {
+  width: 0%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #960012, #d4001a, #960012, transparent);
+  margin: 12px auto 0;
+  box-shadow: 0 0 10px rgba(210, 0, 26, 0.65);
+  animation: expandLine 0.45s ease-out forwards 1.18s;
+}
+
+#blood-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* =========================================
+   2. AAA GLASSMORPHIC MAIN MENU
+========================================= */
+#main-menu {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 35%, rgba(28, 10, 52, 0.5) 0%, rgba(6, 3, 12, 0.84) 78%);
+  backdrop-filter: blur(4px);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.menu-box {
+  background: rgba(14, 9, 24, 0.9);
+  border: 1.5px solid rgba(185, 90, 255, 0.5);
+  border-radius: 16px;
+  padding: 20px;
+  width: 100%;
+  max-width: 475px;
+  text-align: center;
+  box-shadow: 0 0 55px rgba(154, 48, 255, 0.3), inset 0 0 28px rgba(0, 0, 0, 0.85);
+}
+
+.game-logo {
+  font-size: clamp(22px, 5vw, 30px);
+  font-weight: 900;
+  letter-spacing: 4px;
+  background: linear-gradient(180deg, #fff5d6 10%, #ffc84d 50%, #c85aff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 12px rgba(200, 90, 255, 0.55));
+}
+
+.dev-tag {
+  font-size: 9.5px;
+  color: #a796c2;
+  letter-spacing: 2.2px;
+  margin: 4px 0 14px;
+}
+
+.option-group {
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.option-label {
+  font-size: 10px;
+  color: #c2a7e8;
+  margin-bottom: 6px;
+  display: block;
+  letter-spacing: 1.3px;
+  font-weight: 800;
+}
+
+.btn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 6px;
+}
+
+.btn-row {
+  display: flex;
+  gap: 7px;
+}
+
+.toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  padding: 9px 6px;
+  background: rgba(24, 16, 40, 0.92);
+  border: 1.5px solid #382459;
+  color: #a898c4;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  transition: 0.18s;
+}
+
+.toggle-btn.active {
+  background: rgba(168, 56, 255, 0.25);
+  border-color: #d685ff;
+  color: #fff;
+  box-shadow: 0 0 14px rgba(190, 75, 255, 0.45);
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.s-suit    { background: linear-gradient(135deg, #9b4dff, #14121b); }
+.s-hood    { background: linear-gradient(135deg, #c61aff, #00e5ff); }
+.s-paladin { background: linear-gradient(135deg, #ffe047, #b81426); }
+.s-fire    { background: linear-gradient(135deg, #ffae00, #d41400); }
+.s-storm   { background: linear-gradient(135deg, #ffffff, #1cd4ff); }
+
+.w-scythe  { background: linear-gradient(135deg, #d85cff, #38075c); }
+.w-flame   { background: linear-gradient(135deg, #00ffd5, #008cff); }
+.w-nag     { background: linear-gradient(135deg, #c38aff, #d6b05c); }
+.w-crim    { background: linear-gradient(135deg, #ff2a38, #ffffff); }
+
+#start-btn {
+  width: 100%;
+  padding: 13px;
+  margin-top: 6px;
+  background: linear-gradient(90deg, #791bff, #d238ff, #ff8c2b);
+  background-size: 200% auto;
+  border: 1px solid #f0c2ff;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 2.5px;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(186, 54, 255, 0.55);
+  transition: 0.25s;
+}
+
+#start-btn:hover { background-position: right center; }
+#start-btn:active { transform: scale(0.97); }
+
+.controls-hint {
+  margin-top: 10px;
+  font-size: 10px;
+  line-height: 1.45;
+  color: #9684b0;
+}
+
+.controls-hint span {
+  color: #f094ff;
+  font-weight: 800;
+}
+
+/* =========================================
+   3. IN-GAME HUD & BOSS TELEMETRY
+========================================= */
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: none;
+  pointer-events: none;
+}
+
+#impact-flash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(210, 110, 255, 0.28), rgba(255, 40, 120, 0.42));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease-out;
+}
+
+#impact-flash.active {
+  opacity: 1;
+}
+
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.stat-bars {
+  width: 170px;
+  background: rgba(10, 6, 18, 0.78);
+  border: 1px solid rgba(185, 95, 255, 0.42);
+  border-radius: 8px;
+  padding: 7px 9px;
+  backdrop-filter: blur(4px);
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  margin-bottom: 4px;
+  color: #e7c2ff;
+}
+
+.bar-bg {
+  width: 100%;
+  height: 8px;
+  background: #1a0f2b;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #3c2263;
+}
+
+.bar-bg.small {
+  height: 5px;
+  margin-top: 4px;
+}
+
+#hp-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #b31237, #ff3864);
+  box-shadow: 0 0 8px #ff2a55;
+  transition: width 0.12s;
+}
+
+#ult-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #741bff, #e48aff);
+  box-shadow: 0 0 8px #c44dff;
+  transition: width 0.12s;
+}
+
+.sub-stats {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #b89ee0;
+}
+
+#boss-hud {
+  flex: 1;
+  max-width: 345px;
+  text-align: center;
+  background: rgba(12, 6, 18, 0.8);
+  border: 1px solid rgba(255, 190, 65, 0.48);
+  border-radius: 9px;
+  padding: 6px 10px;
+  display: none;
+  backdrop-filter: blur(4px);
+}
+
+#boss-hud.active {
+  display: block;
+}
+
+.boss-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+#boss-name {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+  color: #ffd56b;
+  text-shadow: 0 0 10px rgba(255, 150, 30, 0.6);
+}
+
+#boss-state {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255, 140, 40, 0.2);
+  color: #ffb870;
+}
+
+.boss-bar-bg {
+  width: 100%;
+  height: 9px;
+  background: #200a14;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid #8a4b14;
+}
+
+#boss-hp-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff3c00, #ffae00, #fff078);
+  box-shadow: 0 0 12px #ff8400;
+  transition: width 0.12s;
+}
+
+#boss-sub {
+  font-size: 8px;
+  letter-spacing: 1.4px;
+  color: #d6b698;
+  margin-top: 3px;
+  font-weight: 700;
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+#kills-txt {
+  background: rgba(10, 6, 18, 0.78);
+  border: 1px solid rgba(185, 95, 255, 0.35);
+  padding: 6px 9px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #f3d6ff;
+}
+
+#menu-btn {
+  background: #291647;
+  border: 1px solid #a85cff;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#combo-box {
+  position: fixed;
+  right: 16px;
+  top: 76px;
+  text-align: right;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: 0.15s;
+}
+
+#combo-box.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+#combo-num {
+  font-size: 36px;
+  font-weight: 900;
+  font-style: italic;
+  color: #e89eff;
+  text-shadow: 0 0 16px #a624ff;
+  line-height: 1;
+}
+
+#combo-rank {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #ffd078;
+  font-weight: 900;
+}
+
+#move-banner {
+  position: fixed;
+  top: 23%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.72);
+  font-size: clamp(16px, 4.2vw, 26px);
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #fff;
+  text-shadow: 0 0 18px #c43bff, 0 0 38px #741bff;
+  opacity: 0;
+  transition: opacity 0.18s, transform 0.18s;
+  white-space: nowrap;
+}
+
+#move-banner.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+/* =========================================
+   4. MOBILE TOUCH CONTROLS
+========================================= */
+#mobile-controls {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  display: none;
+  pointer-events: none;
+}
+
+#joystick-zone {
+  position: fixed;
+  bottom: 20px;
+  left: 18px;
+  width: 118px;
+  height: 118px;
+  pointer-events: auto;
+}
+
+#joystick-base {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(24, 14, 40, 0.45);
+  border: 2px solid rgba(195, 105, 255, 0.45);
+  position: relative;
+}
+
+#joystick-knob {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e59eff, #7a1fff);
+  box-shadow: 0 0 14px rgba(195, 80, 255, 0.72);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.action-pad {
+  position: fixed;
+  bottom: 18px;
+  right: 16px;
+  width: 204px;
+  height: 182px;
+  pointer-events: auto;
+}
+
+.act-btn {
+  position: absolute;
+  border-radius: 50%;
+  font-weight: 900;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.38);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+}
+
+.act-btn:active {
+  transform: scale(0.9);
+}
+
+.act-btn.atk {
+  width: 72px;
+  height: 72px;
+  right: 0;
+  bottom: 0;
+  font-size: 12.5px;
+  background: radial-gradient(circle, rgba(205, 55, 255, 0.88), rgba(95, 15, 165, 0.88));
+  box-shadow: 0 0 18px rgba(195, 60, 255, 0.65);
+}
+
+.act-btn.jump {
+  width: 54px;
+  height: 54px;
+  right: 84px;
+  bottom: 4px;
+  font-size: 10.5px;
+  background: rgba(35, 22, 58, 0.84);
+  border-color: #a66bff;
+}
+
+.act-btn.blk {
+  width: 50px;
+  height: 50px;
+  right: 146px;
+  bottom: 10px;
+  font-size: 9.5px;
+  background: rgba(24, 52, 66, 0.84);
+  border-color: #8ce6ff;
+}
+
+.act-btn.dash {
+  width: 50px;
+  height: 50px;
+  right: 6px;
+  bottom: 84px;
+  font-size: 9.5px;
+  background: rgba(22, 48, 82, 0.84);
+  border-color: #5ce1ff;
+}
+
+.act-btn.sig {
+  width: 50px;
+  height: 50px;
+  right: 68px;
+  bottom: 68px;
+  font-size: 9.5px;
+  background: rgba(88, 28, 128, 0.86);
+  border-color: #ff9e44;
+  box-shadow: 0 0 12px rgba(255, 160, 60, 0.45);
+}
+
+.act-btn.ult {
+  width: 48px;
+  height: 48px;
+  right: 130px;
+  bottom: 72px;
+  font-size: 10px;
+  background: rgba(120, 18, 46, 0.85);
+  border-color: #ff477e;
+  box-shadow: 0 0 14px rgba(255, 60, 120, 0.55);
+}
+
+@media (max-width: 520px) {
+  .hud-top { flex-wrap: wrap; }
+  #boss-hud { order: 3; flex-basis: 100%; max-width: 100%; }
+}
+
+@keyframes slideDownSlam {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes impactSlam {
+  0% { opacity: 0; transform: scale(2.6); }
+  70% { opacity: 1; transform: scale(0.94); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes expandLine {
+  to { width: 80%; }
+}
+
+@keyframes impactShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, 3px); }
+  45% { transform: translate(4px, -4px); }
+  70% { transform: translate(-3px, 2px); }
+}</style><script>/* ===========================================================
+   VORTEX: GODS OF ELEMENTS — JS PART 1 OF 2
+   (Paste Part 2 directly below this code)
+=========================================================== */
+(function () {
+  function boot() {
+    initBloodIntro();
+    initMenuAndGame();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+
+  /* ===========================================================
+     1. TINY MICRO-BLOOD SPLATTER ON JAGGED LETTERS ONLY
+  =========================================================== */
+  function initBloodIntro() {
+    const introScreen = document.getElementById("intro-screen");
+    const introContent = document.querySelector(".intro-content");
+    const titleEl = document.getElementById("intro-title");
+    const canvas = document.getElementById("blood-canvas");
+    if (!introScreen || !canvas || !titleEl) return;
+
+    const ctx = canvas.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.scale(dpr, dpr);
+
+    const drips = [];
+    let animActive = true;
+
+    function drawMicroLetterBlood() {
+      const rect = titleEl.getBoundingClientRect();
+      // Tiny realistic arterial flecks & droplets strictly over the jagged letters
+      const fleckCount = 68;
+      for (let i = 0; i < fleckCount; i++) {
+        const px = rect.left + 8 + Math.random() * Math.max(20, rect.width - 16);
+        const py = rect.top + 6 + Math.random() * Math.max(14, rect.height - 12);
+        const r = 0.9 + Math.random() * 3.8;
+
+        ctx.save();
+        ctx.beginPath();
+        // Irregular tiny droplet shape
+        const lobes = 7;
+        for (let k = 0; k <= lobes; k++) {
+          const a = (k / lobes) * Math.PI * 2;
+          const rr = r * (0.65 + Math.random() * 0.65);
+          const vx = px + Math.cos(a) * rr;
+          const vy = py + Math.sin(a) * rr;
+          if (k === 0) ctx.moveTo(vx, vy);
+          else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = Math.random() > 0.35 ? "rgba(155, 6, 16, 0.94)" : "rgba(85, 0, 8, 0.95)";
+        ctx.fill();
+
+        // Micro specular wet gleam
+        if (r > 2.2) {
+          ctx.beginPath();
+          ctx.arc(px - r * 0.28, py - r * 0.28, r * 0.24, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 220, 225, 0.4)";
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Hairline drips hanging just off the bottom jagged teeth of the letters
+        if (i % 7 === 0 && drips.length < 11) {
+          drips.push({
+            x: px,
+            y: py,
+            lastX: px,
+            lastY: py,
+            r: 0.9 + Math.random() * 1.1,
+            vy: 0.25 + Math.random() * 0.55,
+            life: 0,
+            maxLife: 45 + Math.random() * 55
+          });
+        }
+      }
+    }
+
+    function updateDrips() {
+      if (!animActive) return;
+      for (let i = drips.length - 1; i >= 0; i--) {
+        const d = drips[i];
+        d.life++;
+        if (d.life > d.maxLife) {
+          drips.splice(i, 1);
+          continue;
+        }
+        d.lastX = d.x; d.lastY = d.y;
+        d.vy *= 0.985;
+        d.y += d.vy;
+
+        ctx.beginPath();
+        ctx.moveTo(d.lastX, d.lastY);
+        ctx.lineTo(d.x, d.y);
+        ctx.lineWidth = d.r * 1.1;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(125, 4, 12, 0.88)";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r * 1.05, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(165, 8, 18, 0.94)";
+        ctx.fill();
+      }
+      requestAnimationFrame(updateDrips);
+    }
+
+    setTimeout(() => {
+      if (introContent) introContent.classList.add("shake");
+      drawMicroLetterBlood();
+      updateDrips();
+    }, 1420);
+
+    setTimeout(() => {
+      introScreen.classList.add("fade-out");
+      setTimeout(() => {
+        animActive = false;
+        introScreen.style.display = "none";
+      }, 1300);
+    }, 3650);
+  }
+
+  /* ===========================================================
+     2. MENU CONTROLLER
+  =========================================================== */
+  function initMenuAndGame() {
+    const mainMenu = document.getElementById("main-menu");
+    const hud = document.getElementById("hud");
+    const mobileCtrls = document.getElementById("mobile-controls");
+    const startBtn = document.getElementById("start-btn");
+    const menuBtn = document.getElementById("menu-btn");
+
+    const gameConfig = {
+      costume: "suit",
+      weapon: "scythe",
+      mode: "duel"
+    };
+
+    const engine = createArenaEngine();
+    engine.setPreviewConfig(gameConfig);
+
+    function bindToggle(id, key) {
+      const btns = document.querySelectorAll(`#${id} .toggle-btn`);
+      btns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          gameConfig[key] = btn.getAttribute("data-val");
+          engine.setPreviewConfig(gameConfig);
+        });
+      });
+    }
+
+    bindToggle("char-options", "costume");
+    bindToggle("weapon-options", "weapon");
+    bindToggle("mode-options", "mode");
+
+    startBtn.addEventListener("click", () => {
+      mainMenu.style.display = "none";
+      hud.style.display = "block";
+      mobileCtrls.style.display = "block";
+      document.getElementById("mode-badge").textContent =
+        gameConfig.mode === "duel" ? "GOD DUEL" : "GODS & GUARDS";
+      engine.start(gameConfig);
+    });
+
+    menuBtn.addEventListener("click", () => {
+      engine.setMenuPreview(true);
+      hud.style.display = "none";
+      mobileCtrls.style.display = "none";
+      mainMenu.style.display = "flex";
+    });
+  }
+
+  /* ===========================================================
+     3. AAA WEBGL ENGINE & MASSIVE 112x38x112 CITADEL
+  =========================================================== */
+  function createArenaEngine() {
+    const canvas = document.getElementById("glCanvas");
+    const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+
+    // ---------- 3D MATRIX MATH ----------
+    function matIdentity() {
+      return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+    }
+    function matMul(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          out[c * 4 + r] =
+            a[r] * b[c * 4] +
+            a[4 + r] * b[c * 4 + 1] +
+            a[8 + r] * b[c * 4 + 2] +
+            a[12 + r] * b[c * 4 + 3];
+        }
+      }
+      return out;
+    }
+    function matTranslate(m, x, y, z) {
+      return matMul(m, [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]);
+    }
+    function matScale(m, x, y, z) {
+      return matMul(m, [x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1]);
+    }
+    function matRotX(m, a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return matMul(m, [1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);
+    }
+    function matRotY(m, a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return matMul(m, [c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
+    }
+    function matRotZ(m, a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return matMul(m, [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]);
+    }
+    function matPerspective(fov, aspect, near, far) {
+      const f = 1.0 / Math.tan(fov / 2);
+      const nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
+    }
+    function matLookAt(eye, target, up) {
+      let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+      let len = Math.hypot(zx, zy, zz) || 1;
+      zx /= len; zy /= len; zz /= len;
+      let xx = up[1] * zz - up[2] * zy;
+      let xy = up[2] * zx - up[0] * zz;
+      let xz = up[0] * zy - up[1] * zx;
+      len = Math.hypot(xx, xy, xz) || 1;
+      xx /= len; xy /= len; xz /= len;
+      const yx = zy * xz - zz * xy;
+      const yy = zz * xx - zx * xz;
+      const yz = zx * xy - zy * xx;
+      return new Float32Array([
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+        -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+        1
+      ]);
+    }
+    function normalMat3FromMat4(m) {
+      const a00 = m[0], a01 = m[1], a02 = m[2];
+      const a10 = m[4], a11 = m[5], a12 = m[6];
+      const a20 = m[8], a21 = m[9], a22 = m[10];
+      const b01 = a22 * a11 - a12 * a21;
+      const b11 = -a22 * a10 + a12 * a20;
+      const b21 = a21 * a10 - a11 * a20;
+      let det = a00 * b01 + a01 * b11 + a02 * b21;
+      if (!det) return new Float32Array([1,0,0, 0,1,0, 0,0,1]);
+      det = 1.0 / det;
+      return new Float32Array([
+        b01 * det, (-a22 * a01 + a02 * a21) * det, (a12 * a01 - a02 * a11) * det,
+        b11 * det, (a22 * a00 - a02 * a20) * det, (-a12 * a00 + a02 * a10) * det,
+        b21 * det, (-a21 * a00 + a01 * a20) * det, (a11 * a00 - a01 * a10) * det
+      ]);
+    }
+
+    function makeProgram(vsSrc, fsSrc) {
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.error(gl.getShaderInfoLog(s));
+        }
+        return s;
+      }
+      const p = gl.createProgram();
+      gl.attachShader(p, compile(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(p);
+      return p;
+    }
+
+    // ---------- 1. TERRAIN SHADER (CITADEL STONE, CRACKS, SMOLDERING PURPLE, LAVA BRAZIERS) ----------
+    const terrainProg = makeProgram(
+      `
+      attribute vec3 aPos;
+      attribute vec3 aNormal;
+      attribute vec3 aColor;
+      attribute float aEmissive;
+      attribute float aMat;
+      attribute float aCrack;
+      uniform mat4 uProjView;
+      varying vec3 vPos;
+      varying vec3 vNorm;
+      varying vec3 vCol;
+      varying float vEmis;
+      varying float vMat;
+      varying float vCrack;
+      void main() {
+        gl_Position = uProjView * vec4(aPos, 1.0);
+        vPos = aPos;
+        vNorm = aNormal;
+        vCol = aColor;
+        vEmis = aEmissive;
+        vMat = aMat;
+        vCrack = aCrack;
+      }
+      `,
+      `
+      precision mediump float;
+      varying vec3 vPos;
+      varying vec3 vNorm;
+      varying vec3 vCol;
+      varying float vEmis;
+      varying float vMat;
+      varying float vCrack;
+
+      uniform float uTime;
+      uniform vec3 uCamPos;
+      uniform vec3 uPlayerPos;
+      uniform vec3 uBossPos;
+      uniform vec3 uBossCol;
+      uniform float uBossActive;
+      uniform vec3 uFlashPos;
+      uniform vec3 uFlashCol;
+      uniform float uFlashPow;
+
+      float hash(vec3 p) {
+        p = fract(p * 0.3183099 + 0.1);
+        p *= 17.0;
+        return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+      }
+
+      void main() {
+        vec3 n = normalize(vNorm);
+        vec3 base = vCol;
+        float emissive = vEmis;
+
+        vec3 local = fract(vPos + 0.5);
+        float edgeDist = min(min(min(local.x, 1.0 - local.x), min(local.y, 1.0 - local.y)), min(local.z, 1.0 - local.z));
+        float brickRow = floor(vPos.y * 2.0 + 0.5);
+        float seamU = abs(n.y) > 0.5 ? fract(vPos.x + vPos.z * 0.5) : fract((vPos.x + vPos.z) + brickRow * 0.5);
+        float seamV = fract(vPos.y * 2.0 + 0.5);
+        float mortar = smoothstep(0.0, 0.065, min(min(seamU, 1.0 - seamU), min(seamV, 1.0 - seamV)));
+        float grain = hash(floor(vPos * 6.0));
+
+        if (vMat < 0.5) {
+          base *= (0.7 + 0.3 * mortar) * (0.85 + 0.25 * grain);
+          if (edgeDist < 0.05) base *= 0.68;
+        } else if (vMat < 1.5) {
+          float flow = sin(vPos.x * 1.5 + uTime * 1.9) * cos(vPos.z * 1.5 - uTime * 1.6)
+                     + 0.5 * sin((vPos.x + vPos.z) * 2.6 + uTime * 2.8);
+          float hot = smoothstep(-0.25, 0.9, flow);
+          base = mix(vec3(0.45, 0.03, 0.0), vec3(1.0, 0.72, 0.12), hot);
+          emissive = 0.95 + 0.45 * hot;
+        } else if (vMat < 2.5) {
+          float pulse = 0.55 + 0.45 * sin(uTime * 3.1 + vPos.x * 0.5 + vPos.z * 0.5);
+          float crack = 1.0 - smoothstep(0.0, 0.16, min(min(seamU, 1.0 - seamU), min(seamV, 1.0 - seamV)));
+          vec3 darkStone = base * (0.62 + 0.25 * grain);
+          vec3 arcaneGlow = vec3(0.84, 0.24, 1.0) * (0.75 + 0.65 * pulse);
+          base = mix(darkStone, arcaneGlow, clamp(crack * 0.92 + 0.22 * pulse, 0.0, 1.0));
+          emissive = crack * (0.82 + 0.6 * pulse) + 0.18 * pulse;
+        } else {
+          float shimmer = 0.8 + 0.35 * sin(uTime * 5.0 + vPos.y * 2.0);
+          base = vec3(0.88, 0.38, 1.0) * shimmer;
+          emissive = 1.3;
+        }
+
+        if (vCrack > 0.01 && vMat != 1.0) {
+          vec2 uv = abs(n.y) > 0.5 ? local.xz : (abs(n.x) > 0.5 ? local.zy : local.xy);
+          float frac1 = abs(uv.x - uv.y + sin(uv.x * 15.0) * 0.09);
+          float frac2 = abs(uv.x + uv.y - 1.0 + cos(uv.y * 13.0) * 0.08);
+          float crackLine = 1.0 - smoothstep(0.02, 0.075 + vCrack * 0.045, min(frac1, frac2));
+          base = mix(base, vec3(0.02, 0.01, 0.03), crackLine * 0.92);
+          if (vCrack > 0.6) {
+            float emberGlow = (1.0 - smoothstep(0.0, 0.045, min(frac1, frac2)));
+            base += vec3(0.95, 0.34, 1.0) * emberGlow * 1.15;
+            emissive += emberGlow * 0.95;
+          }
+        }
+
+        vec3 sunDir = normalize(vec3(0.45, 0.88, 0.35));
+        float diff = max(dot(n, sunDir), 0.0);
+        vec3 lit = base * (vec3(0.14, 0.11, 0.22) + vec3(0.52, 0.48, 0.72) * diff);
+
+        // Player Aura Point Light
+        vec3 pVec = (uPlayerPos + vec3(0.0, 1.5, 0.0)) - vPos;
+        float pDist = length(pVec);
+        lit += base * vec3(0.75, 0.32, 1.0) * (1.0 / (1.0 + 0.045 * pDist * pDist)) * max(dot(n, normalize(pVec)), 0.15) * 2.0;
+
+        // Boss Elemental Aura Point Light
+        if (uBossActive > 0.5) {
+          vec3 bVec = (uBossPos + vec3(0.0, 1.6, 0.0)) - vPos;
+          float bDist = length(bVec);
+          lit += base * uBossCol * (1.0 / (1.0 + 0.04 * bDist * bDist)) * max(dot(n, normalize(bVec)), 0.15) * 2.3;
+        }
+
+        // Explosion / Slam Flash Light
+        if (uFlashPow > 0.01) {
+          vec3 fVec = (uFlashPos + vec3(0.0, 1.0, 0.0)) - vPos;
+          float fDist = length(fVec);
+          lit += base * uFlashCol * (1.0 / (1.0 + 0.018 * fDist * fDist)) * uFlashPow * 4.6;
+        }
+
+        vec3 viewDir = normalize(uCamPos - vPos);
+        vec3 halfV = normalize(sunDir + viewDir);
+        float spec = pow(max(dot(n, halfV), 0.0), 26.0);
+        lit += vec3(0.24, 0.18, 0.36) * spec * (1.0 - step(0.5, vMat));
+        lit += base * emissive;
+
+        // Long-Range Abyssal Citadel Fog so giant towers loom in the distance
+        float fogDist = length(uCamPos - vPos);
+        float fog = clamp((fogDist - 48.0) / 96.0, 0.0, 0.9);
+        gl_FragColor = vec4(mix(lit, vec3(0.045, 0.022, 0.08), fog), 1.0);
+      }
+      `
+    );
+
+    // ---------- 2. PIXEL-ART TEXTURED ENTITY SHADER (CRISP VOXEL SKINS + SELF-GLOW) ----------
+    const entityProg = makeProgram(
+      `
+      attribute vec3 aPos;
+      attribute vec3 aNormal;
+      attribute vec2 aUv;
+      uniform mat4 uProjView;
+      uniform mat4 uModel;
+      uniform mat3 uNormalMat;
+      varying vec3 vWorldPos;
+      varying vec3 vNormal;
+      varying vec3 vLocalNorm;
+      varying vec2 vUv;
+      void main() {
+        vec4 wp = uModel * vec4(aPos, 1.0);
+        gl_Position = uProjView * wp;
+        vWorldPos = wp.xyz;
+        vNormal = normalize(uNormalMat * aNormal);
+        vLocalNorm = aNormal;
+        vUv = aUv;
+      }
+      `,
+      `
+      precision mediump float;
+      varying vec3 vWorldPos;
+      varying vec3 vNormal;
+      varying vec3 vLocalNorm;
+      varying vec2 vUv;
+
+      uniform sampler2D uTex;
+      uniform vec2 uTileF;
+      uniform vec2 uTileS;
+      uniform vec2 uTileT;
+      uniform vec2 uTileB;
+      uniform vec3 uFlash;
+      uniform vec3 uRimColor;
+      uniform vec3 uCamPos;
+      uniform float uAlpha;
+      uniform float uUseSolid;
+      uniform vec3 uSolidCol;
+      uniform vec3 uSolidEmis;
+
+      void main() {
+        vec3 n = normalize(vNormal);
+        vec3 v = normalize(uCamPos - vWorldPos);
+        float diff = max(dot(n, normalize(vec3(0.45, 0.88, 0.35))), 0.0);
+        float rim = pow(1.0 - max(dot(n, v), 0.0), 2.5);
+
+        if (uUseSolid > 0.5) {
+          vec3 sc = uSolidCol * (0.28 + 0.72 * diff) + uSolidEmis + uFlash + uRimColor * rim * 0.85;
+          gl_FragColor = vec4(sc, uAlpha);
+          return;
+        }
+
+        // Select exact 8x8 pixel tile based on face orientation in local bone space
+        vec2 tile = uTileS;
+        if (vLocalNorm.z > 0.5) tile = uTileF;
+        else if (vLocalNorm.z < -0.5) tile = uTileB;
+        else if (abs(vLocalNorm.y) > 0.5) tile = uTileT;
+
+        vec2 subUv = clamp(vUv, 0.02, 0.98);
+        vec2 atlasUv = (tile + subUv) / 8.0;
+        vec4 tex = texture2D(uTex, atlasUv);
+
+        // Alpha stores self-glow mask (1.0 = matte/metal, <0.95 = glowing pixel!)
+        float selfGlow = (1.0 - tex.a) * 1.9;
+        vec3 col = tex.rgb * (0.34 + 0.66 * diff) + tex.rgb * selfGlow + uFlash + uRimColor * rim * 0.72;
+        gl_FragColor = vec4(col, uAlpha);
+      }
+      `
+    );
+
+    // ---------- 3. MULTI-LAYERED 3D SLASH RIBBON SHADER ----------
+    const slashProg = makeProgram(
+      `
+      attribute vec3 aPos;
+      attribute vec2 aUv;
+      uniform mat4 uProjView;
+      uniform mat4 uModel;
+      varying vec2 vUv;
+      void main() {
+        gl_Position = uProjView * uModel * vec4(aPos, 1.0);
+        vUv = aUv;
+      }
+      `,
+      `
+      precision mediump float;
+      varying vec2 vUv;
+      uniform vec3 uCoreCol;
+      uniform vec3 uEdgeCol;
+      uniform float uAlpha;
+      void main() {
+        float arcFade = pow(sin(vUv.x * 3.14159265), 0.52);
+        float bladeSharp = smoothstep(0.0, 0.22, vUv.y) * (1.0 - smoothstep(0.76, 1.0, vUv.y));
+        float hotEdge = pow(vUv.y, 2.3);
+        vec3 col = mix(uEdgeCol, uCoreCol, hotEdge) * (1.25 + hotEdge * 1.2);
+        gl_FragColor = vec4(col, uAlpha * arcFade * (0.38 + bladeSharp * 0.95));
+      }
+      `
+    );
+
+    // ---------- 4. 3D GLOWING PARTICLE SHADER ----------
+    const particleProg = makeProgram(
+      `
+      attribute vec3 aPos;
+      attribute vec3 aCol;
+      attribute float aSize;
+      uniform mat4 uProjView;
+      varying vec3 vCol;
+      void main() {
+        vec4 cp = uProjView * vec4(aPos, 1.0);
+        gl_Position = cp;
+        gl_PointSize = clamp(aSize * (300.0 / max(cp.w, 1.0)), 2.0, 44.0);
+        vCol = aCol;
+      }
+      `,
+      `
+      precision mediump float;
+      varying vec3 vCol;
+      void main() {
+        vec2 c = gl_PointCoord - 0.5;
+        float d = length(c);
+        if (d > 0.5) discard;
+        float glow = pow(1.0 - d * 2.0, 1.75);
+        gl_FragColor = vec4(vCol * (0.85 + glow * 0.8), glow);
+      }
+      `
+    );
+
+    // ---------- GEOMETRY BUFFERS ----------
+    function createUvCubeBuffer() {
+      const faces = [
+        { n: [0, 1, 0], v: [[-.5,.5,-.5,0,0],[.5,.5,-.5,1,0],[.5,.5,.5,1,1],[-.5,.5,-.5,0,0],[.5,.5,.5,1,1],[-.5,.5,.5,0,1]] },
+        { n: [0,-1, 0], v: [[-.5,-.5,-.5,0,0],[.5,-.5,.5,1,1],[.5,-.5,-.5,1,0],[-.5,-.5,-.5,0,0],[-.5,-.5,.5,0,1],[.5,-.5,.5,1,1]] },
+        { n: [0, 0, 1], v: [[-.5,-.5,.5,0,1],[.5,-.5,.5,1,1],[.5,.5,.5,1,0],[-.5,-.5,.5,0,1],[.5,.5,.5,1,0],[-.5,.5,.5,0,0]] },
+        { n: [0, 0,-1], v: [[-.5,-.5,-.5,1,1],[-.5,.5,-.5,1,0],[.5,.5,-.5,0,0],[-.5,-.5,-.5,1,1],[.5,.5,-.5,0,0],[.5,-.5,-.5,0,1]] },
+        { n: [1, 0, 0], v: [[.5,-.5,-.5,1,1],[.5,.5,-.5,1,0],[.5,.5,.5,0,0],[.5,-.5,-.5,1,1],[.5,.5,.5,0,0],[.5,-.5,.5,0,1]] },
+        { n: [-1,0, 0], v: [[-.5,-.5,-.5,0,1],[-.5,-.5,.5,1,1],[-.5,.5,.5,1,0],[-.5,-.5,-.5,0,1],[-.5,.5,.5,1,0],[-.5,.5,-.5,0,0]] }
+      ];
+      const arr = [];
+      for (const f of faces) {
+        for (const p of f.v) arr.push(p[0], p[1], p[2], f.n[0], f.n[1], f.n[2], p[3], p[4]);
+      }
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+      return { buf, count: 36 };
+    }
+
+    function createRingBuffer(segments, innerR, outerR) {
+      const arr = [];
+      for (let i = 0; i < segments; i++) {
+        const a0 = (i / segments) * Math.PI * 2;
+        const a1 = ((i + 1) / segments) * Math.PI * 2;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+        const tri = [
+          [c0 * innerR, 0, s0 * innerR], [c0 * outerR, 0, s0 * outerR], [c1 * outerR, 0, s1 * outerR],
+          [c0 * innerR, 0, s0 * innerR], [c1 * outerR, 0, s1 * outerR], [c1 * innerR, 0, s1 * innerR]
+        ];
+        for (const p of tri) arr.push(p[0], p[1], p[2], 0, 1, 0, 0.5, 0.5);
+      }
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+      return { buf, count: segments * 6 };
+    }
+
+    function createEpicSlashGeo(segments) {
+      const arr = [];
+      const sweep = Math.PI * 1.42;
+      for (let i = 0; i < segments; i++) {
+        const t0 = i / segments, t1 = (i + 1) / segments;
+        const a0 = -sweep * 0.5 + t0 * sweep, a1 = -sweep * 0.5 + t1 * sweep;
+        const jag0 = (i % 2 === 0 ? 0.18 : 0.0) + Math.sin(t0 * Math.PI) * 0.12;
+        const jag1 = ((i + 1) % 2 === 0 ? 0.18 : 0.0) + Math.sin(t1 * Math.PI) * 0.12;
+        const rIn0 = 0.48 + (1 - Math.sin(t0 * Math.PI)) * 0.38;
+        const rIn1 = 0.48 + (1 - Math.sin(t1 * Math.PI)) * 0.38;
+        const rOut0 = 1.02 + jag0, rOut1 = 1.02 + jag1;
+        const s0 = Math.sin(a0), c0 = Math.cos(a0), s1 = Math.sin(a1), c1 = Math.cos(a1);
+        const y0 = Math.sin(t0 * Math.PI) * 0.14, y1 = Math.sin(t1 * Math.PI) * 0.14;
+
+        arr.push(
+          s0 * rIn0,  0,  c0 * rIn0,  t0, 0,
+          s0 * rOut0, y0, c0 * rOut0, t0, 1,
+          s1 * rOut1, y1, c1 * rOut1, t1, 1,
+          s0 * rIn0,  0,  c0 * rIn0,  t0, 0,
+          s1 * rOut1, y1, c1 * rOut1, t1, 1,
+          s1 * rIn1,  0,  c1 * rIn1,  t1, 0
+        );
+      }
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+      return { buf, count: segments * 6 };
+    }
+
+    const cubeGeo = createUvCubeBuffer();
+    const ringGeo = createRingBuffer(36, 0.72, 1.0);
+    const epicSlashGeo = createEpicSlashGeo(34);
+    const particleBuf = gl.createBuffer();
+
+    // ---------- 5. MASSIVE 112x38x112 DESTRUCTIBLE DARK CITADEL ----------
+    const GW = 112, GH = 38, GD = 112, HALF = 56;
+    const CHUNK_SIZE = 7;
+    const CHUNKS_X = GW / CHUNK_SIZE; // 16
+    const CHUNKS_Z = GD / CHUNK_SIZE; // 16
+
+    const grid = new Uint8Array(GW * GH * GD);
+    const crackGrid = new Uint8Array(GW * GH * GD);
+    const chunkBufs = [];
+    const chunkCounts = [];
+    const dirtyChunks = new Set();
+    const debris = [];
+    let initialDestructible = 0;
+    let destroyedCount = 0;
+
+    for (let cx = 0; cx < CHUNKS_X; cx++) {
+      chunkBufs[cx] = [];
+      chunkCounts[cx] = [];
+      for (let cz = 0; cz < CHUNKS_Z; cz++) {
+        chunkBufs[cx][cz] = gl.createBuffer();
+        chunkCounts[cx][cz] = 0;
+      }
+    }
+
+    function idx(x, y, z) { return (y * GD + (z + HALF)) * GW + (x + HALF); }
+    function inBounds(x, y, z) { return x >= -HALF && x < HALF && y >= 0 && y < GH && z >= -HALF && z < HALF; }
+    function setBlock(x, y, z, id) { if (inBounds(x, y, z)) grid[idx(x, y, z)] = id; }
+    function getBlock(x, y, z) { return inBounds(x, y, z) ? grid[idx(x, y, z)] : 0; }
+    function fillBox(x0, y0, z0, x1, y1, z1, id) {
+      for (let x = x0; x <= x1; x++)
+        for (let y = y0; y <= y1; y++)
+          for (let z = z0; z <= z1; z++) setBlock(x, y, z, id);
+    }
+
+    function markChunkDirtyAt(wx, wz) {
+      const gx = wx + HALF, gz = wz + HALF;
+      if (gx < 0 || gx >= GW || gz < 0 || gz >= GD) return;
+      const cx = Math.floor(gx / CHUNK_SIZE), cz = Math.floor(gz / CHUNK_SIZE);
+      dirtyChunks.add(cx + "," + cz);
+      if (gx % CHUNK_SIZE === 0 && cx > 0) dirtyChunks.add((cx - 1) + "," + cz);
+      if (gx % CHUNK_SIZE === CHUNK_SIZE - 1 && cx < CHUNKS_X - 1) dirtyChunks.add((cx + 1) + "," + cz);
+      if (gz % CHUNK_SIZE === 0 && cz > 0) dirtyChunks.add(cx + "," + (cz - 1));
+      if (gz % CHUNK_SIZE === CHUNK_SIZE - 1 && cz < CHUNKS_Z - 1) dirtyChunks.add(cx + "," + (cz + 1));
+    }
+
+    const BLOCK_FACES = [
+      { dir: [0,1,0],  v: [[-.5,.5,-.5],[.5,.5,-.5],[.5,.5,.5],[-.5,.5,-.5],[.5,.5,.5],[-.5,.5,.5]] },
+      { dir: [0,-1,0], v: [[-.5,-.5,-.5],[.5,-.5,.5],[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,-.5,.5],[.5,-.5,.5]] },
+      { dir: [0,0,1],  v: [[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]] },
+      { dir: [0,0,-1], v: [[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5],[-.5,-.5,-.5],[.5,.5,-.5],[.5,-.5,-.5]] },
+      { dir: [1,0,0],  v: [[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5],[.5,-.5,-.5],[.5,.5,.5],[.5,-.5,.5]] },
+      { dir: [-1,0,0], v: [[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,-.5,-.5],[-.5,.5,.5],[-.5,.5,-.5]] }
+    ];
+
+    const BLOCK_COLORS = {
+      1: [0.16, 0.15, 0.21, 0.0, 0.0], // Dark castle brick
+      2: [0.11, 0.10, 0.14, 0.0, 0.0], // Weathered dark stone
+      3: [0.08, 0.07, 0.11, 0.0, 0.0], // Solid obsidian base
+      4: [1.00, 0.35, 0.04, 1.0, 1.0], // Rare lava brazier/pit
+      5: [0.16, 0.09, 0.24, 0.5, 2.0], // Smoldering purple brick
+      6: [0.85, 0.35, 1.00, 1.2, 3.0]  // Glowing purple crystal
+    };
+
+    function rebuildChunk(cx, cz) {
+      const verts = [];
+      const xStart = cx * CHUNK_SIZE - HALF;
+      const zStart = cz * CHUNK_SIZE - HALF;
+      for (let y = 0; y < GH; y++) {
+        for (let z = zStart; z < zStart + CHUNK_SIZE; z++) {
+          for (let x = xStart; x < xStart + CHUNK_SIZE; x++) {
+            const i = idx(x, y, z);
+            const id = grid[i];
+            if (!id) continue;
+            const c = BLOCK_COLORS[id];
+            const crk = crackGrid[i] * 0.5;
+            for (const f of BLOCK_FACES) {
+              const nb = getBlock(x + f.dir[0], y + f.dir[1], z + f.dir[2]);
+              if (nb === 0 || (id !== 4 && nb === 4)) {
+                for (const p of f.v) {
+                  verts.push(
+                    x + p[0], y + p[1], z + p[2],
+                    f.dir[0], f.dir[1], f.dir[2],
+                    c[0], c[1], c[2],
+                    c[3], c[4], crk
+                  );
+                }
+              }
+            }
+          }
+        }
+      }
+      const arr = new Float32Array(verts);
+      chunkCounts[cx][cz] = arr.length / 12;
+      gl.bindBuffer(gl.ARRAY_BUFFER, chunkBufs[cx][cz]);
+      gl.bufferData(gl.ARRAY_BUFFER, arr, gl.DYNAMIC_DRAW);
+    }
+
+    function flushDirtyChunks() {
+      if (dirtyChunks.size === 0) return;
+      dirtyChunks.forEach((key) => {
+        const [cx, cz] = key.split(",").map(Number);
+        rebuildChunk(cx, cz);
+      });
+      dirtyChunks.clear();
+    }
+
+    function buildRuinedCastle() {
+      grid.fill(0);
+      crackGrid.fill(0);
+      debris.length = 0;
+      destroyedCount = 0;
+
+      let seed = 4242;
+      function rnd() {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      }
+
+      // 1. Solid Obsidian & Dark Stone Citadel Foundation (NO lava underneath!)
+      for (let x = -HALF; x < HALF; x++) {
+        for (let z = -HALF; z < HALF; z++) {
+          setBlock(x, 0, z, 3);
+          setBlock(x, 1, z, 2);
+          const ax = Math.abs(x), az = Math.abs(z);
+          let mat = rnd() < 0.24 ? 2 : 1;
+          const dist = Math.hypot(x, z);
+          // Grand Smoldering Purple Courtyard Arcane Sigils
+          if ((Math.abs(dist - 12) < 0.9) || (Math.abs(dist - 24) < 0.85) ||
+              (ax <= 1 && az <= 26) || (az <= 1 && ax <= 26) || (ax === az && ax <= 16)) {
+            mat = 5;
+          }
+          setBlock(x, 2, z, mat);
+        }
+      }
+
+      // 2. Just 4 Small Dramatic Corner Lava Braziers (heap less lava!)
+      const braziers = [[-32, -32], [32, -32], [-32, 32], [32, 32]];
+      for (const [bx, bz] of braziers) {
+        fillBox(bx - 3, 2, bz - 3, bx + 3, 2, bz + 3, 3);
+        fillBox(bx - 2, 2, bz - 2, bx + 2, 2, bz + 2, 4);
+        fillBox(bx - 3, 3, bz - 3, bx + 3, 3, bz - 3, 3);
+        fillBox(bx - 3, 3, bz + 3, bx + 3, 3, bz + 3, 3);
+        fillBox(bx - 3, 3, bz - 3, bx - 3, 3, bz + 3, 3);
+        fillBox(bx + 3, 3, bz - 3, bx + 3, 3, bz + 3, 3);
+      }
+
+      // 3. Massive Crumbling Outer Citadel Walls (-48..+48, up to 22 blocks high)
+      for (let i = -49; i <= 49; i++) {
+        const sides = [[i,-49],[i,-48],[i,48],[i,49],[-49,i],[-48,i],[48,i],[49,i]];
+        for (const [wx, wz] of sides) {
+          const wave = Math.sin(i * 0.22 + wx * 0.15) * 5.0 + Math.cos(i * 0.42 - wz * 0.15) * 3.5;
+          let wallH = Math.max(5, Math.floor(17 + wave));
+          if (wz >= 47 && Math.abs(wx) <= 7) wallH = Math.abs(wx) <= 3 ? 2 : 9 + Math.floor(rnd() * 4);
+          for (let y = 3; y <= wallH; y++) {
+            let block = rnd() < 0.22 ? 2 : 1;
+            if (y === wallH && wallH >= 15 && (i % 3 === 0)) block = 3;
+            if ((y % 6 === 0) && rnd() < 0.3) block = 5;
+            setBlock(wx, y, wz, block);
+          }
+          if (wallH < 12 && rnd() < 0.45) {
+            const rx = wx + (wx > 0 ? -3 : 3), rz = wz + (wz > 0 ? -3 : 3);
+            setBlock(rx, 3, rz, rnd() < 0.25 ? 5 : 2);
+            if (rnd() < 0.5) setBlock(rx, 4, rz, 1);
+          }
+        }
+      }
+
+      // 4. Inner Shattered Cathedral Nave Walls & Broken Archways
+      for (let z = -34; z <= 30; z += 10) {
+        for (const side of [-22, 22]) {
+          const ph = 14 + Math.floor(Math.sin(z * 0.2 + side) * 4);
+          fillBox(side - 1, 3, z - 1, side + 1, 3, z + 1, 3);
+          for (let y = 4; y <= ph; y++) {
+            setBlock(side, y, z, y % 4 === 0 ? 5 : 1);
+            setBlock(side + (side > 0 ? 1 : -1), y, z, 2);
+          }
+          if (ph >= 15) setBlock(side, ph + 1, z, 6);
+          // Shattered flying arch segments reaching inward
+          for (let k = 1; k <= 4; k++) {
+            if (rnd() < 0.72) setBlock(side + (side > 0 ? -k : k), ph - 1 + Math.floor(k * 0.5), z, k % 2 === 0 ? 5 : 1);
+          }
+        }
+      }
+
+      // 5. Four Colossal 35-Block Corner Citadel Spires
+      const towers = [
+        { cx: -46, cz: -46, h: 35, broken: false },
+        { cx: 46, cz: -46, h: 31, broken: true },
+        { cx: -46, cz: 46, h: 29, broken: true },
+        { cx: 46, cz: 46, h: 36, broken: false }
+      ];
+      for (const t of towers) {
+        for (let dx = -5; dx <= 5; dx++) {
+          for (let dz = -5; dz <= 5; dz++) {
+            const edge = Math.abs(dx) === 5 || Math.abs(dz) === 5;
+            const corner = Math.abs(dx) === 5 && Math.abs(dz) === 5;
+            if (!edge && !corner) continue;
+            let localH = t.h;
+            if (t.broken) localH -= Math.floor((dx + dz + 10) * 0.5 + rnd() * 4);
+            for (let y = 3; y <= localH; y++) {
+              if (!corner && (dx === 0 || dz === 0) && y > 8 && y < localH - 4 && (y % 5 === 0 || y % 5 === 1)) continue;
+              let id = corner ? 3 : (rnd() < 0.18 ? 5 : 1);
+              if (y === localH && !t.broken && ((dx + dz) % 2 === 0)) id = 3;
+              setBlock(t.cx + dx, y, t.cz + dz, id);
+            }
+          }
+        }
+        const coreY = t.broken ? t.h - 6 : t.h - 3;
+        fillBox(t.cx - 1, coreY - 1, t.cz - 1, t.cx + 1, coreY - 1, t.cz + 1, 3);
+        setBlock(t.cx, coreY, t.cz, 6);
+        setBlock(t.cx, coreY + 1, t.cz, 6);
+      }
+
+      // 6. Grand Tiered Throne Cathedral Dais (North End z = -38..-45)
+      fillBox(-14, 3, -45, 14, 3, -34, 3);
+      fillBox(-11, 4, -45, 11, 4, -37, 5);
+      fillBox(-8, 5, -45, 8, 5, -39, 3);
+      fillBox(-5, 6, -45, 5, 6, -41, 1);
+      for (let y = 6; y <= 28; y++) {
+        setBlock(-9, y, -42, y % 4 === 0 ? 5 : 3);
+        setBlock(-8, y, -42, 1);
+        if (y <= 24) {
+          setBlock(9, y, -42, y % 4 === 0 ? 5 : 3);
+          setBlock(8, y, -42, 1);
+        }
+      }
+      setBlock(0, 8, -43, 5);
+      setBlock(0, 9, -43, 6);
+      setBlock(0, 10, -43, 6);
+
+      // 7. Destructible Arena Battle Pillars & Fallen Rubble
+      const innerPillars = [
+        [-12,-14,13], [12,-14,11], [-12,14,10], [12,14,14],
+        [-28,-16,12], [28,-16,14], [-28,16,11], [28,16,13]
+      ];
+      for (const [px, pz, ph] of innerPillars) {
+        fillBox(px - 1, 3, pz - 1, px + 1, 3, pz + 1, 3);
+        for (let y = 4; y <= ph; y++) setBlock(px, y, pz, y % 3 === 0 ? 5 : 1);
+        if (ph >= 12) setBlock(px, ph + 1, pz, 6);
+        setBlock(px + 2, 3, pz + 1, 2);
+        setBlock(px + 3, 3, pz + 1, 5);
+      }
+
+      initialDestructible = 0;
+      for (let y = 3; y < GH; y++)
+        for (let z = -HALF; z < HALF; z++)
+          for (let x = -HALF; x < HALF; x++)
+            if (getBlock(x, y, z) !== 0) initialDestructible++;
+
+      for (let cx = 0; cx < CHUNKS_X; cx++)
+        for (let cz = 0; cz < CHUNKS_Z; cz++)
+          rebuildChunk(cx, cz);
+    }
+
+    function damageCastleArea(wx, wy, wz, radius, power, spawnDebris) {
+      const rCeil = Math.ceil(radius);
+      const bx0 = Math.round(wx), by0 = Math.round(wy), bz0 = Math.round(wz);
+      let brokeAny = false;
+
+      for (let y = Math.max(2, by0 - rCeil); y <= Math.min(GH - 1, by0 + rCeil); y++) {
+        for (let z = Math.max(-50, bz0 - rCeil); z <= Math.min(50, bz0 + rCeil); z++) {
+          for (let x = Math.max(-50, bx0 - rCeil); x <= Math.min(50, bx0 + rCeil); x++) {
+            const dist = Math.hypot(x - wx, y - wy, z - wz);
+            if (dist > radius) continue;
+            const i = idx(x, y, z);
+            const id = grid[i];
+            if (id === 0 || id === 4) continue;
+
+            const dmg = dist < radius * 0.55 ? power : Math.max(1, Math.floor(power * 0.6));
+            crackGrid[i] = Math.min(3, crackGrid[i] + dmg);
+            markChunkDirtyAt(x, z);
+
+            // Pillars/walls crumble (y >= 3); solid courtyard floor cracks heavily without dropping into void!
+            if (y >= 3 && crackGrid[i] >= 2) {
+              const col = BLOCK_COLORS[id];
+              grid[i] = 0;
+              crackGrid[i] = 0;
+              destroyedCount++;
+              brokeAny = true;
+
+              if (spawnDebris && debris.length < 110) {
+                const dx = x - wx, dz = z - wz, dLen = Math.hypot(dx, dz) || 1;
+                debris.push({
+                  x, y, z,
+                  vx: (dx / dLen) * (5 + Math.random() * 10) + (Math.random() - 0.5) * 4,
+                  vy: 5 + Math.random() * 11,
+                  vz: (dz / dLen) * (5 + Math.random() * 10) + (Math.random() - 0.5) * 4,
+                  rx: Math.random() * 6, ry: Math.random() * 6,
+                  vrx: (Math.random() - 0.5) * 14, vry: (Math.random() - 0.5) * 14,
+                  scale: 0.45 + Math.random() * 0.48,
+                  col: [col[0], col[1], col[2]],
+                  emis: id === 5 || id === 6 ? [0.7, 0.2, 0.9] : [0, 0, 0],
+                  life: 1.7 + Math.random() * 0.9
+                });
+              }
+            }
+          }
+        }
+      }
+      if (brokeAny && initialDestructible > 0) {
+        const pct = Math.min(100, Math.round((destroyedCount / initialDestructible) * 450));
+        const el = document.getElementById("destruct-txt");
+        if (el) el.textContent = "RUINED: " + pct + "%";
+      }
+      flushDirtyChunks();
+    }
+
+    // === PASTE PART 2 DIRECTLY BELOW THIS LINE ===
+/* ===========================================================
+       VORTEX: GODS OF ELEMENTS — JS PART 2 OF 2
+       (Paste directly below Part 1)
+    =========================================================== */
+
+    // ---------- 6. 64x64 PIXEL-ART TEXTURE ATLAS BUILDER (8x8 TILES, gl.NEAREST) ----------
+    // Tile Layout (each 8x8 px):
+    // (0,0) HeadFront  (1,0) HeadSide  (2,0) HeadBack  (3,0) HeadTop
+    // (4,0) ChestFront (5,0) ChestBack (6,0) ChestSide (7,0) Pelvis/Belt
+    // (0,1) UpperArm   (1,1) Forearm   (2,1) Thigh     (3,1) Shin/Boot
+    // (4,1) Cape/Crown (5,1) WepShaft  (6,1) WepCore   (7,1) WepEdge
+    const skinCache = {};
+
+    function createPixelAtlas(paintFn) {
+      const data = new Uint8Array(64 * 64 * 4);
+      // Fill opaque black default
+      for (let i = 0; i < 64 * 64; i++) data[i * 4 + 3] = 255;
+
+      function setPx(tx, ty, x, y, r, g, b, glow = 0) {
+        if (x < 0 || x >= 8 || y < 0 || y >= 8) return;
+        const px = tx * 8 + x;
+        const py = ty * 8 + y;
+        const off = (py * 64 + px) * 4;
+        data[off] = r;
+        data[off + 1] = g;
+        data[off + 2] = b;
+        // Alpha encodes self-glow mask: 255 = matte, 25 = intense self-glow
+        data[off + 3] = Math.max(15, Math.min(255, Math.round(255 - glow * 235)));
+      }
+
+      function fillTile(tx, ty, r, g, b, glow = 0, jitter = 10) {
+        for (let y = 0; y < 8; y++) {
+          for (let x = 0; x < 8; x++) {
+            const n = (((x * 37 + y * 17 + tx * 13) % 7) - 3) * (jitter / 3);
+            setPx(tx, ty, x, y,
+              Math.max(0, Math.min(255, r + n)),
+              Math.max(0, Math.min(255, g + n)),
+              Math.max(0, Math.min(255, b + n)),
+              glow
+            );
+          }
+        }
+      }
+
+      function rect(tx, ty, x0, y0, w, h, r, g, b, glow = 0) {
+        for (let y = y0; y < y0 + h; y++)
+          for (let x = x0; x < x0 + w; x++)
+            setPx(tx, ty, x, y, r, g, b, glow);
+      }
+
+      paintFn({ setPx, fillTile, rect });
+
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 64, 64, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return tex;
+    }
+
+    function getSkinTexture(type) {
+      if (skinCache[type]) return skinCache[type];
+      skinCache[type] = createPixelAtlas(({ setPx, fillTile, rect }) => {
+        // Default weapon tiles painted cleanly too
+        fillTile(5, 1, 32, 22, 46, 0.1, 8);
+        fillTile(6, 1, 120, 40, 210, 0.55, 16);
+        fillTile(7, 1, 215, 110, 255, 0.9, 14);
+
+        if (type === "suit") {
+          // IMAGE 2: Void Suit (Peach face, anime eyes, black-purple-blue hair, black vest + white collar + purple tie, spotted white sleeves, purple gloves, yellow thigh patch)
+          fillTile(0, 0, 245, 205, 178, 0, 6); // Face
+          rect(0, 0, 0, 0, 8, 2, 16, 12, 26); // Top black hair
+          rect(0, 0, 0, 2, 8, 1, 130, 78, 245, 0.25); // Purple bangs
+          rect(0, 0, 1, 3, 2, 2, 255, 255, 255, 0.15); setPx(0, 0, 2, 4, 15, 12, 25); // Left anime eye
+          rect(0, 0, 5, 3, 2, 2, 255, 255, 255, 0.15); setPx(0, 0, 5, 4, 15, 12, 25); // Right anime eye
+          rect(0, 0, 3, 6, 2, 1, 45, 25, 30); // Smile
+          fillTile(1, 0, 120, 72, 235, 0.18, 14); rect(1, 0, 4, 2, 4, 5, 55, 145, 255, 0.22); // Purple->Blue side hair
+          fillTile(2, 0, 24, 18, 42, 0, 10); rect(2, 0, 2, 4, 4, 4, 115, 72, 235, 0.15);
+          fillTile(3, 0, 18, 14, 28, 0, 10); rect(3, 0, 4, 2, 3, 4, 110, 75, 235, 0.15);
+          // Black Vest, White Collar & Purple Tie
+          fillTile(4, 0, 18, 16, 24, 0, 5);
+          rect(4, 0, 1, 0, 2, 2, 240, 242, 248); rect(4, 0, 5, 0, 2, 2, 240, 242, 248);
+          rect(4, 0, 3, 1, 2, 5, 128, 65, 225, 0.28);
+          rect(4, 0, 3, 6, 2, 2, 22, 20, 30);
+          fillTile(5, 0, 18, 16, 24, 0, 5); fillTile(6, 0, 18, 16, 24, 0, 5);
+          fillTile(7, 0, 16, 15, 22, 0, 4);
+          // White Sleeves w/ Dark Spots & Purple Gloves
+          fillTile(0, 1, 238, 242, 246, 0, 6);
+          setPx(0, 1, 2, 2, 18, 52, 58); setPx(0, 1, 5, 3, 18, 52, 58); setPx(0, 1, 3, 6, 18, 52, 58);
+          fillTile(1, 1, 235, 240, 245, 0, 6); rect(1, 1, 0, 4, 8, 4, 138, 64, 235, 0.25);
+          // Black Pants w/ Pale Yellow Patch & Purple Boots
+          fillTile(2, 1, 16, 16, 22, 0, 5); rect(2, 1, 2, 2, 3, 4, 218, 218, 165);
+          fillTile(3, 1, 16, 16, 22, 0, 5); rect(3, 1, 0, 5, 8, 3, 120, 58, 228, 0.25);
+          fillTile(4, 1, 78, 35, 155, 0.25, 10);
+        } else if (type === "hood") {
+          // IMAGE 1 Purple-Hooded Shadow Mage
+          fillTile(0, 0, 118, 14, 142, 0.15, 12);
+          rect(0, 0, 1, 2, 6, 5, 8, 4, 12);
+          rect(0, 0, 2, 4, 2, 1, 20, 235, 255, 0.95); rect(0, 0, 5, 4, 2, 1, 20, 235, 255, 0.95); // Cyan eyes
+          fillTile(1, 0, 142, 18, 168, 0.18, 14); fillTile(2, 0, 112, 12, 138, 0.14, 12); fillTile(3, 0, 156, 24, 182, 0.2, 12);
+          fillTile(4, 0, 22, 28, 86, 0, 8);
+          rect(4, 0, 1, 0, 6, 2, 235, 202, 78, 0.2); // Gold shoulder collar
+          rect(4, 0, 3, 2, 2, 6, 128, 18, 148, 0.3); // Purple sash
+          fillTile(5, 0, 22, 28, 86, 0, 8); fillTile(6, 0, 18, 22, 72, 0, 8);
+          fillTile(7, 0, 128, 18, 148, 0.2, 8);
+          fillTile(0, 1, 24, 30, 92, 0, 8); fillTile(1, 1, 24, 30, 92, 0, 8); rect(1, 1, 0, 6, 8, 2, 230, 195, 72);
+          fillTile(2, 1, 95, 16, 118, 0.1, 8); fillTile(3, 1, 22, 26, 78, 0, 8); rect(3, 1, 0, 6, 8, 2, 225, 190, 68);
+          fillTile(4, 1, 86, 14, 115, 0.18, 10);
+        } else if (type === "paladin") {
+          // IMAGE 1 Blonde Crimson/Steel Paladin
+          fillTile(0, 0, 242, 198, 158, 0, 6);
+          rect(0, 0, 0, 0, 8, 2, 245, 215, 62, 0.15); setPx(0, 0, 0, 2, 235, 200, 50); setPx(0, 0, 7, 2, 235, 200, 50);
+          rect(0, 0, 1, 3, 2, 1, 20, 175, 55); rect(0, 0, 5, 3, 2, 1, 20, 175, 55); // Green eyes
+          fillTile(1, 0, 235, 202, 55, 0.1, 14); fillTile(2, 0, 225, 190, 48, 0.1, 14); fillTile(3, 0, 248, 222, 75, 0.15, 14);
+          // Checkered steel chainmail + crimson & gold trim
+          fillTile(4, 0, 108, 114, 128, 0, 24);
+          rect(4, 0, 0, 0, 8, 2, 185, 22, 30); rect(4, 0, 2, 1, 4, 1, 245, 205, 55, 0.2);
+          fillTile(5, 0, 96, 102, 114, 0, 18); fillTile(6, 0, 96, 102, 114, 0, 18);
+          fillTile(7, 0, 175, 20, 28, 0, 6); rect(7, 0, 2, 1, 4, 6, 248, 208, 52, 0.25); // Gold buckle
+          fillTile(0, 1, 188, 22, 32, 0, 10); fillTile(1, 1, 78, 82, 92, 0, 12);
+          fillTile(2, 1, 165, 22, 30, 0, 10); rect(2, 1, 2, 1, 4, 6, 215, 220, 228);
+          fillTile(3, 1, 68, 72, 82, 0, 10); rect(3, 1, 0, 6, 8, 2, 242, 198, 48);
+          fillTile(4, 1, 175, 20, 28, 0, 10);
+        } else if (type === "firegod" || type === "stormgod" || type === "oceangod" || type === "earthgod") {
+          // IMAGE 3: GODS OF ELEMENTS (Golden Crown + Blazing White Eyes + Elemental Textures)
+          const cfg = {
+            firegod:  { b: [24, 16, 20],  a: [255, 92, 14],  g: 0.78 },
+            stormgod: { b: [185, 204, 224], a: [35, 212, 255], g: 0.75 },
+            oceangod: { b: [42, 108, 218],  a: [95, 198, 255], g: 0.55 },
+            earthgod: { b: [82, 152, 64],   a: [118, 192, 72], g: 0.42 }
+          }[type];
+
+          fillTile(0, 0, cfg.b[0], cfg.b[1], cfg.b[2], 0.1, 16);
+          rect(0, 0, 0, 0, 8, 2, 245, 185, 32, 0.3); // Gold crown band
+          rect(0, 0, 1, 4, 2, 1, 255, 255, 255, 1.0); // Blazing white God eyes
+          rect(0, 0, 5, 4, 2, 1, 255, 255, 255, 1.0);
+          fillTile(1, 0, cfg.b[0], cfg.b[1], cfg.b[2], 0.12, 18); rect(1, 0, 0, 0, 8, 2, 245, 185, 32, 0.3);
+          fillTile(2, 0, cfg.b[0], cfg.b[1], cfg.b[2], 0.12, 18); rect(2, 0, 0, 0, 8, 2, 245, 185, 32, 0.3);
+          fillTile(3, 0, 245, 188, 36, 0.35, 12);
+          fillTile(4, 0, cfg.b[0], cfg.b[1], cfg.b[2], 0.08, 20);
+          rect(4, 0, 2, 2, 4, 4, cfg.a[0], cfg.a[1], cfg.a[2], cfg.g);
+          fillTile(5, 0, cfg.b[0], cfg.b[1], cfg.b[2], 0.08, 16);
+          fillTile(6, 0, cfg.b[0], cfg.b[1], cfg.b[2], 0.08, 16);
+          fillTile(7, 0, cfg.a[0], cfg.a[1], cfg.a[2], cfg.g * 0.6, 14);
+          fillTile(0, 1, cfg.a[0], cfg.a[1], cfg.a[2], cfg.g * 0.55, 24);
+          fillTile(1, 1, cfg.a[0], cfg.a[1], cfg.a[2], cfg.g * 0.85, 24);
+          fillTile(2, 1, cfg.b[0], cfg.b[1], cfg.b[2], 0.1, 18);
+          fillTile(3, 1, cfg.a[0], cfg.a[1], cfg.a[2], cfg.g * 0.65, 20);
+          fillTile(4, 1, 250, 195, 40, 0.4, 10); // Crown prongs
+          if (type === "earthgod") {
+            setPx(4, 0, 1, 3, 230, 30, 35, 0.4); setPx(4, 0, 6, 5, 245, 210, 45, 0.4);
+          }
+        } else if (type === "bone") {
+          // IMAGE 1 Left: Bone Revenant
+          fillTile(0, 0, 218, 198, 186, 0, 12); rect(0, 0, 1, 3, 6, 2, 32, 18, 22);
+          fillTile(1, 0, 212, 190, 178, 0, 12); fillTile(2, 0, 210, 188, 176, 0, 12); fillTile(3, 0, 222, 204, 192, 0, 12);
+          fillTile(4, 0, 165, 22, 28, 0, 8);
+          rect(4, 0, 1, 1, 6, 1, 224, 206, 194); rect(4, 0, 1, 3, 6, 1, 224, 206, 194); rect(4, 0, 3, 1, 2, 5, 224, 206, 194);
+          fillTile(5, 0, 155, 20, 25, 0, 8); fillTile(6, 0, 155, 20, 25, 0, 8); fillTile(7, 0, 45, 20, 22, 0, 6);
+          fillTile(0, 1, 212, 192, 180, 0, 14); fillTile(1, 1, 205, 184, 172, 0, 14);
+          fillTile(2, 1, 155, 22, 28, 0, 10); fillTile(3, 1, 200, 180, 168, 0, 12);
+          fillTile(4, 1, 145, 18, 24, 0, 8);
+        } else {
+          // IMAGE 1 Right: Emerald Warden
+          fillTile(0, 0, 215, 145, 86, 0, 8); rect(0, 0, 0, 0, 8, 2, 42, 46, 52);
+          rect(0, 0, 1, 3, 2, 1, 255, 255, 255); rect(0, 0, 5, 3, 2, 1, 255, 255, 255);
+          fillTile(1, 0, 46, 50, 58, 0, 10); fillTile(2, 0, 42, 46, 54, 0, 10); fillTile(3, 0, 52, 56, 64, 0, 10);
+          fillTile(4, 0, 24, 195, 145, 0.15, 20); fillTile(5, 0, 20, 175, 128, 0.1, 16); fillTile(6, 0, 20, 175, 128, 0.1, 16);
+          fillTile(7, 0, 18, 145, 108, 0.1, 12);
+          fillTile(0, 1, 28, 208, 156, 0.15, 18); fillTile(1, 1, 22, 185, 138, 0.15, 14);
+          fillTile(2, 1, 26, 178, 132, 0.1, 14); fillTile(3, 1, 18, 152, 115, 0.1, 12);
+          fillTile(4, 1, 24, 192, 142, 0.15, 10);
+        }
+      });
+      return skinCache[type];
+    }
+
+    // ---------- 7. CHAMPION, BOSS, WEAPON & SKELETON STATE ----------
+    const WEAPON_STATS = {
+      scythe:       { name: "PURPLE SCYTHE",   col: [0.85, 0.25, 1.0], core: [1.0, 0.88, 1.0], reach: 4.1, dmg: 38, knock: 16, crush: 2 },
+      flamesword:   { name: "SOULFLAME BLADE", col: [0.1, 0.94, 0.92], core: [0.88, 1.0, 1.0], reach: 3.6, dmg: 35, knock: 14, crush: 2 },
+      naginata:     { name: "AMETHYST GLAIVE", col: [0.74, 0.44, 1.0], core: [1.0, 0.94, 0.82], reach: 4.4, dmg: 32, knock: 13, crush: 1 },
+      crimsonblade: { name: "CRIMSON TITAN",   col: [1.0, 0.18, 0.22], core: [1.0, 0.95, 0.95], reach: 3.8, dmg: 46, knock: 22, crush: 3 }
+    };
+
+    const GOD_BOSS_LIST = [
+      { type: "firegod",  name: "INFERNO GOD", sub: "SOVEREIGN OF ASH & FLAME",   weapon: "crimsonblade", light: [1.0, 0.35, 0.08], slash: [1.0, 0.42, 0.08] },
+      { type: "stormgod", name: "STORM GOD",   sub: "LORD OF CRACKLING THUNDER",  weapon: "naginata",     light: [0.25, 0.88, 1.0], slash: [0.35, 0.92, 1.0] },
+      { type: "oceangod", name: "OCEAN GOD",   sub: "TYRANT OF THE ABYSSAL TIDE", weapon: "flamesword",   light: [0.15, 0.55, 1.0], slash: [0.2, 0.78, 1.0] },
+      { type: "earthgod", name: "EARTH GOD",   sub: "WARDEN OF SHATTERED STONE",  weapon: "scythe",       light: [0.28, 0.95, 0.35], slash: [0.35, 1.0, 0.42] }
+    ];
+
+    function makeBonePose() {
+      return {
+        pelvisY: 0, pelvisPitch: 0, pelvisRoll: 0,
+        spinePitch: 0, spineYaw: 0,
+        chestPitch: 0, chestYaw: 0,
+        headPitch: 0, headYaw: 0,
+        lShPitch: 0.1, lShRoll: 0.18, lShYaw: 0, lElbow: -0.45,
+        rShPitch: -0.2, rShRoll: -0.18, rShYaw: 0, rElbow: -0.45,
+        lHipPitch: 0, lHipRoll: 0.05, lKnee: 0.12,
+        rHipPitch: 0, rHipRoll: -0.05, rKnee: 0.12,
+        wepPitch: 0.25, wepRoll: 0
+      };
+    }
+
+    const player = {
+      x: 0, y: 3.5, z: 12,
+      vx: 0, vy: 0, vz: 0,
+      yaw: Math.PI,
+      grounded: false,
+      jumpsLeft: 2,
+      hp: 100, maxHp: 100,
+      ult: 100,
+      skillCd: 0,
+      costume: "suit",
+      weapon: "scythe",
+      mode: "duel",
+      runCycle: 0,
+      atkTimer: 0, atkDuration: 0.28,
+      comboStep: 0, comboResetTimer: 0,
+      slamState: 0, // 0=none, 1=arched windup dive, 2=post-slam follow-through
+      slamPostTimer: 0,
+      dashTimer: 0,
+      ultTimer: 0, ultPulseCount: 0,
+      guarding: false, parryTimer: 0,
+      knockState: "none", // none | flung | down | getup
+      knockTimer: 0,
+      hitFlash: 0,
+      comboCount: 0, comboUiTimer: 0,
+      kills: 0,
+      pose: makeBonePose()
+    };
+
+    const cam = { yaw: 0, pitch: 0.35, dist: 11.4, shake: 0 };
+    const flash = { x: 0, y: 3, z: 0, col: [0.95, 0.45, 1.0], pow: 0 };
+    const enemies = [];
+    const projectiles = [];
+    const shockwaves = [];
+    const slashArcs = [];
+    const particles = [];
+    const warningRings = [];
+
+    let duelIndex = 0;
+    let waveSpawnTimer = 0;
+    let hitStop = 0;
+    let inMenu = true;
+    let running = true;
+    let lastTime = 0;
+
+    function getGroundY(x, z, curY) {
+      const bx = Math.round(x), bz = Math.round(z);
+      const maxCheck = Math.min(GH - 1, Math.floor(curY + 1.2));
+      for (let y = maxCheck; y >= 0; y--) {
+        const b = getBlock(bx, y, bz);
+        if (b !== 0) return { y: y + 0.5, block: b };
+      }
+      return { y: 2.5, block: 1 };
+    }
+
+    function isBlockedAt(x, y, z) {
+      const bx = Math.round(x), bz = Math.round(z);
+      const b1 = getBlock(bx, Math.floor(y + 0.65), bz);
+      const b2 = getBlock(bx, Math.floor(y + 1.55), bz);
+      return (b1 !== 0 && b1 !== 4) || (b2 !== 0 && b2 !== 4);
+    }
+
+    function spawnParticle(x, y, z, vx, vy, vz, r, g, b, size, life) {
+      if (particles.length > 520) particles.shift();
+      particles.push({ x, y, z, vx, vy, vz, r, g, b, size, life, maxLife: life });
+    }
+
+    function showBanner(text) {
+      const el = document.getElementById("move-banner");
+      if (!el) return;
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(showBanner._t);
+      showBanner._t = setTimeout(() => el.classList.remove("show"), 950);
+    }
+
+    function triggerImpactFeedback(flashPow, shakeAmt, stopTime) {
+      hitStop = Math.max(hitStop, stopTime);
+      cam.shake = Math.max(cam.shake, shakeAmt);
+      if (flashPow > 0.7) {
+        const fl = document.getElementById("impact-flash");
+        if (fl) {
+          fl.classList.add("active");
+          clearTimeout(triggerImpactFeedback._ft);
+          triggerImpactFeedback._ft = setTimeout(() => fl.classList.remove("active"), 115);
+        }
+      }
+    }
+
+    // ---------- 8. SPAWN SMART ELEMENTAL GOD BOSS + GUARDS ----------
+    function spawnEncounter() {
+      enemies.length = 0;
+      const bossTmpl = GOD_BOSS_LIST[duelIndex % GOD_BOSS_LIST.length];
+      const gz = -14;
+      const g = getGroundY(0, gz, 10);
+
+      enemies.push({
+        isBoss: true,
+        type: bossTmpl.type,
+        weapon: bossTmpl.weapon,
+        bossLight: bossTmpl.light,
+        slashCol: bossTmpl.slash,
+        name: bossTmpl.name,
+        sub: bossTmpl.sub,
+        x: 0, y: g.y + 0.5, z: gz,
+        vx: 0, vy: 0, vz: 0,
+        yaw: 0,
+        hp: 1200 + duelIndex * 350,
+        maxHp: 1200 + duelIndex * 350,
+        hitFlash: 0,
+        walkCycle: 0,
+        atkTimer: 0, atkDur: 0.3, comboStep: 0,
+        aiState: "strafe", // strafe | guard | slamUp | slamDive | slamPost
+        aiTimer: 0.7,
+        dodgeCd: 1.8, slamCd: 4.2, projCd: 2.8, skillCd: 6.0, guardTimer: 0,
+        strafeDir: 1,
+        knockState: "none", // none | flung | down | getup
+        knockTimer: 0,
+        pose: makeBonePose()
+      });
+
+      const bossHud = document.getElementById("boss-hud");
+      if (bossHud) {
+        bossHud.classList.add("active");
+        document.getElementById("boss-name").textContent = bossTmpl.name;
+        document.getElementById("boss-sub").textContent = bossTmpl.sub;
+        document.getElementById("boss-state").textContent = "STALKING";
+        document.getElementById("boss-hp-fill").style.width = "100%";
+      }
+
+      if (player.mode === "horde") {
+        const guardTypes = ["bone", "jade", "hood"];
+        const guardWeps = ["crimsonblade", "naginata", "scythe"];
+        const count = Math.min(5, 2 + duelIndex);
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2;
+          const gx = Math.cos(ang) * 14, gz2 = Math.sin(ang) * 14 - 4;
+          const gg = getGroundY(gx, gz2, 10);
+          enemies.push({
+            isBoss: false,
+            type: guardTypes[i % guardTypes.length],
+            weapon: guardWeps[i % guardWeps.length],
+            slashCol: [0.95, 0.25, 0.35],
+            x: gx, y: gg.y + 0.5, z: gz2,
+            vx: 0, vy: 0, vz: 0, yaw: 0,
+            hp: 190 + duelIndex * 45, maxHp: 190 + duelIndex * 45,
+            hitFlash: 0, walkCycle: Math.random() * 6,
+            atkTimer: 0, atkDur: 0.28, comboStep: 0,
+            aiState: "approach", aiTimer: 0.6 + Math.random(),
+            dodgeCd: 9, slamCd: 99, projCd: 99, skillCd: 99, guardTimer: 0,
+            strafeDir: 1,
+            knockState: "none", knockTimer: 0,
+            pose: makeBonePose()
+          });
+        }
+      }
+      duelIndex++;
+    }
+
+    // ---------- 9. 15-BONE ARTICULATED SKELETON (ELBOWS, KNEES, ARCHED BACK, GET-UP!) ----------
+    const eLocs = {
+      uProjView: gl.getUniformLocation(entityProg, "uProjView"),
+      uModel: gl.getUniformLocation(entityProg, "uModel"),
+      uNormalMat: gl.getUniformLocation(entityProg, "uNormalMat"),
+      uTex: gl.getUniformLocation(entityProg, "uTex"),
+      uTileF: gl.getUniformLocation(entityProg, "uTileF"),
+      uTileS: gl.getUniformLocation(entityProg, "uTileS"),
+      uTileT: gl.getUniformLocation(entityProg, "uTileT"),
+      uTileB: gl.getUniformLocation(entityProg, "uTileB"),
+      uFlash: gl.getUniformLocation(entityProg, "uFlash"),
+      uRimColor: gl.getUniformLocation(entityProg, "uRimColor"),
+      uCamPos: gl.getUniformLocation(entityProg, "uCamPos"),
+      uAlpha: gl.getUniformLocation(entityProg, "uAlpha"),
+      uUseSolid: gl.getUniformLocation(entityProg, "uUseSolid"),
+      uSolidCol: gl.getUniformLocation(entityProg, "uSolidCol"),
+      uSolidEmis: gl.getUniformLocation(entityProg, "uSolidEmis"),
+      aPos: gl.getAttribLocation(entityProg, "aPos"),
+      aNormal: gl.getAttribLocation(entityProg, "aNormal"),
+      aUv: gl.getAttribLocation(entityProg, "aUv")
+    };
+
+    function drawTexBox(mat, sx, sy, sz, tF, tS, tT, tB, flash, rim, alpha = 1.0) {
+      const m = matScale(mat, sx, sy, sz);
+      gl.uniform1f(eLocs.uUseSolid, 0.0);
+      gl.uniformMatrix4fv(eLocs.uModel, false, m);
+      gl.uniformMatrix3fv(eLocs.uNormalMat, false, normalMat3FromMat4(m));
+      gl.uniform2fv(eLocs.uTileF, tF);
+      gl.uniform2fv(eLocs.uTileS, tS);
+      gl.uniform2fv(eLocs.uTileT, tT);
+      gl.uniform2fv(eLocs.uTileB, tB);
+      gl.uniform3fv(eLocs.uFlash, flash);
+      gl.uniform3fv(eLocs.uRimColor, rim);
+      gl.uniform1f(eLocs.uAlpha, alpha);
+      gl.drawArrays(gl.TRIANGLES, 0, cubeGeo.count);
+    }
+
+    function drawSolidBox(mat, sx, sy, sz, col, emis, rim, alpha = 1.0) {
+      const m = matScale(mat, sx, sy, sz);
+      gl.uniform1f(eLocs.uUseSolid, 1.0);
+      gl.uniformMatrix4fv(eLocs.uModel, false, m);
+      gl.uniformMatrix3fv(eLocs.uNormalMat, false, normalMat3FromMat4(m));
+      gl.uniform3fv(eLocs.uSolidCol, col);
+      gl.uniform3fv(eLocs.uSolidEmis, emis);
+      gl.uniform3fv(eLocs.uFlash, [0, 0, 0]);
+      gl.uniform3fv(eLocs.uRimColor, rim);
+      gl.uniform1f(eLocs.uAlpha, alpha);
+      gl.drawArrays(gl.TRIANGLES, 0, cubeGeo.count);
+    }
+
+    function drawWeaponModel(handMat, time, type, spawnEmbers, wepPitch) {
+      const pulse = 0.78 + 0.32 * Math.sin(time * 8.0);
+      let base = matRotX(matTranslate(handMat, 0, -0.08, 0.1), wepPitch);
+
+      if (type === "scythe") {
+        // Image 4 Bottom-Left: Jagged Purple Scythe
+        const sm = matTranslate(base, 0, 0.35, 0);
+        drawSolidBox(sm, 0.085, 2.55, 0.085, [0.14, 0.04, 0.2], [0.18, 0.04, 0.32], [0.7, 0.25, 1]);
+        drawSolidBox(matRotX(matTranslate(sm, 0, -1.25, -0.06), -0.35), 0.1, 0.44, 0.1, [0.22, 0.06, 0.34], [0.5, 0.12, 0.85], [0.9, 0.4, 1]);
+        drawSolidBox(matTranslate(sm, 0, 1.15, 0.06), 0.22, 0.24, 0.22, [0.26, 0.05, 0.42], [0.9 * pulse, 0.22, 1.15 * pulse], [1, 0.7, 1]);
+        const b1 = matRotX(matTranslate(sm, 0, 1.26, 0.44), 0.22);
+        drawSolidBox(b1, 0.06, 0.36, 0.82, [0.3, 0.06, 0.48], [0.78 * pulse, 0.2, 1.1 * pulse], [1, 0.65, 1]);
+        drawSolidBox(matTranslate(b1, 0, 0.18, 0.08), 0.04, 0.12, 0.56, [0.85, 0.45, 1], [1.1 * pulse, 0.5, 1.3 * pulse], [1, 0.9, 1]);
+        const b2 = matRotX(matTranslate(sm, 0, 1.04, 0.98), 0.68);
+        drawSolidBox(b2, 0.05, 0.26, 0.68, [0.34, 0.08, 0.55], [0.9 * pulse, 0.26, 1.25 * pulse], [1, 0.75, 1]);
+        const b3 = matRotX(matTranslate(sm, 0, 0.68, 1.32), 1.16);
+        drawSolidBox(b3, 0.04, 0.15, 0.52, [0.55, 0.22, 0.85], [1.2 * pulse, 0.45, 1.45 * pulse], [1, 0.9, 1]);
+        if (spawnEmbers && Math.random() < 0.75) {
+          const tip = matTranslate(sm, 0, 0.85, 1.18);
+          spawnParticle(tip[12], tip[13], tip[14], (Math.random() - .5), 1.6, (Math.random() - .5), 0.85, 0.25, 1.0, 2.0, 0.5);
+        }
+      } else if (type === "flamesword") {
+        // Image 6: Cyan-Emerald Soulflame Greatsword w/ Gold Crossguard
+        const gm = matTranslate(base, 0, 0.48, 0);
+        drawSolidBox(gm, 0.09, 0.65, 0.09, [0.1, 0.12, 0.16], [0,0,0], [0.3, 0.9, 1]);
+        drawSolidBox(matTranslate(gm, 0, -0.34, 0), 0.18, 0.14, 0.14, [0.88, 0.74, 0.28], [0.3, 0.22, 0.05], [1, 0.9, 0.5]);
+        drawSolidBox(matTranslate(gm, 0, 0.32, 0), 0.64, 0.12, 0.16, [0.9, 0.76, 0.28], [0.35, 0.25, 0.05], [1, 0.9, 0.5]);
+        drawSolidBox(matRotZ(matTranslate(gm, -0.28, 0.42, 0), 0.4), 0.12, 0.24, 0.12, [0.9, 0.76, 0.3], [0.3, 0.2, 0.05], [1, 0.9, 0.5]);
+        drawSolidBox(matRotZ(matTranslate(gm, 0.28, 0.42, 0), -0.4), 0.12, 0.24, 0.12, [0.9, 0.76, 0.3], [0.3, 0.2, 0.05], [1, 0.9, 0.5]);
+        drawSolidBox(matTranslate(gm, 0, 1.32, 0), 0.06, 1.98, 0.16, [0.06, 0.18, 0.22], [0.15, 0.45, 0.5], [0.3, 1, 0.9]);
+        drawSolidBox(matTranslate(gm, 0, 1.28, 0.12), 0.04, 1.84, 0.12, [0.06, 0.88, 0.82], [0.15 * pulse, 1.1 * pulse, 0.95 * pulse], [0.7, 1, 1], 0.88);
+        drawSolidBox(matTranslate(gm, 0, 1.28, -0.12), 0.04, 1.72, 0.12, [0.1, 0.78, 0.96], [0.12 * pulse, 0.88 * pulse, 1.15 * pulse], [0.7, 1, 1], 0.88);
+        if (spawnEmbers && Math.random() < 0.75) {
+          const tip = matTranslate(gm, 0, 1.4 + Math.random() * 0.8, 0);
+          spawnParticle(tip[12], tip[13], tip[14], (Math.random() - .5), 1.8, (Math.random() - .5), 0.12, 0.95, 0.88, 2.0, 0.45);
+        }
+      } else if (type === "naginata") {
+        // Image 7: Amethyst Naginata
+        const nm = matTranslate(base, 0, 0.42, 0);
+        drawSolidBox(nm, 0.08, 2.38, 0.08, [0.4, 0.14, 0.58], [0.22, 0.05, 0.35], [0.85, 0.55, 1]);
+        drawSolidBox(matTranslate(nm, 0, 0.85, 0.04), 0.24, 0.22, 0.34, [0.76, 0.62, 0.42], [0.2, 0.14, 0.08], [1, 0.85, 0.65]);
+        drawSolidBox(matRotX(matTranslate(nm, 0, 1.36, 0.08), 0.12), 0.045, 0.78, 0.18, [0.58, 0.34, 0.84], [0.68 * pulse, 0.38 * pulse, 1.05 * pulse], [1, 0.8, 1]);
+        const nb2 = matRotX(matTranslate(nm, 0, 1.86, 0.22), 0.36);
+        drawSolidBox(nb2, 0.04, 0.6, 0.14, [0.74, 0.48, 0.96], [0.88 * pulse, 0.55 * pulse, 1.2 * pulse], [1, 0.9, 1]);
+        if (spawnEmbers && Math.random() < 0.55) {
+          const tip = matTranslate(nb2, 0, 0.25, 0);
+          spawnParticle(tip[12], tip[13], tip[14], (Math.random() - .5), 1.3, (Math.random() - .5), 0.78, 0.52, 1.0, 1.8, 0.42);
+        }
+      } else {
+        // Image 5 Center: Crimson Colossus
+        const cm = matTranslate(base, 0, 0.5, 0);
+        drawSolidBox(cm, 0.1, 0.65, 0.1, [0.22, 0.06, 0.08], [0.1, 0, 0], [1, 0.3, 0.3]);
+        drawSolidBox(matTranslate(cm, 0, 0.32, 0), 0.6, 0.14, 0.2, [0.35, 0.08, 0.1], [0.3, 0.04, 0.05], [1, 0.4, 0.4]);
+        drawSolidBox(matTranslate(cm, 0, 1.36, 0), 0.08, 2.08, 0.34, [0.68, 0.08, 0.12], [0.6 * pulse, 0.06, 0.08], [1, 0.5, 0.5]);
+        drawSolidBox(matTranslate(cm, 0, 1.38, 0.16), 0.04, 1.98, 0.09, [0.95, 0.92, 0.95], [0.55, 0.45, 0.48], [1, 1, 1]);
+      }
+    }
+
+    function computeTargetPose(ent, time, isPlayer) {
+      const p = makeBonePose();
+      const speed = Math.hypot(ent.vx, ent.vz);
+
+      // 1. FLUNG ACROSS ROOM -> LYING FLAT -> GETTING BACK TO FEET!
+      if (ent.knockState === "flung") {
+        p.pelvisY = -0.15;
+        p.pelvisPitch = -1.15;
+        p.spinePitch = -0.35;
+        p.headPitch = 0.45;
+        p.lShPitch = -1.6; p.lShRoll = 0.65; p.lElbow = -0.9;
+        p.rShPitch = -1.4; p.rShRoll = -0.65; p.rElbow = -0.8;
+        p.lHipPitch = -0.5; p.lKnee = 1.05;
+        p.rHipPitch = -0.25; p.rKnee = 0.85;
+        return p;
+      }
+      if (ent.knockState === "down") {
+        p.pelvisY = -0.78;
+        p.pelvisPitch = -1.55;
+        p.spinePitch = 0.1;
+        p.headPitch = 0.25;
+        p.lShPitch = -1.3; p.lShRoll = 0.55; p.lElbow = -0.45;
+        p.rShPitch = -1.1; p.rShRoll = -0.55; p.rElbow = -0.35;
+        p.lHipPitch = -0.1; p.lKnee = 0.45;
+        p.rHipPitch = 0.05; p.rKnee = 0.35;
+        return p;
+      }
+      if (ent.knockState === "getup") {
+        const t = 1.0 - (ent.knockTimer / 1.05); // 0 -> 1
+        if (t < 0.45) {
+          // Phase 1: Push torso up with forearms & hunched spine
+          const k = t / 0.45;
+          p.pelvisY = -0.78 + k * 0.25;
+          p.pelvisPitch = -1.55 + k * 0.95;
+          p.spinePitch = 0.55;
+          p.lShPitch = -1.1; p.lElbow = -1.15 + k * 0.5;
+          p.rShPitch = -0.9; p.rElbow = -0.9;
+          p.lHipPitch = -0.4 * k; p.lKnee = 0.85 * k;
+          p.rHipPitch = -0.9 * k; p.rKnee = 1.55 * k;
+        } else if (t < 0.8) {
+          // Phase 2: One knee planted pushing up to feet!
+          const k = (t - 0.45) / 0.35;
+          p.pelvisY = -0.53 + k * 0.36;
+          p.pelvisPitch = -0.6 + k * 0.5;
+          p.spinePitch = 0.55 - k * 0.35;
+          p.lShPitch = -0.65; p.lElbow = -0.7;
+          p.rShPitch = -0.35; p.rElbow = -0.55;
+          p.lHipPitch = -1.25 + k * 0.85; p.lKnee = 1.65 - k * 1.1;
+          p.rHipPitch = 0.25 - k * 0.25; p.rKnee = 1.35 - k * 1.0;
+        } else {
+          // Phase 3: Stand up & snap weapon ready
+          const k = (t - 0.8) / 0.2;
+          p.pelvisY = -0.17 * (1 - k);
+          p.spinePitch = 0.2 * (1 - k);
+          p.lKnee = 0.55 * (1 - k) + 0.15;
+          p.rKnee = 0.35 * (1 - k) + 0.15;
+        }
+        return p;
+      }
+
+      // 2. FULL TWO-HANDED ARCHED-BACK JUMP METEOR SLAM!
+      const isDivingSlam = (isPlayer && ent.slamState === 1) || (!isPlayer && ent.aiState === "slamDive");
+      const isUpSlam = !isPlayer && ent.aiState === "slamUp";
+      const isPostSlam = (isPlayer && ent.slamPostTimer > 0) || (!isPlayer && ent.aiState === "slamPost");
+
+      if (isDivingSlam || isUpSlam) {
+        // Deeply arched back + full double-handed overhead weapon hold + bent knees!
+        p.pelvisY = 0.08;
+        p.pelvisPitch = -0.18;
+        p.spinePitch = -0.45; // Arch lower back backward
+        p.chestPitch = -0.38; // Arch upper back backward
+        p.headPitch = 0.35;   // Eyes locked downward on target
+        // Both hands raised high behind head gripping shaft together!
+        p.rShPitch = -2.45; p.rShRoll = 0.22; p.rElbow = -0.78;
+        p.lShPitch = -2.42; p.lShRoll = -0.34; p.lShYaw = 0.35; p.lElbow = -0.82;
+        p.wepPitch = -0.55;
+        p.lHipPitch = -0.65; p.lKnee = 1.15;
+        p.rHipPitch = -0.35; p.rKnee = 0.95;
+        return p;
+      }
+
+      if (isPostSlam) {
+        // Violent forward crouch slamming weapon deep into cracked stone!
+        p.pelvisY = -0.28;
+        p.spinePitch = 0.55; p.chestPitch = 0.32;
+        p.rShPitch = -0.55; p.rShRoll = 0.28; p.rElbow = -0.22;
+        p.lShPitch = -0.55; p.lShRoll = -0.36; p.lElbow = -0.25;
+        p.wepPitch = 1.1;
+        p.lHipPitch = -0.9; p.lKnee = 1.45;
+        p.rHipPitch = 0.35; p.rKnee = 0.65;
+        return p;
+      }
+
+      // 3. TWO-HANDED GUARD / PARRY POSE
+      if ((isPlayer && ent.guarding) || (!isPlayer && ent.aiState === "guard")) {
+        p.pelvisY = -0.12;
+        p.spinePitch = 0.14; p.spineYaw = -0.25;
+        p.rShPitch = -1.05; p.rShRoll = 0.35; p.rElbow = -1.05;
+        p.lShPitch = -0.95; p.lShRoll = -0.42; p.lElbow = -1.1;
+        p.wepPitch = 0.65; p.wepRoll = 1.1;
+        p.lHipPitch = -0.42; p.lKnee = 0.78;
+        p.rHipPitch = 0.22; p.rKnee = 0.45;
+        return p;
+      }
+
+      // 4. WEAPON-SPECIFIC TWO-HANDED ATTACK COMBO ANIMATIONS
+      if (ent.atkTimer > 0) {
+        const dur = isPlayer ? ent.atkDuration : ent.atkDur;
+        const t = Math.min(1, 1 - ent.atkTimer / Math.max(0.05, dur));
+        const s = Math.sin(t * Math.PI);
+        if (ent.comboStep === 1) {
+          // Wide Two-Handed Horizontal Cleave
+          p.pelvisY = -0.1;
+          p.spinePitch = 0.22;
+          p.spineYaw = -1.1 + t * 2.3;
+          p.chestYaw = -0.4 + t * 0.8;
+          p.rShPitch = -1.25; p.rShRoll = 0.35; p.rElbow = -0.35 - s * 0.35;
+          p.lShPitch = -1.15; p.lShRoll = -0.45; p.lElbow = -0.55;
+          p.wepPitch = 0.95; p.wepRoll = 1.25;
+          p.lHipPitch = -0.45; p.lKnee = 0.72;
+          p.rHipPitch = 0.35; p.rKnee = 0.45;
+        } else if (ent.comboStep === 2) {
+          // Reverse Rising Uppercut Rip / Naginata Lunge Thrust
+          if (ent.weapon === "naginata") {
+            p.pelvisY = -0.18; p.spinePitch = 0.42;
+            p.rShPitch = -1.45; p.rElbow = -0.12;
+            p.lShPitch = -1.3; p.lShRoll = -0.38; p.lElbow = -0.45;
+            p.wepPitch = 1.25;
+            p.lHipPitch = -0.85; p.lKnee = 1.15;
+            p.rHipPitch = 0.6; p.rKnee = 0.25;
+          } else {
+            p.spinePitch = 0.28 - t * 0.65;
+            p.spineYaw = 0.95 - t * 2.0;
+            p.rShPitch = 0.35 - t * 2.35; p.rElbow = -0.45;
+            p.lShPitch = 0.15 - t * 2.0; p.lShRoll = -0.35; p.lElbow = -0.65;
+            p.wepPitch = 0.65; p.wepRoll = -0.6;
+            p.lHipPitch = -0.35; p.lKnee = 0.6;
+            p.rHipPitch = 0.25; p.rKnee = 0.4;
+          }
+        } else {
+          // 360 Tornado Reaper Whirlwind
+          p.pelvisY = -0.14;
+          p.spinePitch = 0.25;
+          p.spineYaw = t * Math.PI * 2.2;
+          p.rShPitch = -1.35; p.rElbow = -0.25;
+          p.lShPitch = -1.3; p.lShRoll = -0.4; p.lElbow = -0.45;
+          p.wepPitch = 1.15; p.wepRoll = 1.35;
+          p.lHipPitch = -0.45; p.lKnee = 0.8;
+          p.rHipPitch = 0.3; p.rKnee = 0.55;
+        }
+        return p;
+      }
+
+      // 5. AIRBORNE JUMP POSE (Knees tucked!)
+      if (isPlayer && !ent.grounded) {
+        p.spinePitch = 0.18;
+        p.lShPitch = -0.65; p.lElbow = -0.75;
+        p.rShPitch = -0.55; p.rElbow = -0.85;
+        p.lHipPitch = -0.75; p.lKnee = 1.25;
+        p.rHipPitch = -0.35; p.rKnee = 0.95;
+        return p;
+      }
+
+      // 6. ATHLETIC RUN CYCLE (REAL BENDING KNEES, ELBOWS & FORWARD LEAN)
+      if (speed > 0.9) {
+        const cyc = isPlayer ? ent.runCycle : ent.walkCycle;
+        const s = Math.sin(cyc);
+        const c = Math.cos(cyc);
+        const blend = Math.min(1, speed / 9);
+        p.pelvisY = Math.abs(c) * 0.08 * blend;
+        p.spinePitch = 0.26 * blend;
+        p.spineYaw = -s * 0.18 * blend;
+        // High knee + trailing bent shin!
+        p.lHipPitch = -s * 0.85 * blend;
+        p.lKnee = (s > 0 ? 0.25 + s * 0.45 : 0.35 - s * 1.05) * blend;
+        p.rHipPitch = s * 0.85 * blend;
+        p.rKnee = (s < 0 ? 0.25 - s * 0.45 : 0.35 + s * 1.05) * blend;
+        // Pumping elbows while holding weapon ready
+        p.lShPitch = s * 0.72 * blend;
+        p.lElbow = -0.95 - Math.max(0, -s) * 0.45;
+        p.rShPitch = 0.22 - s * 0.35 * blend;
+        p.rElbow = -0.75;
+        p.wepPitch = -0.35;
+        return p;
+      }
+
+      // 7. HEROIC COMBAT IDLE STANCE (Bent knees & elbows, subtle breathing)
+      const br = Math.sin(time * 3.0) * 0.04;
+      p.pelvisY = -0.05 + br * 0.4;
+      p.spinePitch = 0.08 + br;
+      p.spineYaw = -0.18;
+      p.rShPitch = -0.45; p.rShRoll = -0.18; p.rElbow = -0.85;
+      p.lShPitch = -0.25; p.lShRoll = 0.16; p.lElbow = -0.95;
+      p.wepPitch = 0.15;
+      p.lHipPitch = -0.24; p.lKnee = 0.42;
+      p.rHipPitch = 0.18; p.rKnee = 0.32;
+      return p;
+    }
+
+    function lerpPose(curr, target, alpha) {
+      for (const k in curr) curr[k] += (target[k] - curr[k]) * alpha;
+    }
+
+    function drawBendingCharacter(ent, time, dt, isPlayer) {
+      const type = isPlayer ? ent.costume : ent.type;
+      const tex = getSkinTexture(type);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(eLocs.uTex, 0);
+
+      const targetPose = computeTargetPose(ent, time, isPlayer);
+      const blendSpd = (ent.atkTimer > 0 || ent.knockState === "flung") ? 28 : 16;
+      lerpPose(ent.pose, targetPose, Math.min(1, dt * blendSpd));
+      const p = ent.pose;
+
+      const flashCol = ent.hitFlash > 0 ? [0.95, 0.75, 1.0] : [0, 0, 0];
+      const rimMap = {
+        suit: [0.68, 0.32, 1.0], hood: [0.85, 0.25, 1.0], paladin: [1.0, 0.78, 0.25],
+        firegod: [1.0, 0.42, 0.1], stormgod: [0.35, 0.95, 1.0], oceangod: [0.25, 0.72, 1.0],
+        earthgod: [0.35, 0.95, 0.35], bone: [0.9, 0.3, 0.3], jade: [0.15, 0.95, 0.65]
+      };
+      const rim = rimMap[type] || [0.8, 0.4, 1.0];
+
+      // Root Pelvis Joint
+      let pelvis = matIdentity();
+      pelvis = matTranslate(pelvis, ent.x, ent.y + 0.92 + p.pelvisY, ent.z);
+      pelvis = matRotY(pelvis, ent.yaw);
+      pelvis = matRotX(pelvis, p.pelvisPitch);
+      pelvis = matRotZ(pelvis, p.pelvisRoll);
+
+      // Pelvis / Belt
+      drawTexBox(pelvis, 0.56, 0.22, 0.32, [7,0], [7,0], [7,0], [7,0], flashCol, rim);
+
+      // Lower Spine -> Upper Chest (Bending & Twisting Back!)
+      let spine = matTranslate(pelvis, 0, 0.11, 0);
+      spine = matRotY(spine, p.spineYaw);
+      spine = matRotX(spine, p.spinePitch);
+      drawTexBox(matTranslate(spine, 0, 0.16, 0), 0.54, 0.32, 0.31, [4,0], [6,0], [6,0], [5,0], flashCol, rim);
+
+      let chest = matTranslate(spine, 0, 0.32, 0);
+      chest = matRotY(chest, p.chestYaw);
+      chest = matRotX(chest, p.chestPitch);
+      drawTexBox(matTranslate(chest, 0, 0.19, 0), 0.6, 0.38, 0.34, [4,0], [6,0], [6,0], [5,0], flashCol, rim);
+
+      // Shoulder Armor Pauldrons for Armored Champions & Gods
+      if (type !== "suit") {
+        drawTexBox(matRotZ(matTranslate(chest, -0.44, 0.32, 0), 0.22), 0.32, 0.2, 0.4, [4,1], [4,1], [4,1], [4,1], flashCol, rim);
+        drawTexBox(matRotZ(matTranslate(chest, 0.44, 0.32, 0), -0.22), 0.32, 0.2, 0.4, [4,1], [4,1], [4,1], [4,1], flashCol, rim);
+      }
+
+      // Head + Crown Prongs for Elemental Gods
+      let head = matTranslate(chest, 0, 0.4, 0);
+      head = matRotY(head, p.headYaw);
+      head = matRotX(head, p.headPitch);
+      const headBox = matTranslate(head, 0, 0.24, 0);
+      drawTexBox(headBox, 0.48, 0.48, 0.48, [0,0], [1,0], [3,0], [2,0], flashCol, rim);
+
+      if (type === "firegod" || type === "stormgod" || type === "oceangod" || type === "earthgod") {
+        const cr = matTranslate(headBox, 0, 0.29, 0);
+        drawTexBox(cr, 0.52, 0.1, 0.52, [4,1], [4,1], [4,1], [4,1], flashCol, [1, 0.9, 0.3]);
+        drawTexBox(matTranslate(cr, -0.2, 0.09, 0.2), 0.1, 0.12, 0.1, [4,1], [4,1], [4,1], [4,1], flashCol, [1, 0.9, 0.3]);
+        drawTexBox(matTranslate(cr, 0.2, 0.09, 0.2), 0.1, 0.12, 0.1, [4,1], [4,1], [4,1], [4,1], flashCol, [1, 0.9, 0.3]);
+        drawTexBox(matTranslate(cr, 0, 0.1, 0.21), 0.12, 0.14, 0.08, [4,1], [4,1], [4,1], [4,1], flashCol, [1, 0.9, 0.3]);
+      }
+
+      // Flowing 2-Joint Cloak for Hood / Suit / Paladin / Gods
+      if (type === "hood" || type === "paladin" || type === "suit") {
+        const spd = Math.hypot(ent.vx, ent.vz);
+        const cAng = 0.22 + Math.min(0.7, spd * 0.04) + Math.sin(time * 6) * 0.07;
+        let c1 = matRotX(matTranslate(chest, 0, 0.34, -0.2), -cAng);
+        drawTexBox(matTranslate(c1, 0, -0.34, 0), 0.62, 0.68, 0.05, [4,1], [4,1], [4,1], [4,1], flashCol, rim);
+        let c2 = matRotX(matTranslate(c1, 0, -0.68, 0), -0.18 + Math.sin(time * 7.5) * 0.1);
+        drawTexBox(matTranslate(c2, 0, -0.28, 0), 0.68, 0.56, 0.04, [4,1], [4,1], [4,1], [4,1], flashCol, rim);
+      }
+
+      // LEFT ARM (Upper Arm -> BENDING ELBOW -> Forearm/Glove)
+      let lSh = matTranslate(chest, -0.43, 0.28, 0);
+      lSh = matRotZ(matRotY(matRotX(lSh, p.lShPitch), p.lShYaw), p.lShRoll);
+      drawTexBox(matTranslate(lSh, 0, -0.16, 0), 0.21, 0.34, 0.21, [0,1], [0,1], [0,1], [0,1], flashCol, rim);
+      let lElb = matRotX(matTranslate(lSh, 0, -0.33, 0), p.lElbow);
+      drawTexBox(matTranslate(lElb, 0, -0.16, 0), 0.2, 0.34, 0.2, [1,1], [1,1], [1,1], [1,1], flashCol, rim);
+
+      // RIGHT ARM (Upper Arm -> BENDING ELBOW -> Forearm/Glove -> Weapon!)
+      let rSh = matTranslate(chest, 0.43, 0.28, 0);
+      rSh = matRotZ(matRotY(matRotX(rSh, p.rShPitch), p.rShYaw), p.rShRoll);
+      drawTexBox(matTranslate(rSh, 0, -0.16, 0), 0.21, 0.34, 0.21, [0,1], [0,1], [0,1], [0,1], flashCol, rim);
+      let rElb = matRotX(matTranslate(rSh, 0, -0.33, 0), p.rElbow);
+      drawTexBox(matTranslate(rElb, 0, -0.16, 0), 0.2, 0.34, 0.2, [1,1], [1,1], [1,1], [1,1], flashCol, rim);
+      const rHand = matRotZ(matTranslate(rElb, 0, -0.33, 0), p.wepRoll);
+      drawWeaponModel(rHand, time, ent.weapon, isPlayer || ent.isBoss, p.wepPitch);
+
+      // LEFT LEG (Thigh -> BENDING KNEE -> Shin/Boot)
+      let lHip = matRotZ(matRotX(matTranslate(pelvis, -0.16, -0.1, 0), p.lHipPitch), p.lHipRoll);
+      drawTexBox(matTranslate(lHip, 0, -0.2, 0), 0.24, 0.42, 0.24, [2,1], [2,1], [2,1], [2,1], flashCol, rim);
+      let lKnee = matRotX(matTranslate(lHip, 0, -0.4, 0), p.lKnee);
+      drawTexBox(matTranslate(lKnee, 0, -0.2, 0), 0.22, 0.42, 0.22, [3,1], [3,1], [3,1], [3,1], flashCol, rim);
+
+      // RIGHT LEG (Thigh -> BENDING KNEE -> Shin/Boot)
+      let rHip = matRotZ(matRotX(matTranslate(pelvis, 0.16, -0.1, 0), p.rHipPitch), p.rHipRoll);
+      drawTexBox(matTranslate(rHip, 0, -0.2, 0), 0.24, 0.42, 0.24, [2,1], [2,1], [2,1], [2,1], flashCol, rim);
+      let rKnee = matRotX(matTranslate(rHip, 0, -0.4, 0), p.rKnee);
+      drawTexBox(matTranslate(rKnee, 0, -0.2, 0), 0.22, 0.42, 0.22, [3,1], [3,1], [3,1], [3,1], flashCol, rim);
+    }
+
+    // ---------- 10. PLAYER COMBAT, PARRY, KNOCKBACK & SKILLS ----------
+    function canAct() {
+      return !inMenu && player.knockState === "none" && player.slamState === 0 && player.ultTimer <= 0;
+    }
+
+    function triggerJump() {
+      if (!canAct() || player.jumpsLeft <= 0) return;
+      player.vy = player.jumpsLeft === 2 ? 14.5 : 13.0;
+      player.grounded = false;
+      player.jumpsLeft--;
+      for (let i = 0; i < 12; i++) {
+        const a = Math.random() * Math.PI * 2;
+        spawnParticle(player.x, player.y + 0.2, player.z, Math.cos(a) * 3.5, 2, Math.sin(a) * 3.5, 0.85, 0.35, 1.0, 2.2, 0.42);
+      }
+    }
+
+    function autoAimNearest(range) {
+      let best = null, bestD = range;
+      for (const e of enemies) {
+        const d = Math.hypot(e.x - player.x, e.z - player.z);
+        if (d < bestD) { bestD = d; best = e; }
+      }
+      if (best) player.yaw = Math.atan2(best.x - player.x, best.z - player.z);
+    }
+
+    function flingEntity(ent, dirX, dirZ, forceOut, forceUp, isHeavy) {
+      ent.vx = dirX * forceOut;
+      ent.vz = dirZ * forceOut;
+      ent.vy = Math.max(ent.vy, forceUp);
+      if (isHeavy) {
+        ent.knockState = "flung";
+        ent.knockTimer = 0.6;
+        ent.slamState = 0;
+        ent.atkTimer = 0;
+        if (ent.isBoss) ent.aiState = "strafe";
+      }
+    }
+
+    function applyPlayerHit(cx, cy, cz, radius, dmg, knockUp, knockOut, heavyHit) {
+      let hitAny = false;
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        const dx = e.x - cx, dz = e.z - cz;
+        const dist = Math.hypot(dx, dz);
+        if (dist <= radius && Math.abs(e.y - cy) < radius + 2.4) {
+          // Smart Boss Guard / Parry check!
+          if (e.isBoss && e.aiState === "guard" && !heavyHit) {
+            e.guardTimer = 0; e.aiState = "strafe";
+            for (let p = 0; p < 16; p++) spawnParticle(e.x, e.y + 1.2, e.z, (Math.random() - .5) * 10, 4, (Math.random() - .5) * 10, 1, 0.9, 0.4, 2.4, 0.4);
+            showBanner(e.name + " PARRIED!");
+            player.vx = -(dx / (dist || 1)) * 12; player.vz = -(dz / (dist || 1)) * 12;
+            continue;
+          }
+
+          hitAny = true;
+          e.hp -= dmg;
+          e.hitFlash = 0.22;
+          const nx = dist > 0.05 ? dx / dist : Math.sin(player.yaw);
+          const nz = dist > 0.05 ? dz / dist : Math.cos(player.yaw);
+          flingEntity(e, nx, nz, knockOut * (e.isBoss ? 0.92 : 1.2), knockUp, heavyHit);
+
+          for (let p = 0; p < (heavyHit ? 22 : 10); p++) {
+            spawnParticle(e.x, e.y + 1.1, e.z, (Math.random() - .5) * 12, 2 + Math.random() * 8, (Math.random() - .5) * 12, 0.95, 0.35, 1.0, 2.6, 0.5);
+          }
+
+          if (e.hp <= 0) {
+            player.kills++;
+            document.getElementById("kills-txt").textContent = "SLAIN: " + player.kills;
+            damageCastleArea(e.x, e.y + 0.5, e.z, 3.0, 2, true);
+            for (let p = 0; p < 38; p++) {
+              spawnParticle(e.x, e.y + 1, e.z, (Math.random() - .5) * 15, 3 + Math.random() * 11, (Math.random() - .5) * 15, 0.9, 0.35, 1.0, 3.4, 0.9);
+            }
+            if (e.isBoss) {
+              showBanner(e.name + " SHATTERED!");
+              document.getElementById("boss-hud").classList.remove("active");
+            }
+            enemies.splice(i, 1);
+          }
+        }
+      }
+      if (hitAny) {
+        player.comboCount++;
+        player.comboUiTimer = 3.2;
+        player.ult = Math.min(100, player.ult + 10);
+        document.getElementById("combo-num").textContent = player.comboCount + "x";
+        document.getElementById("combo-rank").textContent =
+          player.comboCount > 15 ? "ELEMENTAL GOD!" : (player.comboCount > 7 ? "DEVASTATING!" : "GODLIKE");
+        document.getElementById("combo-box").classList.add("show");
+      }
+      return hitAny;
+    }
+
+    function triggerAttack() {
+      if (inMenu || player.knockState !== "none" || player.ultTimer > 0) return;
+
+      // JUMP + ATTACK = DOUBLE-HANDED ARCHED-BACK GOD MODE METEOR SLAM
+      if (!player.grounded && player.y > getGroundY(player.x, player.z, player.y).y + 0.6 && player.slamState === 0) {
+        player.slamState = 1;
+        player.vy = -44;
+        player.vx *= 0.25; player.vz *= 0.25;
+        showBanner("GOD MODE METEOR SLAM!");
+        return;
+      }
+
+      if (player.atkTimer > 0.08 || player.slamState !== 0) return;
+      autoAimNearest(6.2);
+      const ws = WEAPON_STATS[player.weapon] || WEAPON_STATS.scythe;
+
+      player.comboStep = (player.comboStep % 3) + 1;
+      player.comboResetTimer = 0.9;
+      player.atkDuration = player.weapon === "naginata" ? 0.22 : (player.weapon === "crimsonblade" ? 0.34 : 0.26);
+      player.atkTimer = player.atkDuration;
+
+      const fx = player.x + Math.sin(player.yaw) * (ws.reach * 0.55);
+      const fz = player.z + Math.cos(player.yaw) * (ws.reach * 0.55);
+      player.vx += Math.sin(player.yaw) * 9.0;
+      player.vz += Math.cos(player.yaw) * 9.0;
+
+      const isFinisher = player.comboStep === 3;
+      slashArcs.push({
+        x: player.x, y: player.y + 1.25, z: player.z,
+        yaw: player.yaw,
+        tilt: player.comboStep === 1 ? 0.18 : (player.comboStep === 2 ? -0.68 : 0.05),
+        scale: isFinisher ? ws.reach * 1.2 : ws.reach * 0.95,
+        core: ws.core, edge: ws.col,
+        life: 0.26, maxLife: 0.26
+      });
+
+      const dmg = ws.dmg * (isFinisher ? 1.7 : 1.0);
+      const hit = applyPlayerHit(
+        isFinisher ? player.x : fx, player.y + 1.0, isFinisher ? player.z : fz,
+        isFinisher ? ws.reach + 1.2 : ws.reach,
+        dmg,
+        isFinisher ? 11.5 : 3.5,
+        isFinisher ? ws.knock * 1.65 : ws.knock * 0.65,
+        isFinisher
+      );
+
+      // Missing hits the ground/walls and cracks/crumbles the castle!
+      damageCastleArea(fx, player.y + 0.5, fz, isFinisher ? 2.8 : 1.9, ws.crush, !hit || isFinisher);
+
+      if (hit) {
+        flash.x = fx; flash.y = player.y + 1.2; flash.z = fz; flash.col = ws.col; flash.pow = isFinisher ? 1.4 : 0.65;
+        triggerImpactFeedback(isFinisher ? 1.25 : 0.45, isFinisher ? 0.65 : 0.24, isFinisher ? 0.05 : 0.018);
+        if (isFinisher) showBanner(ws.name + " BREAKER!");
+      }
+    }
+
+    function executeSlamImpact(cx, cy, cz, isBossSlam, slCol) {
+      cam.shake = Math.max(cam.shake, 1.1);
+      flash.x = cx; flash.y = cy + 0.6; flash.z = cz; flash.col = slCol; flash.pow = 2.6;
+      shockwaves.push({ x: cx, y: cy + 0.18, z: cz, r: 0.8, maxR: 13.0, life: 0.5, maxLife: 0.5, col: slCol });
+      shockwaves.push({ x: cx, y: cy + 0.38, z: cz, r: 0.4, maxR: 8.0, life: 0.35, maxLife: 0.35, col: [1, 0.9, 1] });
+      damageCastleArea(cx, cy, cz, 4.4, 3, true);
+
+      for (let i = 0; i < 65; i++) {
+        const a = Math.random() * Math.PI * 2, spd = 5 + Math.random() * 17;
+        spawnParticle(cx, cy + 0.3, cz, Math.cos(a) * spd, 4 + Math.random() * 13, Math.sin(a) * spd, slCol[0], slCol[1], slCol[2], 2.8, 0.78);
+      }
+
+      if (!isBossSlam) {
+        triggerImpactFeedback(1.4, 1.0, 0.055);
+        applyPlayerHit(cx, cy, cz, 8.8, 145, 16.5, 25.0, true);
+      } else {
+        const dist = Math.hypot(player.x - cx, player.z - cz);
+        if (dist < 7.8 && Math.abs(player.y - cy) < 4.5 && player.dashTimer <= 0) {
+          const nx = dist > 0.05 ? (player.x - cx) / dist : 0;
+          const nz = dist > 0.05 ? (player.z - cz) / dist : 1;
+          if (player.parryTimer > 0) {
+            showBanner("GOD SLAM PARRIED!");
+            player.ult = Math.min(100, player.ult + 25);
+          } else {
+            const dmg = player.guarding ? 8 : 26;
+            player.hp = Math.max(0, player.hp - dmg);
+            player.hitFlash = 0.25;
+            flingEntity(player, nx, nz, player.guarding ? 12 : 24, player.guarding ? 6 : 15, !player.guarding);
+            triggerImpactFeedback(1.2, 0.9, 0.045);
+          }
+        }
+      }
+    }
+
+    function triggerDash() {
+      if (!canAct() || player.dashTimer > 0) return;
+      player.dashTimer = 0.22;
+      const sx = Math.sin(player.yaw), sz = Math.cos(player.yaw);
+      player.vx = sx * 32; player.vz = sz * 32;
+      for (let i = 0; i < 18; i++) spawnParticle(player.x, player.y + 1, player.z, -sx * 5, 1.5, -sz * 5, 0.75, 0.25, 1.0, 2.6, 0.42);
+      applyPlayerHit(player.x + sx * 1.6, player.y + 1, player.z + sz * 1.6, 3.2, 42, 5, 12, false);
+    }
+
+    function setGuard(active) {
+      if (active && canAct() && !player.guarding) {
+        player.parryTimer = 0.24; // Perfect parry window!
+      }
+      player.guarding = active;
+    }
+
+    function triggerSkill() {
+      if (!canAct() || player.skillCd > 0) return;
+      autoAimNearest(14.0);
+      player.skillCd = 3.2;
+      const sx = Math.sin(player.yaw), sz = Math.cos(player.yaw);
+
+      if (player.costume === "suit") {
+        showBanner("VOID RIFT SNAP!");
+        player.x = Math.max(-46, Math.min(46, player.x + sx * 6.5));
+        player.z = Math.max(-46, Math.min(46, player.z + sz * 6.5));
+        shockwaves.push({ x: player.x, y: player.y + 0.5, z: player.z, r: 0.5, maxR: 9.0, life: 0.4, maxLife: 0.4, col: [0.65, 0.25, 1] });
+        damageCastleArea(player.x, player.y, player.z, 3.2, 2, true);
+        applyPlayerHit(player.x, player.y, player.z, 7.2, 115, 15, 25, true);
+        triggerImpactFeedback(1.3, 0.75, 0.045);
+      } else if (player.costume === "hood") {
+        showBanner("ARCANE VOID BARRAGE!");
+        for (let k = -2; k <= 2; k++) {
+          const a = player.yaw + k * 0.16;
+          projectiles.push({
+            fromPlayer: true, x: player.x + Math.sin(a) * 1.2, y: player.y + 1.35, z: player.z + Math.cos(a) * 1.2,
+            vx: Math.sin(a) * 26, vy: 0.3, vz: Math.cos(a) * 26,
+            col: k % 2 === 0 ? [0.15, 0.95, 1.0] : [0.85, 0.2, 1.0], dmg: 44, life: 2.0
+          });
+        }
+      } else if (player.costume === "paladin") {
+        showBanner("SOLAR JUDGMENT!");
+        player.vy = 12; player.vx = sx * 13; player.vz = sz * 13;
+        setTimeout(() => { if (!inMenu && player.knockState === "none") executeSlamImpact(player.x, player.y, player.z, false, [1.0, 0.78, 0.2]); }, 300);
+      } else if (player.costume === "firegod") {
+        showBanner("INFERNAL ERUPTION!");
+        for (let k = 0; k < 4; k++) {
+          const a = player.yaw + (k - 1.5) * 0.42;
+          const ex = player.x + Math.sin(a) * 5.8, ez = player.z + Math.cos(a) * 5.8;
+          const eg = getGroundY(ex, ez, 10);
+          shockwaves.push({ x: ex, y: eg.y + 0.2, z: ez, r: 0.3, maxR: 5.5, life: 0.42, maxLife: 0.42, col: [1.0, 0.38, 0.05] });
+          damageCastleArea(ex, eg.y, ez, 2.8, 2, true);
+          applyPlayerHit(ex, eg.y, ez, 5.0, 88, 14, 18, true);
+        }
+        triggerImpactFeedback(1.2, 0.65, 0.04);
+      } else {
+        showBanner("THUNDERCLAP BLITZ!");
+        player.dashTimer = 0.28; player.vx = sx * 38; player.vz = sz * 38;
+        shockwaves.push({ x: player.x, y: player.y + 0.4, z: player.z, r: 0.5, maxR: 9.0, life: 0.35, maxLife: 0.35, col: [0.3, 0.95, 1.0] });
+        applyPlayerHit(player.x + sx * 3.5, player.y + 1, player.z + sz * 3.5, 7.0, 125, 13, 24, true);
+        triggerImpactFeedback(1.2, 0.65, 0.045);
+      }
+    }
+
+    function triggerUltimate() {
+      if (!canAct() || player.ult < 100) return;
+      player.ult = 0;
+      player.ultTimer = 1.25;
+      player.ultPulseCount = 0;
+      player.vy = 12.5;
+      showBanner("ABYSSAL CATACLYSM!");
+    }
+
+    // ---------- 11. SMART ELEMENTAL GOD AI & KNOCKDOWN RECOVERY ----------
+    function updateEnemyAI(e, dt) {
+      if (e.hitFlash > 0) e.hitFlash -= dt;
+      if (e.atkTimer > 0) e.atkTimer -= dt;
+      if (e.dodgeCd > 0) e.dodgeCd -= dt;
+      if (e.slamCd > 0) e.slamCd -= dt;
+      if (e.projCd > 0) e.projCd -= dt;
+      if (e.skillCd > 0) e.skillCd -= dt;
+
+      // Full Flung -> Downed -> Get-Back-To-Feet Physics & Animation!
+      if (e.knockState === "flung") {
+        if (Math.hypot(e.vx, e.vz) > 10 && isBlockedAt(e.x + e.vx * dt * 2, e.y, e.z + e.vz * dt * 2)) {
+          damageCastleArea(e.x, e.y + 1.0, e.z, 2.8, 3, true);
+          cam.shake = Math.max(cam.shake, 0.55);
+        }
+        e.knockTimer -= dt;
+      } else if (e.knockState === "down") {
+        e.vx *= 0.85; e.vz *= 0.85;
+        e.knockTimer -= dt;
+        if (e.knockTimer <= 0) {
+          e.knockState = "getup";
+          e.knockTimer = 1.05;
+        }
+      } else if (e.knockState === "getup") {
+        e.vx *= 0.85; e.vz *= 0.85;
+        e.knockTimer -= dt;
+        if (e.knockTimer <= 0) e.knockState = "none";
+      }
+
+      if (e.knockState === "none") {
+        const dx = player.x - e.x, dz = player.z - e.z;
+        const dist = Math.hypot(dx, dz) || 0.01;
+        const nx = dx / dist, nz = dz / dist;
+
+        if (e.isBoss) {
+          const stEl = document.getElementById("boss-state");
+          if (e.aiState === "slamPost") {
+            e.aiTimer -= dt;
+            e.vx *= 0.8; e.vz *= 0.8;
+            if (e.aiTimer <= 0) e.aiState = "strafe";
+          } else if (e.aiState === "slamUp") {
+            if (stEl) stEl.textContent = "METEOR SLAM!";
+            e.aiTimer -= dt;
+            e.yaw = Math.atan2(dx, dz);
+            e.vx = nx * 11; e.vz = nz * 11;
+            if (e.aiTimer <= 0) {
+              e.aiState = "slamDive";
+              e.vy = -44; e.vx *= 0.2; e.vz *= 0.2;
+            }
+          } else if (e.aiState === "slamDive") {
+            if (stEl) stEl.textContent = "INCOMING SLAM!";
+          } else if (e.aiState === "guard") {
+            if (stEl) stEl.textContent = "PARRY STANCE";
+            e.yaw = Math.atan2(dx, dz);
+            e.vx *= 0.82; e.vz *= 0.82;
+            e.guardTimer -= dt;
+            if (e.guardTimer <= 0) e.aiState = "strafe";
+          } else {
+            e.yaw = Math.atan2(dx, dz);
+            // Smart Reactive Defense: Block rapid spam OR Dash out of Player Meteor Slam!
+            if (e.dodgeCd <= 0 && dist < 6.5 && (player.slamState === 1 || player.ultTimer > 0)) {
+              e.dodgeCd = 2.8;
+              const side = Math.random() < 0.5 ? 1 : -1;
+              e.vx = -nz * 25 * side - nx * 12;
+              e.vz = nx * 25 * side - nz * 12;
+              e.strafeDir = -e.strafeDir;
+              if (stEl) stEl.textContent = "PHANTOM DODGE";
+            } else if (e.dodgeCd <= 0 && dist < 4.0 && player.atkTimer > 0.14 && Math.random() < 0.45) {
+              e.dodgeCd = 3.2;
+              e.aiState = "guard";
+              e.guardTimer = 0.75;
+            } else if (e.slamCd <= 0 && dist > 4.0 && dist < 16.0) {
+              e.slamCd = 6.2;
+              e.aiState = "slamUp";
+              e.aiTimer = 0.68;
+              e.vy = 22;
+              showBanner(e.name + ": GOD METEOR SLAM!");
+              warningRings.push({ x: player.x, y: getGroundY(player.x, player.z, 10).y + 0.12, z: player.z, r: 5.0, life: 0.9, maxLife: 0.9, col: e.bossLight });
+            } else if (e.skillCd <= 0 && dist < 11.0) {
+              e.skillCd = 7.0;
+              if (stEl) stEl.textContent = "ELEMENTAL NOVA";
+              shockwaves.push({ x: e.x, y: e.y + 0.4, z: e.z, r: 0.5, maxR: 8.5, life: 0.4, maxLife: 0.4, col: e.bossLight });
+              damageCastleArea(e.x, e.y, e.z, 3.0, 2, true);
+              if (dist < 6.5 && player.dashTimer <= 0) {
+                if (player.parryTimer > 0) showBanner("NOVA PARRIED!");
+                else {
+                  player.hp = Math.max(0, player.hp - (player.guarding ? 6 : 20));
+                  flingEntity(player, -nx, -nz, 20, 11, !player.guarding);
+                }
+              }
+            } else if (e.projCd <= 0 && dist > 7.5) {
+              e.projCd = 3.2;
+              if (stEl) stEl.textContent = "BARRAGE";
+              for (let k = -1; k <= 1; k++) {
+                const a = e.yaw + k * 0.22;
+                projectiles.push({
+                  fromPlayer: false, x: e.x + Math.sin(a) * 1.2, y: e.y + 1.4, z: e.z + Math.cos(a) * 1.2,
+                  vx: Math.sin(a) * 21, vy: 0, vz: Math.cos(a) * 21,
+                  col: e.bossLight, dmg: 15, life: 2.3
+                });
+              }
+            } else if (dist > 3.5) {
+              if (stEl) stEl.textContent = "HUNTING";
+              const spd = 8.6;
+              const tx = nx * spd - nz * 4.2 * e.strafeDir;
+              const tz = nz * spd + nx * 4.2 * e.strafeDir;
+              e.vx += (tx - e.vx) * Math.min(1, dt * 6);
+              e.vz += (tz - e.vz) * Math.min(1, dt * 6);
+              e.walkCycle += dt * 11.5;
+            } else {
+              if (stEl) stEl.textContent = "GOD COMBO";
+              e.vx *= 0.85; e.vz *= 0.85;
+              e.aiTimer -= dt;
+              if (e.aiTimer <= 0 && e.atkTimer <= 0) {
+                e.comboStep = (e.comboStep % 3) + 1;
+                e.atkDur = 0.28; e.atkTimer = 0.28;
+                e.aiTimer = e.comboStep === 3 ? 0.95 : 0.32;
+                slashArcs.push({
+                  x: e.x, y: e.y + 1.25, z: e.z, yaw: e.yaw,
+                  tilt: e.comboStep === 1 ? 0.2 : -0.5, scale: e.comboStep === 3 ? 4.2 : 3.4,
+                  core: [1, 0.95, 0.95], edge: e.slashCol, life: 0.26, maxLife: 0.26
+                });
+                damageCastleArea(e.x + nx * 2.2, e.y + 0.5, e.z + nz * 2.2, 2.2, 1, false);
+                if (dist < 3.9 && Math.abs(player.y - e.y) < 2.6 && player.dashTimer <= 0) {
+                  if (player.parryTimer > 0) {
+                    showBanner("PERFECT PARRY!");
+                    e.hitFlash = 0.25; e.vx = -nx * 14; e.vz = -nz * 14;
+                    player.ult = Math.min(100, player.ult + 20);
+                  } else {
+                    player.hitFlash = 0.22;
+                    const dmg = (e.comboStep === 3 ? 22 : 12) * (player.guarding ? 0.2 : 1.0);
+                    player.hp = Math.max(0, player.hp - dmg);
+                    if (e.comboStep === 3 && !player.guarding) {
+                      flingEntity(player, nx, nz, 22, 13, true);
+                      cam.shake = 0.6;
+                    } else {
+                      player.vx = nx * 9; player.vz = nz * 9;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        } else {
+          // Elite Castle Guard AI
+          if (dist > 2.4) {
+            e.vx += (nx * 5.6 - e.vx) * Math.min(1, dt * 5);
+            e.vz += (nz * 5.6 - e.vz) * Math.min(1, dt * 5);
+            e.yaw = Math.atan2(dx, dz);
+            e.walkCycle += dt * 8.5;
+          } else {
+            e.vx *= 0.85; e.vz *= 0.85;
+            e.aiTimer -= dt;
+            if (e.aiTimer <= 0) {
+              e.aiTimer = 1.25; e.comboStep = 1; e.atkDur = 0.28; e.atkTimer = 0.28;
+              slashArcs.push({ x: e.x, y: e.y + 1.2, z: e.z, yaw: e.yaw, tilt: 0.2, scale: 2.6, core: [1,0.9,0.9], edge: e.slashCol, life: 0.22, maxLife: 0.22 });
+              if (dist < 2.9 && player.dashTimer <= 0 && player.parryTimer <= 0) {
+                player.hp = Math.max(0, player.hp - (player.guarding ? 3 : 10));
+              }
+            }
+          }
+        }
+      }
+
+      e.vy -= 32 * dt;
+      const enx = Math.max(-46.5, Math.min(46.5, e.x + e.vx * dt));
+      if (!isBlockedAt(enx, e.y, e.z)) e.x = enx; else e.vx *= -0.4;
+      const enz = Math.max(-46.5, Math.min(46.5, e.z + e.vz * dt));
+      if (!isBlockedAt(e.x, e.y, enz)) e.z = enz; else e.vz *= -0.4;
+
+      e.y += e.vy * dt;
+      const eg = getGroundY(e.x, e.z, e.y);
+      if (e.y <= eg.y) {
+        e.y = eg.y;
+        if (e.knockState === "flung") {
+          e.knockState = "down";
+          e.knockTimer = 0.42;
+          damageCastleArea(e.x, e.y, e.z, 2.2, 2, true);
+        } else if (e.isBoss && e.aiState === "slamDive") {
+          e.aiState = "slamPost";
+          e.aiTimer = 0.45;
+          executeSlamImpact(e.x, e.y, e.z, true, e.bossLight);
+        }
+        e.vy = 0;
+      }
+    }
+
+    // ---------- 12. ZERO-WARNING INPUT BINDINGS (PC + MOBILE TOUCH) ----------
+    const keys = {};
+    const joy = { x: 0, y: 0, active: false, id: null, ox: 0, oy: 0 };
+
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      if (!keys[k]) {
+        if (k === " ") triggerJump();
+        if (k === "j") triggerAttack();
+        if (k === "e") triggerSkill();
+        if (k === "shift") triggerDash();
+        if (k === "f" || k === "l") triggerUltimate();
+        if (k === "b") setGuard(true);
+      }
+      keys[k] = true;
+    });
+    window.addEventListener("keyup", (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = false;
+      if (k === "b") setGuard(false);
+    });
+
+    let dragCam = false, movedCam = false, lastMX = 0, lastMY = 0, camTouchId = null;
+    canvas.addEventListener("mousedown", (e) => {
+      if (e.button === 2) { setGuard(true); return; }
+      dragCam = true; movedCam = false; lastMX = e.clientX; lastMY = e.clientY;
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!dragCam || inMenu) return;
+      if (Math.hypot(e.clientX - lastMX, e.clientY - lastMY) > 3) movedCam = true;
+      cam.yaw -= (e.clientX - lastMX) * 0.0065;
+      cam.pitch = Math.max(0.12, Math.min(1.15, cam.pitch + (e.clientY - lastMY) * 0.005));
+      lastMX = e.clientX; lastMY = e.clientY;
+    });
+    window.addEventListener("mouseup", (e) => {
+      if (e.button === 2) setGuard(false);
+      dragCam = false;
+    });
+    canvas.addEventListener("contextmenu", (e) => { if (e.cancelable) e.preventDefault(); });
+    canvas.addEventListener("click", () => { if (!inMenu && !movedCam) triggerAttack(); });
+
+    canvas.addEventListener("touchstart", (e) => {
+      for (const t of e.changedTouches) {
+        if (camTouchId === null) { camTouchId = t.identifier; lastMX = t.clientX; lastMY = t.clientY; }
+      }
+    }, { passive: true });
+    canvas.addEventListener("touchmove", (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === camTouchId && !inMenu) {
+          cam.yaw -= (t.clientX - lastMX) * 0.008;
+          cam.pitch = Math.max(0.12, Math.min(1.15, cam.pitch + (t.clientY - lastMY) * 0.006));
+          lastMX = t.clientX; lastMY = t.clientY;
+        }
+      }
+    }, { passive: true });
+    canvas.addEventListener("touchend", (e) => {
+      for (const t of e.changedTouches) if (t.identifier === camTouchId) camTouchId = null;
+    }, { passive: true });
+
+    const joyZone = document.getElementById("joystick-zone");
+    const joyKnob = document.getElementById("joystick-knob");
+    joyZone.addEventListener("touchstart", (e) => {
+      const t = e.changedTouches[0];
+      const rect = joyZone.getBoundingClientRect();
+      joy.active = true; joy.id = t.identifier;
+      joy.ox = rect.left + rect.width * 0.5; joy.oy = rect.top + rect.height * 0.5;
+    }, { passive: true });
+    window.addEventListener("touchmove", (e) => {
+      if (!joy.active) return;
+      for (const t of e.changedTouches) {
+        if (t.identifier === joy.id) {
+          let dx = t.clientX - joy.ox, dy = t.clientY - joy.oy;
+          const maxR = 40, d = Math.hypot(dx, dy);
+          if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+          joy.x = dx / maxR; joy.y = dy / maxR;
+          joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+        }
+      }
+    }, { passive: true });
+    window.addEventListener("touchend", (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === joy.id) {
+          joy.active = false; joy.x = 0; joy.y = 0;
+          joyKnob.style.transform = "translate(-50%, -50%)";
+        }
+      }
+    }, { passive: true });
+
+    // Clean Pointer Events -> Zero touchstart preventDefault warnings!
+    document.getElementById("btn-jump").addEventListener("pointerdown", triggerJump);
+    document.getElementById("btn-atk").addEventListener("pointerdown", triggerAttack);
+    document.getElementById("btn-dash").addEventListener("pointerdown", triggerDash);
+    document.getElementById("btn-sig").addEventListener("pointerdown", triggerSkill);
+    document.getElementById("btn-ult").addEventListener("pointerdown", triggerUltimate);
+    const blkBtn = document.getElementById("btn-blk");
+    blkBtn.addEventListener("pointerdown", () => setGuard(true));
+    blkBtn.addEventListener("pointerup", () => setGuard(false));
+    blkBtn.addEventListener("pointercancel", () => setGuard(false));
+    blkBtn.addEventListener("pointerleave", () => setGuard(false));
+
+    // ---------- 13. PHYSICS & MAIN RENDER LOOP ----------
+    function stepPhysics(dt) {
+      if (Math.random() < 0.5) {
+        const braziers = [[-32,-32],[32,-32],[-32,32],[32,32]];
+        const b = braziers[Math.floor(Math.random() * 4)];
+        spawnParticle(b[0] + (Math.random() - .5) * 4, 2.7, b[1] + (Math.random() - .5) * 4, 0, 2.4 + Math.random() * 2, 0, 1.0, 0.45, 0.08, 1.9, 1.1);
+      }
+
+      if (inMenu) {
+        cam.yaw += dt * 0.25;
+        player.yaw = cam.yaw + 0.35;
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        return;
+      }
+
+      if (hitStop > 0) { hitStop -= dt; return; }
+
+      // Player Knockdown / Recovery State Machine
+      if (player.knockState === "flung") {
+        if (Math.hypot(player.vx, player.vz) > 10 && isBlockedAt(player.x + player.vx * dt * 2, player.y, player.z + player.vz * dt * 2)) {
+          damageCastleArea(player.x, player.y + 1, player.z, 2.6, 3, true);
+          cam.shake = Math.max(cam.shake, 0.6);
+        }
+        player.knockTimer -= dt;
+      } else if (player.knockState === "down") {
+        player.vx *= 0.85; player.vz *= 0.85;
+        player.knockTimer -= dt;
+        if (player.knockTimer <= 0) { player.knockState = "getup"; player.knockTimer = 1.05; }
+      } else if (player.knockState === "getup") {
+        player.vx *= 0.85; player.vz *= 0.85;
+        player.knockTimer -= dt;
+        if (player.knockTimer <= 0) player.knockState = "none";
+      }
+
+      // Movement Input
+      let ix = joy.x, iz = joy.y;
+      if (keys["w"] || keys["arrowup"]) iz -= 1;
+      if (keys["s"] || keys["arrowdown"]) iz += 1;
+      if (keys["a"] || keys["arrowleft"]) ix -= 1;
+      if (keys["d"] || keys["arrowright"]) ix += 1;
+
+      const ilen = Math.hypot(ix, iz);
+      if (canAct() && ilen > 0.05 && player.dashTimer <= 0) {
+        ix /= Math.max(1, ilen); iz /= Math.max(1, ilen);
+        const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+        const mx = ix * cy + iz * sy, mz = -ix * sy + iz * cy;
+        const spd = player.guarding ? 5.5 : 13.4;
+        player.vx += (mx * spd - player.vx) * Math.min(1, dt * 14);
+        player.vz += (mz * spd - player.vz) * Math.min(1, dt * 14);
+        const targetYaw = Math.atan2(mx, mz);
+        let diff = targetYaw - player.yaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        player.yaw += diff * Math.min(1, dt * 16);
+        player.runCycle += dt * 14.5;
+      } else if (player.dashTimer <= 0 && player.knockState === "none") {
+        player.vx *= Math.pow(0.001, dt);
+        player.vz *= Math.pow(0.001, dt);
+      }
+
+      if (player.ultTimer > 0) {
+        player.ultTimer -= dt;
+        player.vy = Math.max(-1.2, player.vy - 16 * dt);
+        const pulses = Math.floor((1.25 - player.ultTimer) / 0.36);
+        if (pulses > player.ultPulseCount) {
+          player.ultPulseCount = pulses;
+          executeSlamImpact(player.x, player.y, player.z, false, [0.88, 0.25, 1.0]);
+        }
+      } else {
+        player.vy -= 34 * dt;
+      }
+
+      const nx = Math.max(-46.5, Math.min(46.5, player.x + player.vx * dt));
+      if (!isBlockedAt(nx, player.y, player.z)) player.x = nx;
+      const nz = Math.max(-46.5, Math.min(46.5, player.z + player.vz * dt));
+      if (!isBlockedAt(player.x, player.y, nz)) player.z = nz;
+
+      player.y += player.vy * dt;
+      const g = getGroundY(player.x, player.z, player.y);
+      if (player.y <= g.y) {
+        player.y = g.y;
+        if (player.knockState === "flung") {
+          player.knockState = "down";
+          player.knockTimer = 0.45;
+          damageCastleArea(player.x, player.y, player.z, 2.2, 2, true);
+        } else if (player.slamState === 1) {
+          player.slamState = 0;
+          player.slamPostTimer = 0.35;
+          executeSlamImpact(player.x, player.y, player.z, false, WEAPON_STATS[player.weapon].col);
+        }
+        player.vy = 0;
+        player.grounded = true;
+        player.jumpsLeft = 2;
+      } else {
+        player.grounded = false;
+      }
+
+      if (g.block === 4 && player.grounded) {
+        player.hp = Math.max(0, player.hp - 22 * dt);
+        if (Math.random() < 0.5) spawnParticle(player.x, player.y + 0.3, player.z, (Math.random()-.5)*3, 4, (Math.random()-.5)*3, 1, 0.5, 0.1, 2, 0.45);
+      }
+
+      if (player.atkTimer > 0) player.atkTimer -= dt;
+      if (player.slamPostTimer > 0) player.slamPostTimer -= dt;
+      if (player.dashTimer > 0) player.dashTimer -= dt;
+      if (player.parryTimer > 0) player.parryTimer -= dt;
+      if (player.hitFlash > 0) player.hitFlash -= dt;
+      if (player.skillCd > 0) player.skillCd = Math.max(0, player.skillCd - dt);
+      if (player.comboResetTimer > 0) {
+        player.comboResetTimer -= dt;
+        if (player.comboResetTimer <= 0) player.comboStep = 0;
+      }
+      if (player.comboUiTimer > 0) {
+        player.comboUiTimer -= dt;
+        if (player.comboUiTimer <= 0) {
+          player.comboCount = 0;
+          document.getElementById("combo-box").classList.remove("show");
+        }
+      }
+
+      // Real Player Damage + Slow Passive Regen
+      if (player.hp <= 0) {
+        player.hp = 100;
+        player.x = 0; player.y = 4; player.z = 16;
+        player.knockState = "none";
+        showBanner("YOU FELL — REFORGED!");
+      } else {
+        player.hp = Math.min(100, player.hp + 1.2 * dt);
+      }
+      player.ult = Math.min(100, player.ult + 6 * dt);
+
+      document.getElementById("hp-fill").style.width = player.hp + "%";
+      document.getElementById("ult-fill").style.width = player.ult + "%";
+      document.getElementById("sig-cd-txt").textContent =
+        player.skillCd > 0 ? "SKILL: " + player.skillCd.toFixed(1) + "s" : "SKILL: READY";
+
+      let activeBoss = null;
+      for (const e of enemies) {
+        updateEnemyAI(e, dt);
+        if (e.isBoss) activeBoss = e;
+      }
+      if (activeBoss) {
+        document.getElementById("boss-hp-fill").style.width =
+          Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100) + "%";
+      }
+
+      if (enemies.length === 0) {
+        waveSpawnTimer += dt;
+        if (waveSpawnTimer > 1.4) {
+          waveSpawnTimer = 0;
+          document.getElementById("wave-txt").textContent = "DUEL " + (duelIndex + 1);
+          spawnEncounter();
+          showBanner("A NEW ELEMENTAL GOD DESCENDS!");
+        }
+      }
+
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const pr = projectiles[i];
+        pr.life -= dt;
+        pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.z += pr.vz * dt;
+        spawnParticle(pr.x, pr.y, pr.z, 0, 0.5, 0, pr.col[0], pr.col[1], pr.col[2], 2.2, 0.25);
+
+        let hit = false;
+        if (pr.fromPlayer) {
+          if (applyPlayerHit(pr.x, pr.y, pr.z, 2.3, pr.dmg, 7, 15, true)) hit = true;
+        } else if (Math.hypot(pr.x - player.x, pr.z - player.z) < 1.35 && Math.abs(pr.y - (player.y + 1)) < 1.6) {
+          hit = true;
+          if (player.parryTimer > 0) showBanner("ORB PARRIED!");
+          else {
+            player.hp = Math.max(0, player.hp - (player.guarding ? pr.dmg * 0.25 : pr.dmg));
+            player.hitFlash = 0.2;
+          }
+        }
+        if (hit || isBlockedAt(pr.x, pr.y - 0.5, pr.z) || pr.life <= 0) {
+          damageCastleArea(pr.x, pr.y, pr.z, 1.8, 2, true);
+          shockwaves.push({ x: pr.x, y: pr.y, z: pr.z, r: 0.2, maxR: 3.4, life: 0.25, maxLife: 0.25, col: pr.col });
+          projectiles.splice(i, 1);
+        }
+      }
+
+      for (let i = debris.length - 1; i >= 0; i--) {
+        const d = debris[i];
+        d.life -= dt; d.vy -= 26 * dt;
+        d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt;
+        d.rx += d.vrx * dt; d.ry += d.vry * dt;
+        const dg = getGroundY(d.x, d.z, d.y);
+        if (d.y < dg.y + 0.2) { d.y = dg.y + 0.2; d.vy = Math.abs(d.vy) * 0.42; d.vx *= 0.65; d.vz *= 0.65; }
+        if (d.life <= 0) debris.splice(i, 1);
+      }
+
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const s = shockwaves[i]; s.life -= dt;
+        s.r = s.maxR * (1 - s.life / s.maxLife);
+        if (s.life <= 0) shockwaves.splice(i, 1);
+      }
+      for (let i = warningRings.length - 1; i >= 0; i--) {
+        warningRings[i].life -= dt;
+        if (warningRings[i].life <= 0) warningRings.splice(i, 1);
+      }
+      for (let i = slashArcs.length - 1; i >= 0; i--) {
+        slashArcs[i].life -= dt;
+        if (slashArcs[i].life <= 0) slashArcs.splice(i, 1);
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]; p.life -= dt; p.vy -= 6.5 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      flash.pow *= Math.pow(0.01, dt);
+      cam.shake *= Math.pow(0.004, dt);
+    }
+
+    function renderFrame(now) {
+      if (!running) return;
+      const time = now * 0.001;
+      const dt = Math.min(0.05, lastTime ? (now - lastTime) * 0.001 : 0.016);
+      lastTime = now;
+
+      stepPhysics(dt);
+
+      if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clearColor(0.045, 0.022, 0.08, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      const sx = (Math.random() - 0.5) * cam.shake, sy = (Math.random() - 0.5) * cam.shake;
+      const dist = inMenu ? 7.2 : cam.dist;
+      const eye = [
+        player.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * dist + sx,
+        player.y + 1.85 + Math.sin(cam.pitch) * dist + sy,
+        player.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * dist
+      ];
+      const target = [player.x, player.y + 1.4, player.z];
+      const proj = matPerspective(Math.PI / 3.6, canvas.width / canvas.height, 0.2, 220);
+      const projView = matMul(proj, matLookAt(eye, target, [0, 1, 0]));
+
+      // --- 1. DRAW MASSIVE 112x38x112 CITADEL ---
+      const bossEnt = enemies.find((e) => e.isBoss);
+      gl.useProgram(terrainProg);
+      const tLocs = {
+        aPos: gl.getAttribLocation(terrainProg, "aPos"),
+        aNorm: gl.getAttribLocation(terrainProg, "aNormal"),
+        aCol: gl.getAttribLocation(terrainProg, "aColor"),
+        aEmis: gl.getAttribLocation(terrainProg, "aEmissive"),
+        aMat: gl.getAttribLocation(terrainProg, "aMat"),
+        aCrack: gl.getAttribLocation(terrainProg, "aCrack")
+      };
+      gl.uniformMatrix4fv(gl.getUniformLocation(terrainProg, "uProjView"), false, projView);
+      gl.uniform1f(gl.getUniformLocation(terrainProg, "uTime"), time);
+      gl.uniform3fv(gl.getUniformLocation(terrainProg, "uCamPos"), eye);
+      gl.uniform3f(gl.getUniformLocation(terrainProg, "uPlayerPos"), player.x, player.y, player.z);
+      gl.uniform3f(gl.getUniformLocation(terrainProg, "uBossPos"), bossEnt ? bossEnt.x : 0, bossEnt ? bossEnt.y : 0, bossEnt ? bossEnt.z : 0);
+      gl.uniform3fv(gl.getUniformLocation(terrainProg, "uBossCol"), bossEnt ? bossEnt.bossLight : [1, 0.4, 0.1]);
+      gl.uniform1f(gl.getUniformLocation(terrainProg, "uBossActive"), bossEnt ? 1.0 : 0.0);
+      gl.uniform3f(gl.getUniformLocation(terrainProg, "uFlashPos"), flash.x, flash.y, flash.z);
+      gl.uniform3fv(gl.getUniformLocation(terrainProg, "uFlashCol"), flash.col);
+      gl.uniform1f(gl.getUniformLocation(terrainProg, "uFlashPow"), flash.pow);
+
+      const tStride = 48;
+      for (let cx = 0; cx < CHUNKS_X; cx++) {
+        for (let cz = 0; cz < CHUNKS_Z; cz++) {
+          const cnt = chunkCounts[cx][cz];
+          if (cnt === 0) continue;
+          gl.bindBuffer(gl.ARRAY_BUFFER, chunkBufs[cx][cz]);
+          gl.enableVertexAttribArray(tLocs.aPos);   gl.vertexAttribPointer(tLocs.aPos, 3, gl.FLOAT, false, tStride, 0);
+          gl.enableVertexAttribArray(tLocs.aNorm);  gl.vertexAttribPointer(tLocs.aNorm, 3, gl.FLOAT, false, tStride, 12);
+          gl.enableVertexAttribArray(tLocs.aCol);   gl.vertexAttribPointer(tLocs.aCol, 3, gl.FLOAT, false, tStride, 24);
+          gl.enableVertexAttribArray(tLocs.aEmis);  gl.vertexAttribPointer(tLocs.aEmis, 1, gl.FLOAT, false, tStride, 36);
+          gl.enableVertexAttribArray(tLocs.aMat);   gl.vertexAttribPointer(tLocs.aMat, 1, gl.FLOAT, false, tStride, 40);
+          gl.enableVertexAttribArray(tLocs.aCrack); gl.vertexAttribPointer(tLocs.aCrack, 1, gl.FLOAT, false, tStride, 44);
+          gl.drawArrays(gl.TRIANGLES, 0, cnt);
+        }
+      }
+
+      // --- 2. DRAW PIXEL-ART ARTICULATED CHARACTERS, WEAPONS, DEBRIS & PROJECTILES ---
+      gl.useProgram(entityProg);
+      gl.uniformMatrix4fv(eLocs.uProjView, false, projView);
+      gl.uniform3fv(eLocs.uCamPos, eye);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, cubeGeo.buf);
+      gl.enableVertexAttribArray(eLocs.aPos);   gl.vertexAttribPointer(eLocs.aPos, 3, gl.FLOAT, false, 32, 0);
+      gl.enableVertexAttribArray(eLocs.aNormal); gl.vertexAttribPointer(eLocs.aNormal, 3, gl.FLOAT, false, 32, 12);
+      gl.enableVertexAttribArray(eLocs.aUv);    gl.vertexAttribPointer(eLocs.aUv, 2, gl.FLOAT, false, 32, 24);
+
+      drawBendingCharacter(player, time, dt, true);
+      if (!inMenu) {
+        for (const e of enemies) drawBendingCharacter(e, time, dt, false);
+        for (const d of debris) {
+          const dm = matRotY(matRotX(matTranslate(matIdentity(), d.x, d.y, d.z), d.rx), d.ry);
+          drawSolidBox(dm, d.scale, d.scale, d.scale, d.col, d.emis, [0.5, 0.2, 0.7]);
+        }
+        for (const pr of projectiles) {
+          const pm = matRotY(matTranslate(matIdentity(), pr.x, pr.y, pr.z), time * 12);
+          drawSolidBox(pm, 0.44, 0.44, 0.44, pr.col, pr.col.map(v => v * 1.4), [1, 1, 1]);
+        }
+      }
+
+      // --- 3. DRAW SHOCKWAVES, WARNING RINGS & 3D JAGGED CRESCENT SLASHES ---
+      gl.depthMask(false);
+      gl.bindBuffer(gl.ARRAY_BUFFER, ringGeo.buf);
+      gl.vertexAttribPointer(eLocs.aPos, 3, gl.FLOAT, false, 32, 0);
+      gl.vertexAttribPointer(eLocs.aNormal, 3, gl.FLOAT, false, 32, 12);
+      gl.vertexAttribPointer(eLocs.aUv, 2, gl.FLOAT, false, 32, 24);
+
+      for (const s of shockwaves) {
+        const a = s.life / s.maxLife;
+        drawSolidBox(matScale(matTranslate(matIdentity(), s.x, s.y, s.z), s.r, 0.05, s.r), 1, 1, 1, s.col, s.col, [1, 1, 1], a * 0.4);
+        const m = matScale(matTranslate(matIdentity(), s.x, s.y, s.z), s.r, 1, s.r);
+        gl.uniform1f(eLocs.uUseSolid, 1.0);
+        gl.uniformMatrix4fv(eLocs.uModel, false, m);
+        gl.uniformMatrix3fv(eLocs.uNormalMat, false, normalMat3FromMat4(m));
+        gl.uniform3fv(eLocs.uSolidCol, s.col); gl.uniform3fv(eLocs.uSolidEmis, s.col);
+        gl.uniform3fv(eLocs.uRimColor, [1, 1, 1]); gl.uniform1f(eLocs.uAlpha, a * 0.85);
+        gl.drawArrays(gl.TRIANGLES, 0, ringGeo.count);
+      }
+      for (const w of warningRings) {
+        const pulse = 0.5 + 0.5 * Math.sin(time * 22);
+        const m = matScale(matTranslate(matIdentity(), w.x, w.y, w.z), w.r, 1, w.r);
+        gl.uniform1f(eLocs.uUseSolid, 1.0);
+        gl.uniformMatrix4fv(eLocs.uModel, false, m);
+        gl.uniformMatrix3fv(eLocs.uNormalMat, false, normalMat3FromMat4(m));
+        gl.uniform3fv(eLocs.uSolidCol, [1, 0.2, 0.1]); gl.uniform3fv(eLocs.uSolidEmis, [1, 0.25, 0.05]);
+        gl.uniform3fv(eLocs.uRimColor, [1, 0.9, 0.5]); gl.uniform1f(eLocs.uAlpha, 0.4 + 0.45 * pulse);
+        gl.drawArrays(gl.TRIANGLES, 0, ringGeo.count);
+      }
+
+      if (slashArcs.length > 0) {
+        gl.useProgram(slashProg);
+        gl.bindBuffer(gl.ARRAY_BUFFER, epicSlashGeo.buf);
+        const saPos = gl.getAttribLocation(slashProg, "aPos");
+        const saUv = gl.getAttribLocation(slashProg, "aUv");
+        gl.enableVertexAttribArray(saPos); gl.vertexAttribPointer(saPos, 3, gl.FLOAT, false, 20, 0);
+        gl.enableVertexAttribArray(saUv);  gl.vertexAttribPointer(saUv, 2, gl.FLOAT, false, 20, 12);
+        gl.uniformMatrix4fv(gl.getUniformLocation(slashProg, "uProjView"), false, projView);
+
+        for (const sl of slashArcs) {
+          const a = sl.life / sl.maxLife;
+          let m = matTranslate(matIdentity(), sl.x, sl.y, sl.z);
+          m = matRotY(m, sl.yaw + (1 - a) * 1.1);
+          m = matRotZ(m, sl.tilt);
+          m = matScale(m, sl.scale, 1, sl.scale);
+          gl.uniformMatrix4fv(gl.getUniformLocation(slashProg, "uModel"), false, m);
+          gl.uniform3fv(gl.getUniformLocation(slashProg, "uCoreCol"), sl.core);
+          gl.uniform3fv(gl.getUniformLocation(slashProg, "uEdgeCol"), sl.edge);
+          gl.uniform1f(gl.getUniformLocation(slashProg, "uAlpha"), a * 0.95);
+          gl.drawArrays(gl.TRIANGLES, 0, epicSlashGeo.count);
+        }
+      }
+
+      // --- 4. DRAW 3D PARTICLES ---
+      if (particles.length > 0) {
+        const pData = new Float32Array(particles.length * 7);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i], fade = p.life / p.maxLife, off = i * 7;
+          pData[off] = p.x; pData[off + 1] = p.y; pData[off + 2] = p.z;
+          pData[off + 3] = p.r * fade; pData[off + 4] = p.g * fade; pData[off + 5] = p.b * fade;
+          pData[off + 6] = p.size * fade;
+        }
+        gl.useProgram(particleProg);
+        gl.bindBuffer(gl.ARRAY_BUFFER, particleBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, pData, gl.DYNAMIC_DRAW);
+        const paPos = gl.getAttribLocation(particleProg, "aPos");
+        const paCol = gl.getAttribLocation(particleProg, "aCol");
+        const paSize = gl.getAttribLocation(particleProg, "aSize");
+        gl.enableVertexAttribArray(paPos); gl.vertexAttribPointer(paPos, 3, gl.FLOAT, false, 28, 0);
+        gl.enableVertexAttribArray(paCol); gl.vertexAttribPointer(paCol, 3, gl.FLOAT, false, 28, 12);
+        gl.enableVertexAttribArray(paSize); gl.vertexAttribPointer(paSize, 1, gl.FLOAT, false, 28, 24);
+        gl.uniformMatrix4fv(gl.getUniformLocation(particleProg, "uProjView"), false, projView);
+        gl.drawArrays(gl.POINTS, 0, particles.length);
+      }
+      gl.depthMask(true);
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    buildRuinedCastle();
+    requestAnimationFrame(renderFrame);
+
+    return {
+      setPreviewConfig(config) {
+        player.costume = config.costume;
+        player.weapon = config.weapon;
+        player.mode = config.mode;
+      },
+      setMenuPreview(flag) {
+        inMenu = flag;
+      },
+      start(config) {
+        player.costume = config.costume;
+        player.weapon = config.weapon;
+        player.mode = config.mode;
+        player.hp = 100;
+        player.knockState = "none";
+        inMenu = false;
+        cam.yaw = 0;
+        if (enemies.length === 0) {
+          duelIndex = 0;
+          spawnEncounter();
+        }
+      }
+    };
+  }
+})();</script></html>

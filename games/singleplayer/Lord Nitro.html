@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lord Nitro</title>
+<style>
+:root{
+  --bg:#0a0e1a; --text:#f5f7ff; --accent:#ffcc00; --panel:rgba(10,14,26,0.72);
+  color-scheme: dark;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none;}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;font-family:-apple-system,system-ui,sans-serif;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:20;}
+#wrap{position:fixed;inset:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+canvas{display:block;width:100%;height:100%;}
+#hud{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;color:var(--text);font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none;font-size:15px;}
+#nitroBarWrap{position:absolute;top:calc(42px + env(safe-area-inset-top,0px));left:14px;right:14px;height:10px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden;}
+#nitroBar{height:100%;width:100%;background:linear-gradient(90deg,#00d4ff,var(--accent));transition:width .1s linear;}
+#controls{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 18px;}
+.btn{width:60px;height:60px;border-radius:50%;background:var(--panel);color:var(--text);border:2px solid rgba(255,255,255,.25);font-size:24px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+#nitroBtn{width:82px;height:82px;background:linear-gradient(135deg,#ffcc00,#ff6a00);border:none;font-weight:800;color:#1a0e00;font-size:13px;}
+.dpad{display:flex;gap:14px;}
+#overlay{position:absolute;inset:0;background:var(--panel);backdrop-filter:blur(6px);display:none;flex-direction:column;align-items:center;justify-content:center;color:var(--text);text-align:center;padding:20px;}
+#overlay h1{font-size:30px;margin:0 0 6px;letter-spacing:1px;}
+#overlay .sc{font-size:19px;margin:4px 0;}
+#restart{margin-top:18px;padding:12px 28px;border-radius:30px;border:none;background:var(--accent);color:#1a1200;font-weight:800;font-size:16px;}
+#startHint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text);font-size:18px;text-shadow:0 2px 6px rgba(0,0,0,.6);}
+</style>
+</head>
+<body>
+<div id="wrap">
+<canvas id="game"></canvas>
+<div id="hud"><span id="scoreTxt">0 m</span><span id="bestTxt">Best: 0 m</span></div>
+<div id="nitroBarWrap"><div id="nitroBar"></div></div>
+<div id="startHint">🏁 LORD NITRO — Tap to start</div>
+<div id="controls">
+<div class="dpad">
+<button class="btn" id="leftBtn">◀</button>
+<button class="btn" id="rightBtn">▶</button>
+</div>
+<button class="btn" id="nitroBtn">NITRO</button>
+</div>
+<div id="overlay">
+<h1>💥 CRASHED</h1>
+<div class="sc" id="finalScore"></div>
+<div class="sc" id="bestScore"></div>
+<button id="restart">RACE AGAIN</button>
+</div>
+</div>
+<script>
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+let W,H;
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+resize();addEventListener('resize',resize);
+
+let best=0;
+try{best=parseInt(localStorage.getItem('lordNitroBest')||'0');}catch(e){}
+document.getElementById('bestTxt').textContent='Best: '+best+' m';
+
+let state='ready';
+let playerLane=1,playerX=1,speed=0.26,baseSpeed=0.26,dist=0,nitro=1,nitroActive=false;
+let obstacles=[],pickups=[],t=0,spawnTimer=0,pickupTimer=0;
+const colors=['#e23b3b','#3b8ee2','#e2d23b','#8e3be2'];
+
+function roadHalf(depth){return 0.10+0.36*depth;}
+function laneCenter(depth,lane){return 0.5+(lane-1)*roadHalf(depth)*0.66;}
+function depthY(depth){return H*0.34+(H*0.66)*depth*depth;}
+
+function spawnObstacle(){obstacles.push({lane:Math.floor(Math.random()*3),depth:-0.1-Math.random()*0.3,color:colors[Math.floor(Math.random()*4)]});}
+function spawnPickup(){pickups.push({lane:Math.floor(Math.random()*3),depth:-0.15});}
+
+function reset(){
+  playerLane=1;playerX=1;speed=baseSpeed;dist=0;nitro=1;nitroActive=false;
+  obstacles=[];pickups=[];spawnTimer=0;pickupTimer=0;
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('startHint').style.display='none';
+  state='playing';
+}
+function gameOver(){
+  if(state!=='playing')return;
+  state='over';
+  const m=Math.floor(dist);
+  if(m>best){best=m;try{localStorage.setItem('lordNitroBest',best);}catch(e){}}
+  document.getElementById('finalScore').textContent='Distance: '+m+' m';
+  document.getElementById('bestScore').textContent='Best: '+best+' m';
+  document.getElementById('bestTxt').textContent='Best: '+best+' m';
+  document.getElementById('overlay').style.display='flex';
+}
+function setLane(d){if(state==='playing')playerLane=Math.max(0,Math.min(2,playerLane+d));}
+
+document.getElementById('leftBtn').onclick=()=>setLane(-1);
+document.getElementById('rightBtn').onclick=()=>setLane(1);
+document.getElementById('restart').onclick=reset;
+addEventListener('keydown',e=>{
+  if(e.code==='ArrowLeft'||e.code==='KeyA')setLane(-1);
+  if(e.code==='ArrowRight'||e.code==='KeyD')setLane(1);
+  if(e.code==='Space'){nitroActive=true;e.preventDefault();}
+  if(state==='ready')reset();
+});
+addEventListener('keyup',e=>{if(e.code==='Space')nitroActive=false;});
+const nb=document.getElementById('nitroBtn');
+['touchstart','mousedown'].forEach(ev=>nb.addEventListener(ev,e=>{e.preventDefault();nitroActive=true;}));
+['touchend','mouseup','mouseleave'].forEach(ev=>nb.addEventListener(ev,()=>nitroActive=false));
+
+let touchX=null;
+cv.addEventListener('touchstart',e=>{if(state==='ready'){reset();return;}touchX=e.touches[0].clientX;});
+cv.addEventListener('touchmove',e=>{
+  if(touchX===null||state!=='playing')return;
+  const dx=e.touches[0].clientX-touchX;
+  if(Math.abs(dx)>40){setLane(dx>0?1:-1);touchX=e.touches[0].clientX;}
+});
+cv.addEventListener('click',()=>{if(state==='ready')reset();});
+
+function drawCar(x,y,scale,color,flame){
+  const w=46*scale,h=78*scale;
+  ctx.save();ctx.translate(x,y);
+  if(flame){
+    ctx.fillStyle='rgba(255,140,0,.85)';
+    ctx.beginPath();
+    ctx.moveTo(-w*0.22,h*0.46);ctx.lineTo(0,h*0.46+20*scale+Math.random()*14*scale);ctx.lineTo(w*0.22,h*0.46);
+    ctx.fill();
+  }
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.moveTo(-w*0.5,h*0.46);ctx.quadraticCurveTo(-w*0.5,-h*0.3,-w*0.22,-h*0.5);
+  ctx.lineTo(w*0.22,-h*0.5);ctx.quadraticCurveTo(w*0.5,-h*0.3,w*0.5,h*0.46);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(120,200,255,.85)';
+  ctx.fillRect(-w*0.3,-h*0.3,w*0.6,h*0.22);
+  ctx.fillStyle='#fff';
+  ctx.fillRect(-w*0.42,h*0.3,w*0.14,h*0.08);
+  ctx.fillRect(w*0.28,h*0.3,w*0.14,h*0.08);
+  ctx.restore();
+}
+
+function render(dt){
+  if(state==='over')return;
+  ctx.clearRect(0,0,W,H);
+  const hy=H*0.34;
+  const sky=ctx.createLinearGradient(0,0,0,hy);
+  sky.addColorStop(0,'#1a1040');sky.addColorStop(1,'#ff6a3d');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,hy);
+  ctx.fillStyle='#2a2a38';ctx.fillRect(0,hy,W,H-hy);
+
+  for(let i=0;i<14;i++){
+    const d=((t*0.9+i/14)%1);
+    const half=roadHalf(d)*W,cx=W*0.5,y=depthY(d);
+    ctx.fillStyle='rgba(255,255,255,.75)';
+    ctx.fillRect(cx-half*0.34-3,y,6,8*d+2);
+    ctx.fillRect(cx+half*0.34-3,y,6,8*d+2);
+  }
+
+  if(state==='playing'){
+    const accel=(nitroActive&&nitro>0.02)?speed*1.9:speed;
+    t+=dt*accel*2.2;
+    dist+=accel*60*dt*(nitroActive?1.6:1);
+    speed=Math.min(baseSpeed+dist*0.0006,baseSpeed*2.4);
+    nitro=(nitroActive&&nitro>0)?Math.max(0,nitro-dt*0.45):Math.min(1,nitro+dt*0.12);
+    if(nitro<=0)nitroActive=false;
+
+    spawnTimer-=dt;if(spawnTimer<=0){spawnObstacle();spawnTimer=Math.max(0.45,0.95-dist*0.0015);}
+    pickupTimer-=dt;if(pickupTimer<=0){spawnPickup();pickupTimer=2.2+Math.random()*1.5;}
+
+    playerX+=(playerLane-playerX)*Math.min(1,dt*10);
+    const pd=0.93,px=W*laneCenter(pd,playerX),py=depthY(pd);
+
+    obstacles.forEach(o=>o.depth+=dt*accel*1.1);
+    pickups.forEach(p=>p.depth+=dt*accel*1.1);
+    obstacles=obstacles.filter(o=>o.depth<1.1);
+    pickups=pickups.filter(p=>p.depth<1.1);
+
+    for(const o of obstacles){
+      if(o.depth>0.82&&o.depth<1.0&&Math.abs(o.lane-playerX)<0.55)gameOver();
+    }
+    for(const p of pickups.slice()){
+      if(p.depth>0.82&&p.depth<1.0&&Math.abs(p.lane-playerX)<0.55){
+        nitro=Math.min(1,nitro+0.35);pickups.splice(pickups.indexOf(p),1);
+      }
+    }
+    document.getElementById('scoreTxt').textContent=Math.floor(dist)+' m';
+    document.getElementById('nitroBar').style.width=(nitro*100)+'%';
+
+    [...obstacles].sort((a,b)=>a.depth-b.depth).forEach(o=>{
+      if(o.depth<0)return;
+      drawCar(W*laneCenter(o.depth,o.lane),depthY(o.depth),0.22+o.depth*1.1,o.color,false);
+    });
+    pickups.forEach(p=>{
+      if(p.depth<0)return;
+      const x=W*laneCenter(p.depth,p.lane),y=depthY(p.depth),s=0.22+p.depth*1.1;
+      ctx.save();ctx.translate(x,y);ctx.font=(28*s)+'px sans-serif';ctx.textAlign='center';ctx.fillText('⚡',0,0);ctx.restore();
+    });
+    drawCar(px,py,1.1,'#ff3b3b',nitroActive);
+  } else {
+    drawCar(W*0.5,depthY(0.93),1.1,'#ff3b3b',false);
+  }
+}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  render(dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

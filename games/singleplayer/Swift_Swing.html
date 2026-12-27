@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web-Slinger City — HTML5 Game</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090d1a;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fff;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: crosshair;
+    }
+    #hud {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .panel {
+      background: rgba(12, 18, 36, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .stat-row {
+      display: flex;
+      gap: 20px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .stat span { color: #ff3b4e; }
+    .stat.gold span { color: #ffd166; }
+    .stat.blue span { color: #4cc9f0; }
+    .controls-hint {
+      font-size: 12px;
+      color: #b8c4e0;
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(16, 24, 48, 0.86), rgba(6, 9, 20, 0.96));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 20;
+      padding: 24px;
+    }
+    #overlay h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #ff2a4b, #ff758f 50%, #3a86ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    #overlay p {
+      max-width: 540px;
+      color: #cbd5e1;
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .key-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(180px, 1fr));
+      gap: 10px 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 16px 22px;
+      border-radius: 12px;
+      margin-bottom: 26px;
+      text-align: left;
+      font-size: 14px;
+    }
+    .key-grid b { color: #ff4d6d; }
+    button {
+      background: linear-gradient(135deg, #e63946, #d90429);
+      color: white;
+      border: none;
+      padding: 14px 36px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 999px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      box-shadow: 0 10px 25px rgba(230, 57, 70, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 30px rgba(230, 57, 70, 0.65);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="hud">
+    <div class="panel">
+      <div class="stat-row">
+        <div class="stat gold">SCORE: <span id="scoreVal">0</span></div>
+        <div class="stat blue">SPEED: <span id="speedVal">0</span> mph</div>
+        <div class="stat">COMBO: <span id="comboVal">x1</span></div>
+      </div>
+      <div class="controls-hint">
+        <b>Hold Left Click</b>: Shoot Web & Swing &bull; <b>Space</b>: Web-Zip / Jump &bull; <b>A / D</b>: Pump Swing
+      </div>
+    </div>
+    <div class="panel" style="text-align:right;">
+      <div class="stat-row">
+        <div class="stat gold">BEST: <span id="bestVal">0</span></div>
+      </div>
+      <div class="controls-hint">Don't touch the street fog!</div>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <h1>Web-Slinger City</h1>
+    <p>Swing across the midnight skyline, chain high-speed web zips, and collect golden Spider-Tokens before hitting the street fog below.</p>
+    <div class="key-grid">
+      <div><b>Hold Mouse Left</b> — Shoot Web & Swing</div>
+      <div><b>Release Mouse</b> — Launch from Arc</div>
+      <div><b>Spacebar</b> — Web-Zip Boost / Double Jump</div>
+      <div><b>A / D or ◄ / ►</b> — Air Control & Swing Pump</div>
+    </div>
+    <button id="startBtn">START SWINGING</button>
+  </div>
+
+  <canvas id="game"></canvas>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+
+      const scoreEl = document.getElementById('scoreVal');
+      const speedEl = document.getElementById('speedVal');
+      const comboEl = document.getElementById('comboVal');
+      const bestEl = document.getElementById('bestVal');
+      const overlay = document.getElementById('overlay');
+      const startBtn = document.getElementById('startBtn');
+
+      let W = canvas.width = window.innerWidth;
+      let H = canvas.height = window.innerHeight;
+      window.addEventListener('resize', () => {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      });
+
+      // Safe storage fallback for strict file:// environments
+      let bestScore = 0;
+      try {
+        bestScore = Number(localStorage.getItem('webslinger_best') || 0);
+      } catch (e) { bestScore = 0; }
+      bestEl.textContent = bestScore;
+
+      // Game State
+      let state = 'menu'; // 'menu' | 'playing' | 'gameover'
+      let score = 0;
+      let combo = 1;
+      let comboTimer = 0;
+      let cameraX = 0;
+      let cameraY = 0;
+      let shake = 0;
+
+      // Input
+      const keys = {};
+      const mouse = { x: W / 2, y: H / 2, down: false };
+
+      window.addEventListener('keydown', e => {
+        keys[e.code] = true;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (state === 'playing') triggerZipOrJump();
+          else if (state === 'gameover') startGame();
+        }
+      });
+      window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+      canvas.addEventListener('mousemove', e => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+      canvas.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        mouse.down = true;
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        if (state === 'playing') attachWeb();
+      });
+      window.addEventListener('mouseup', e => {
+        if (e.button !== 0) return;
+        mouse.down = false;
+        releaseWeb();
+      });
+
+      // Touch support
+      canvas.addEventListener('touchstart', e => {
+        e.preventDefault();
+        const t = e.touches[0];
+        mouse.down = true;
+        mouse.x = t.clientX;
+        mouse.y = t.clientY;
+        if (state === 'playing') attachWeb();
+      }, { passive: false });
+      canvas.addEventListener('touchend', e => {
+        e.preventDefault();
+        mouse.down = false;
+        releaseWeb();
+      }, { passive: false });
+
+      // World Entities
+      let buildings = [];
+      let tokens = [];
+      let drones = [];
+      let particles = [];
+      let bgStars = [];
+      let bgSkyline = [];
+
+      // Player
+      const player = {
+        x: 200,
+        y: 250,
+        vx: 420,
+        vy: -100,
+        radius: 14,
+        webActive: false,
+        anchorX: 0,
+        anchorY: 0,
+        webLength: 0,
+        zipCharges: 2,
+        maxZipCharges: 2,
+        zipRecharge: 0,
+        trail: [],
+        angle: 0
+      };
+
+      const GRAVITY = 1150;
+      const FLOOR_Y = 920;
+
+      function initBackground() {
+        bgStars = [];
+        for (let i = 0; i < 90; i++) {
+          bgStars.push({
+            x: Math.random() * 2000,
+            y: Math.random() * 600,
+            r: Math.random() * 1.8 + 0.5,
+            a: Math.random() * 0.7 + 0.3
+          });
+        }
+        bgSkyline = [];
+        let bx = -200;
+        for (let i = 0; i < 35; i++) {
+          const w = 90 + Math.random() * 130;
+          const h = 240 + Math.random() * 380;
+          bgSkyline.push({ x: bx, w, h });
+          bx += w + 12 + Math.random() * 35;
+        }
+      }
+
+      function spawnBuilding(startX) {
+        const w = 130 + Math.random() * 150;
+        const h = 280 + Math.random() * 360;
+        const topY = FLOOR_Y - h;
+        const winRows = Math.floor((h - 40) / 34);
+        const winCols = Math.floor((w - 28) / 26);
+        const windows = [];
+        for (let r = 0; r < winRows; r++) {
+          for (let c = 0; c < winCols; c++) {
+            if (Math.random() > 0.32) {
+              windows.push({
+                rx: 16 + c * 26,
+                ry: 24 + r * 34,
+                lit: Math.random() > 0.25 ? '#ffeaa7' : '#74b9ff'
+              });
+            }
+          }
+        }
+        buildings.push({ x: startX, y: topY, w, h, windows, hasSpire: Math.random() > 0.65 });
+
+        // Spawn collectible tokens in arcs above/between buildings
+        if (Math.random() > 0.25) {
+          const count = 2 + Math.floor(Math.random() * 3);
+          const arcBaseX = startX + w * 0.5;
+          const arcBaseY = topY - 110 - Math.random() * 130;
+          for (let i = 0; i < count; i++) {
+            tokens.push({
+              x: arcBaseX + i * 52,
+              y: arcBaseY - Math.sin((i / (count - 1 || 1)) * Math.PI) * 55,
+              r: 12,
+              collected: false,
+              pulse: Math.random() * Math.PI * 2
+            });
+          }
+        }
+
+        // Occasional patrol drone
+        if (startX > 1200 && Math.random() > 0.55) {
+          drones.push({
+            x: startX + w * 0.5,
+            baseY: topY - 90 - Math.random() * 120,
+            y: topY - 120,
+            r: 18,
+            phase: Math.random() * Math.PI * 2,
+            alive: true
+          });
+        }
+
+        return startX + w + 90 + Math.random() * 150;
+      }
+
+      function startGame() {
+        score = 0;
+        combo = 1;
+        comboTimer = 0;
+        buildings = [];
+        tokens = [];
+        drones = [];
+        particles = [];
+        initBackground();
+
+        let nextX = 80;
+        for (let i = 0; i < 18; i++) {
+          nextX = spawnBuilding(nextX);
+        }
+
+        player.x = 220;
+        player.y = 260;
+        player.vx = 460;
+        player.vy = -80;
+        player.webActive = false;
+        player.zipCharges = 2;
+        player.trail = [];
+
+        cameraX = player.x - W * 0.28;
+        cameraY = player.y - H * 0.45;
+
+        state = 'playing';
+        overlay.style.display = 'none';
+      }
+
+      startBtn.addEventListener('click', startGame);
+
+      function addParticles(x, y, color, count = 12, speed = 260) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = (0.3 + Math.random() * 0.7) * speed;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s,
+            life: 0.35 + Math.random() * 0.3,
+            maxLife: 0.65,
+            color,
+            size: 2.5 + Math.random() * 3.5
+          });
+        }
+      }
+
+      function attachWeb() {
+        const worldMouseX = mouse.x + cameraX;
+        const worldMouseY = mouse.y + cameraY;
+
+        // Find best anchor point on a building near aim direction or ahead-above player
+        let bestAnchor = null;
+        let bestScore = Infinity;
+
+        for (const b of buildings) {
+          // Candidate anchor points along building top edge & upper sides
+          const candidates = [
+            { x: b.x + 12, y: b.y + 8 },
+            { x: b.x + b.w * 0.5, y: b.y + 8 },
+            { x: b.x + b.w - 12, y: b.y + 8 },
+            { x: Math.max(b.x + 10, Math.min(b.x + b.w - 10, worldMouseX)), y: b.y + 10 }
+          ];
+
+          for (const pt of candidates) {
+            const dx = pt.x - player.x;
+            const dy = pt.y - player.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < 90 || dist > 620) continue;
+            if (pt.y > player.y + 40) continue; // Prefer anchors above player
+
+            const aimDist = Math.hypot(pt.x - worldMouseX, pt.y - worldMouseY);
+            const forwardBonus = dx > -40 ? -80 : 120;
+            const totalCost = aimDist * 0.85 + dist * 0.25 + forwardBonus;
+
+            if (totalCost < bestScore) {
+              bestScore = totalCost;
+              bestAnchor = pt;
+            }
+          }
+        }
+
+        // Fallback sky-hook anchor if high above skyline
+        if (!bestAnchor) {
+          const dirX = worldMouseX - player.x;
+          const dirY = Math.min(-120, worldMouseY - player.y);
+          const len = Math.hypot(dirX, dirY) || 1;
+          bestAnchor = {
+            x: player.x + (dirX / len) * 340,
+            y: Math.max(60, player.y + (dirY / len) * 340)
+          };
+        }
+
+        player.webActive = true;
+        player.anchorX = bestAnchor.x;
+        player.anchorY = bestAnchor.y;
+        player.webLength = Math.max(110, Math.min(460, Math.hypot(bestAnchor.x - player.x, bestAnchor.y - player.y) * 0.94));
+        addParticles(bestAnchor.x, bestAnchor.y, '#ffffff', 8, 160);
+      }
+
+      function releaseWeb() {
+        if (!player.webActive) return;
+        player.webActive = false;
+        // Release boost when launching upward/forward
+        if (player.vx > 200) {
+          player.vx *= 1.08;
+          player.vy -= 95;
+        }
+      }
+
+      function triggerZipOrJump() {
+        if (player.zipCharges <= 0) return;
+        player.zipCharges--;
+        player.webActive = false;
+
+        const worldMouseX = mouse.x + cameraX;
+        const worldMouseY = mouse.y + cameraY;
+        let dx = worldMouseX - player.x;
+        let dy = worldMouseY - player.y;
+        const len = Math.hypot(dx, dy);
+
+        if (len > 20) {
+          dx /= len;
+          dy /= len;
+        } else {
+          dx = 0.85;
+          dy = -0.52;
+        }
+
+        // Bias forward & upward for thrilling web-zip feel
+        const zipSpeed = 820;
+        player.vx = Math.max(player.vx * 0.75, 320) + dx * zipSpeed * 0.65;
+        player.vy = Math.min(dy * zipSpeed, -280);
+
+        shake = 6;
+        addParticles(player.x, player.y, '#4cc9f0', 16, 300);
+      }
+
+      function gameOver() {
+        state = 'gameover';
+        player.webActive = false;
+        shake = 14;
+        addParticles(player.x, player.y, '#ff2a4b', 30, 380);
+
+        const finalScore = Math.floor(score);
+        if (finalScore > bestScore) {
+          bestScore = finalScore;
+          try { localStorage.setItem('webslinger_best', String(bestScore)); } catch (e) {}
+          bestEl.textContent = bestScore;
+        }
+
+        overlay.innerHTML = `
+          <h1>Wiped Out!</h1>
+          <p>You swung across the city and scored <b style="color:#ffd166;font-size:22px;">${finalScore}</b> points (Best: ${bestScore}).</p>
+          <button id="restartBtn">SWING AGAIN</button>
+        `;
+        overlay.style.display = 'flex';
+        document.getElementById('restartBtn').addEventListener('click', startGame);
+      }
+
+      function update(dt) {
+        if (state !== 'playing') return;
+
+        // Recharge web-zip
+        if (player.zipCharges < player.maxZipCharges) {
+          player.zipRecharge += dt;
+          if (player.zipRecharge >= 1.6) {
+            player.zipCharges++;
+            player.zipRecharge = 0;
+          }
+        }
+
+        // Combo decay
+        if (combo > 1) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) combo = 1;
+        }
+
+        // Horizontal air / swing control
+        const moveInput = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+        if (player.webActive) {
+          player.vx += moveInput * 540 * dt;
+        } else {
+          player.vx += moveInput * 340 * dt;
+        }
+
+        // Apply Gravity
+        player.vy += GRAVITY * dt;
+
+        // Integrate position
+        player.x += player.vx * dt;
+        player.y += player.vy * dt;
+
+        // Pendulum Web Constraint
+        if (player.webActive) {
+          const dx = player.x - player.anchorX;
+          const dy = player.y - player.anchorY;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist > player.webLength && dist > 0.001) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            // Pull back onto swing arc
+            player.x = player.anchorX + nx * player.webLength;
+            player.y = player.anchorY + ny * player.webLength;
+
+            // Remove outward radial velocity & preserve tangential momentum
+            const radialVel = player.vx * nx + player.vy * ny;
+            if (radialVel > 0) {
+              player.vx -= radialVel * nx;
+              player.vy -= radialVel * ny;
+            }
+
+            // Slight forward swing assist so momentum feels heroic
+            player.vx += 135 * dt;
+          }
+        }
+
+        // Keep minimum forward flow & clamp ceiling
+        player.vx = Math.max(140, Math.min(1350, player.vx));
+        if (player.y < -220) {
+          player.y = -220;
+          if (player.vy < 0) player.vy *= 0.4;
+        }
+
+        // Rooftop running / bouncing (landing on top of buildings gives safe boost!)
+        for (const b of buildings) {
+          if (
+            player.x + player.radius > b.x &&
+            player.x - player.radius < b.x + b.w &&
+            player.y + player.radius >= b.y &&
+            player.y + player.radius <= b.y + 32 &&
+            player.vy > 0
+          ) {
+            player.y = b.y - player.radius;
+            player.vy = -440; // Parkour rooftop vault!
+            player.vx = Math.max(player.vx, 520);
+            player.zipCharges = player.maxZipCharges;
+            addParticles(player.x, b.y, '#ff4d6d', 10, 180);
+          }
+        }
+
+        // Distance score
+        score += (player.vx * dt) * 0.04 * combo;
+
+        // Collect Spider-Tokens
+        for (const t of tokens) {
+          if (t.collected) continue;
+          t.pulse += dt * 5;
+          if (Math.hypot(player.x - t.x, player.y - t.y) < player.radius + t.r + 8) {
+            t.collected = true;
+            combo = Math.min(10, combo + 1);
+            comboTimer = 3.5;
+            score += 100 * combo;
+            player.zipCharges = player.maxZipCharges;
+            addParticles(t.x, t.y, '#ffd166', 16, 240);
+          }
+        }
+
+        // Drones (Web-strike from above/fast destroys them for bonus; slow hit knocks you down)
+        for (const d of drones) {
+          if (!d.alive) continue;
+          d.phase += dt * 3;
+          d.y = d.baseY + Math.sin(d.phase) * 38;
+          const dist = Math.hypot(player.x - d.x, player.y - d.y);
+          if (dist < player.radius + d.r) {
+            const speed = Math.hypot(player.vx, player.vy);
+            if (speed > 430 || player.vy > 120) {
+              // Web Strike takedown!
+              d.alive = false;
+              combo = Math.min(10, combo + 2);
+              comboTimer = 4.0;
+              score += 250 * combo;
+              player.vy = -380;
+              player.vx += 120;
+              shake = 8;
+              addParticles(d.x, d.y, '#ff758f', 22, 320);
+            } else {
+              d.alive = false;
+              player.vx *= 0.55;
+              player.vy = 260;
+              player.webActive = false;
+              combo = 1;
+              shake = 10;
+              addParticles(d.x, d.y, '#ff2a4b', 18, 260);
+            }
+          }
+        }
+
+        // Street fog hazard check
+        if (player.y > FLOOR_Y - 35) {
+          gameOver();
+          return;
+        }
+
+        // Procedural skyline generation & cleanup
+        const rightmost = buildings[buildings.length - 1];
+        if (rightmost && rightmost.x < player.x + W * 1.6) {
+          spawnBuilding(rightmost.x + rightmost.w + 95 + Math.random() * 145);
+        }
+        if (buildings.length > 26 && buildings[0].x + buildings[0].w < cameraX - 400) {
+          buildings.shift();
+        }
+        tokens = tokens.filter(t => !t.collected && t.x > cameraX - 300);
+        drones = drones.filter(d => d.alive && d.x > cameraX - 300);
+
+        // Trail & Particles
+        player.trail.push({ x: player.x, y: player.y });
+        if (player.trail.length > 18) player.trail.shift();
+
+        for (const p of particles) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 400 * dt;
+          p.life -= dt;
+        }
+        particles = particles.filter(p => p.life > 0);
+
+        // Smooth camera follow
+        const targetCamX = player.x - W * 0.28;
+        const targetCamY = Math.max(-260, Math.min(FLOOR_Y - H + 40, player.y - H * 0.46));
+        cameraX += (targetCamX - cameraX) * Math.min(1, dt * 8);
+        cameraY += (targetCamY - cameraY) * Math.min(1, dt * 5);
+
+        if (shake > 0) shake = Math.max(0, shake - dt * 35);
+
+        // Update HUD
+        scoreEl.textContent = Math.floor(score);
+        speedEl.textContent = Math.round(Math.hypot(player.vx, player.vy) * 0.14);
+        comboEl.textContent = 'x' + combo;
+      }
+
+      function drawSpiderMan(x, y, vx, vy, webActive, anchorX, anchorY) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        let rot = Math.atan2(vy, vx) * 0.35;
+        if (webActive) {
+          rot = Math.atan2(y - anchorY, x - anchorX) - Math.PI / 2;
+        }
+        ctx.rotate(rot);
+
+        // Iconic Red & Blue Suit Silhouette
+        // Torso
+        ctx.fillStyle = '#e63946';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 12, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Blue side panels / legs
+        ctx.fillStyle = '#1d4ed8';
+        ctx.beginPath();
+        ctx.ellipse(-3, 7, 7, 10, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Head
+        ctx.fillStyle = '#e63946';
+        ctx.beginPath();
+        ctx.arc(4, -14, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Expressive White Spider-Eyes
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(7, -15, 4.2, 2.3, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Extended Web-Shooting Arm
+        ctx.strokeStyle = '#e63946';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(2, -4);
+        ctx.lineTo(webActive ? 14 : 12, webActive ? -18 : -6);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function render() {
+        // Sky gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+        skyGrad.addColorStop(0, '#070b19');
+        skyGrad.addColorStop(0.55, '#131c3a');
+        skyGrad.addColorStop(1, '#261838');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Full Moon
+        ctx.fillStyle = 'rgba(255, 248, 220, 0.9)';
+        ctx.beginPath();
+        ctx.arc(W * 0.78, H * 0.2, 46, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 248, 220, 0.12)';
+        ctx.beginPath();
+        ctx.arc(W * 0.78, H * 0.2, 82, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Parallax Stars
+        for (const s of bgStars) {
+          const sx = ((s.x - cameraX * 0.05) % W + W) % W;
+          ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+          ctx.fillRect(sx, s.y, s.r, s.r);
+        }
+
+        // Parallax Distant Skyline
+        ctx.fillStyle = '#0d142b';
+        for (const b of bgSkyline) {
+          const bx = ((b.x - cameraX * 0.2) % 2600 + 2600) % 2600 - 300;
+          ctx.fillRect(bx, H - b.h * 0.65, b.w, b.h);
+        }
+
+        // Camera Transform
+        ctx.save();
+        const shakeX = shake ? (Math.random() - 0.5) * shake : 0;
+        const shakeY = shake ? (Math.random() - 0.5) * shake : 0;
+        ctx.translate(-cameraX + shakeX, -cameraY + shakeY);
+
+        // Foreground Buildings
+        for (const b of buildings) {
+          if (b.x + b.w < cameraX - 100 || b.x > cameraX + W + 100) continue;
+
+          // Building body
+          const bGrad = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y);
+          bGrad.addColorStop(0, '#16213e');
+          bGrad.addColorStop(1, '#0f172a');
+          ctx.fillStyle = bGrad;
+          ctx.fillRect(b.x, b.y, b.w, b.h);
+
+          // Rooftop rim highlight (great visual cue for web anchors)
+          ctx.fillStyle = '#3b82f6';
+          ctx.fillRect(b.x, b.y, b.w, 5);
+
+          if (b.hasSpire) {
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(b.x + b.w * 0.5 - 3, b.y - 48, 6, 48);
+            ctx.fillStyle = '#ff2a4b';
+            ctx.beginPath();
+            ctx.arc(b.x + b.w * 0.5, b.y - 50, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Windows
+          for (const win of b.windows) {
+            ctx.fillStyle = win.lit;
+            ctx.globalAlpha = 0.72;
+            ctx.fillRect(b.x + win.rx, b.y + win.ry, 14, 20);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Golden Spider-Tokens
+        for (const t of tokens) {
+          if (t.collected) continue;
+          const glow = 12 + Math.sin(t.pulse) * 3;
+          ctx.fillStyle = 'rgba(255, 209, 102, 0.25)';
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, glow + 6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#e63946';
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Security Drones
+        for (const d of drones) {
+          if (!d.alive) continue;
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = '#ff2a4b';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Scanner eye
+          ctx.fillStyle = '#ff2a4b';
+          ctx.beginPath();
+          ctx.arc(d.x - 4, d.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Motion Trail
+        for (let i = 0; i < player.trail.length; i++) {
+          const pt = player.trail[i];
+          const alpha = (i / player.trail.length) * 0.35;
+          ctx.fillStyle = `rgba(230, 57, 70, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, (i / player.trail.length) * 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Active Web Line
+        if (player.webActive) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(player.x, player.y - 6);
+          ctx.lineTo(player.anchorX, player.anchorY);
+          ctx.stroke();
+
+          ctx.fillStyle = '#4cc9f0';
+          ctx.beginPath();
+          ctx.arc(player.anchorX, player.anchorY, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Spider-Man Character
+        drawSpiderMan(player.x, player.y, player.vx, player.vy, player.webActive, player.anchorX, player.anchorY);
+
+        // Particles
+        for (const p of particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Glowing Street Danger Fog at bottom
+        const fogGrad = ctx.createLinearGradient(0, FLOOR_Y - 90, 0, FLOOR_Y + 80);
+        fogGrad.addColorStop(0, 'rgba(230, 57, 70, 0)');
+        fogGrad.addColorStop(0.6, 'rgba(230, 57, 70, 0.45)');
+        fogGrad.addColorStop(1, 'rgba(230, 57, 70, 0.95)');
+        ctx.fillStyle = fogGrad;
+        ctx.fillRect(cameraX - 100, FLOOR_Y - 90, W + 200, 180);
+
+        ctx.restore();
+
+        // Bottom-left Web-Zip Charge Indicators
+        for (let i = 0; i < player.maxZipCharges; i++) {
+          ctx.fillStyle = i < player.zipCharges ? '#4cc9f0' : 'rgba(255,255,255,0.18)';
+          ctx.beginPath();
+          ctx.roundRect(20 + i * 44, H - 34, 36, 12, 6);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.fillText('WEB-ZIP CHARGES (SPACE)', 20, H - 42);
+      }
+
+      // Main Loop
+      let lastTime = performance.now();
+      initBackground();
+      for (let i = 0, x = 80; i < 14; i++) x = spawnBuilding(x);
+
+      function loop(now) {
+        const dt = Math.min(0.033, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

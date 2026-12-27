@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BrickLab 3D — Lightweight Mobile LEGO & Script Sim</title>
+  <style>
+    :root {
+      --bg-panel: rgba(18, 22, 31, 0.88);
+      --border: rgba(255, 255, 255, 0.13);
+      --accent: #f5cd2f;
+      --play: #22c55e;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 50% 35%, #eef4fb 0%, #cfdbe8 65%, #b2c3d6 100%);
+      color: var(--text);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      touch-action: none;
+    }
+    #canvas-container canvas {
+      display: block;
+      touch-action: none;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 8px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+      max-width: calc(100vw - 16px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .topbar::-webkit-scrollbar { display: none; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 8px 0 4px;
+      font-weight: 800;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+    .brand-brick {
+      width: 18px;
+      height: 13px;
+      background: #e11d48;
+      border-radius: 3px;
+      position: relative;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.28);
+    }
+    .brand-brick::before, .brand-brick::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      width: 5px;
+      height: 3px;
+      background: #e11d48;
+      border-radius: 2px 2px 0 0;
+    }
+    .brand-brick::before { left: 2px; }
+    .brand-brick::after { right: 2px; }
+
+    .divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.12s ease, transform 0.1s ease;
+    }
+    .btn:hover { background: rgba(255,255,255,0.1); }
+    .btn:active { transform: scale(0.95); }
+    .btn.active { background: var(--accent); color: #111827; }
+    .btn.active-danger { background: var(--danger); color: #fff; }
+    .btn.play-btn { background: var(--play); color: #052e16; font-weight: 700; }
+    .btn.stop-btn { background: var(--danger); color: #fff; font-weight: 700; }
+    .btn:disabled { opacity: 0.35; pointer-events: none; }
+
+    select.ui-select {
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      flex-shrink: 0;
+    }
+    select.ui-select option { background: #1e293b; color: #f8fafc; }
+
+    /* Left Palette (Desktop) */
+    .sidebar {
+      position: fixed;
+      top: 64px;
+      left: 12px;
+      bottom: 52px;
+      width: 256px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .sidebar.hidden-panel {
+      transform: translateX(-280px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .section-header {
+      padding: 10px 12px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 0 10px 8px;
+    }
+    .tab-btn {
+      padding: 6px 4px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(245, 205, 47, 0.2);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(245, 205, 47, 0.45);
+    }
+
+    .brick-grid {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 10px 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      align-content: start;
+    }
+    .brick-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+      cursor: pointer;
+    }
+    .brick-card.active {
+      background: rgba(245,205,47,0.16);
+      border-color: var(--accent);
+    }
+    .brick-card span { font-size: 11px; font-weight: 600; color: var(--text); }
+
+    .color-section {
+      border-top: 1px solid var(--border);
+      padding-bottom: 10px;
+      background: rgba(0,0,0,0.16);
+    }
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 2px 12px 4px;
+    }
+    .swatch {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      border: 2px solid rgba(255,255,255,0.18);
+      cursor: pointer;
+      position: relative;
+      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.22);
+    }
+    .swatch.active {
+      border-color: #fff;
+      transform: scale(1.1);
+      box-shadow: 0 0 0 2px var(--accent), inset 0 -3px 0 rgba(0,0,0,0.22);
+    }
+    .swatch.translucent::after {
+      content: "T";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(15,23,42,0.8);
+    }
+
+    /* BrickScript Editor Panel */
+    .script-panel {
+      position: fixed;
+      top: 64px;
+      right: 12px;
+      bottom: 52px;
+      width: 320px;
+      z-index: 16;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .script-panel.hidden-panel {
+      transform: translateX(350px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .snippet-bar {
+      display: flex;
+      gap: 5px;
+      padding: 6px 10px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .snippet-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 4px 8px;
+      border-radius: 99px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      font-family: ui-monospace, Menlo, monospace;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .chip:active { transform: scale(0.95); }
+
+    #script-editor {
+      flex: 1;
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 10px 12px;
+      background: rgba(9, 12, 18, 0.55);
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      tab-size: 2;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .script-error {
+      display: none;
+      padding: 7px 12px;
+      background: rgba(239, 68, 68, 0.2);
+      border-top: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      font-size: 11.5px;
+    }
+    .script-error.show { display: block; }
+
+    .script-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Say Toast */
+    .say-toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 25;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .say-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Bottom Status Pill (Desktop) */
+    .bottombar {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 14px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .bottombar b { color: var(--text); }
+    .kbd {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.12);
+      color: var(--text);
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 10.5px;
+    }
+
+    /* Mobile Bottom Dock */
+    .mobile-dock {
+      display: none;
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      gap: 6px;
+      padding: 6px 8px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Touch Gamepad Overlay (appears during Play mode) */
+    .touch-pad {
+      display: none;
+      position: fixed;
+      bottom: 72px;
+      left: 14px;
+      right: 14px;
+      z-index: 22;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+    .touch-pad.show { display: flex; }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      grid-template-rows: repeat(2, 48px);
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .pad-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .pad-btn.pressed {
+      background: var(--accent);
+      color: #111827;
+      transform: scale(0.94);
+    }
+    .action-pad { pointer-events: auto; }
+    .action-pad .pad-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: rgba(245, 205, 47, 0.85);
+      color: #111827;
+    }
+
+    /* Help Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(10,14,22,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #161b26;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .modal h2 { margin: 0 0 10px; font-size: 17px; color: var(--text); }
+    .modal code {
+      background: rgba(255,255,255,0.1);
+      color: var(--accent);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 99px; }
+
+    /* Mobile Responsive Layout */
+    @media (max-width: 768px) {
+      .brand span { display: none; }
+      .desktop-only { display: none !important; }
+      .bottombar { display: none; }
+      .mobile-dock { display: flex; }
+
+      .btn { height: 38px; min-width: 38px; padding: 0 9px; font-size: 13px; }
+      select.ui-select { height: 38px; font-size: 12px; }
+
+      .sidebar, .script-panel {
+        top: auto;
+        left: 10px;
+        right: 10px;
+        bottom: 66px;
+        width: auto;
+        height: 46vh;
+        max-height: 360px;
+      }
+      .sidebar.hidden-panel, .script-panel.hidden-panel {
+        transform: translateY(115%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .brick-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .color-grid {
+        grid-template-columns: repeat(10, 1fr);
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.173.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.173.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-brick"></div>
+      <span>BrickLab 3D</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="btn active" id="tool-build" title="Build (1)">🧱</button>
+    <button class="btn" id="tool-erase" title="Erase (2)">🧹</button>
+    <button class="btn" id="tool-paint" title="Paint (3)">🎨</button>
+    <button class="btn" id="tool-pick" title="Pick (4)">💉</button>
+
+    <div class="divider"></div>
+
+    <button class="btn desktop-only" id="btn-rotate" title="Rotate 90° (R)">↻ <span class="kbd">R</span></button>
+    <button class="btn" id="btn-undo" title="Undo" disabled>↩</button>
+    <button class="btn" id="btn-redo" title="Redo" disabled>↪</button>
+
+    <div class="divider"></div>
+
+    <select class="ui-select" id="select-preset" title="Presets">
+      <option value="">✨ Models</option>
+      <option value="car">🏎️ Race Car</option>
+      <option value="rocket">🚀 Rocket</option>
+      <option value="duck">🦆 Duck</option>
+      <option value="cottage">🏡 Cottage</option>
+      <option value="clear">🧽 Clear</option>
+    </select>
+
+    <select class="ui-select desktop-only" id="select-baseplate" title="Baseplate">
+      <option value="#2f7d32">🟩 Green</option>
+      <option value="#8c9298">⬜ Gray</option>
+      <option value="#1e64b4">🟦 Blue</option>
+      <option value="#d9c38c">🟨 Sand</option>
+    </select>
+
+    <div class="divider desktop-only"></div>
+
+    <button class="btn desktop-only" id="btn-toggle-script" title="Toggle BrickScript">⚡ Script</button>
+    <button class="btn play-btn desktop-only" id="btn-play" title="Run BrickScript">▶ Run</button>
+
+    <button class="btn" id="btn-save" title="Save JSON">💾</button>
+    <button class="btn" id="btn-load" title="Load JSON">📂</button>
+    <input type="file" id="file-input" accept=".json" hidden />
+    <button class="btn" id="btn-snap" title="Screenshot">📸</button>
+    <button class="btn" id="btn-sound" title="Sound">🔊</button>
+    <button class="btn" id="btn-help" title="Help">❓</button>
+  </div>
+
+  <!-- Brick & Color Palette -->
+  <aside class="sidebar" id="sidebar">
+    <div class="section-header">
+      <span>Bricks (<span id="hud-count-mobile">0</span>)</span>
+      <button class="btn" id="btn-close-palette" style="height:24px;padding:0 8px;font-size:11px;">Hide</button>
+    </div>
+
+    <div class="tabs" id="category-tabs">
+      <button class="tab-btn active" data-cat="bricks">Bricks</button>
+      <button class="tab-btn" data-cat="plates">Plates</button>
+      <button class="tab-btn" data-cat="tiles">Tiles</button>
+      <button class="tab-btn" data-cat="special">Special</button>
+    </div>
+
+    <div class="brick-grid" id="brick-grid"></div>
+
+    <div class="color-section">
+      <div class="section-header">
+        <span>Color</span>
+        <span id="color-name" style="color:#f1f5f9;text-transform:none;letter-spacing:0;">Bright Red</span>
+      </div>
+      <div class="color-grid" id="color-grid"></div>
+    </div>
+  </aside>
+
+  <!-- BrickScript Editor Panel -->
+  <aside class="script-panel hidden-panel" id="script-panel">
+    <div class="section-header">
+      <span>⚡ BrickScript</span>
+      <div style="display:flex;gap:4px;">
+        <button class="btn" id="btn-script-docs" style="height:24px;padding:0 7px;font-size:11px;">Docs</button>
+        <button class="btn" id="btn-close-script" style="height:24px;padding:0 7px;font-size:11px;">Hide</button>
+      </div>
+    </div>
+
+    <div class="snippet-bar" id="snippet-bar">
+      <button class="chip" data-ins="forward 0.25">+forward</button>
+      <button class="chip" data-ins="up 0.3 0.1">+up</button>
+      <button class="chip" data-ins="turn 3">+turn</button>
+      <button class="chip" data-ins="spin @black 360">+spin</button>
+      <button class="chip" data-ins="repeat 10 {\n  up 0.5 0.1\n}">+repeat</button>
+      <button class="chip" data-ins="on key up {\n  forward 0.22\n}">+on key</button>
+      <button class="chip" data-ins="sound launch">+sound</button>
+    </div>
+
+    <textarea id="script-editor" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+
+    <div class="script-error" id="script-error"></div>
+
+    <div class="script-footer">
+      <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+        <input type="checkbox" id="chk-follow" checked /> Follow Cam
+      </label>
+      <button class="btn play-btn" id="btn-play-panel" style="height:30px;padding:0 14px;">▶ Run</button>
+    </div>
+  </aside>
+
+  <!-- Say Toast -->
+  <div class="say-toast" id="say-toast"></div>
+
+  <!-- Mobile Bottom Dock -->
+  <div class="mobile-dock">
+    <button class="btn" id="mob-bricks">🧱 Pieces</button>
+    <button class="btn" id="mob-rotate">↻ Rot</button>
+    <button class="btn" id="mob-script">⚡ Script</button>
+    <button class="btn play-btn" id="mob-play">▶ Run</button>
+  </div>
+
+  <!-- Touch Gamepad for Play Mode -->
+  <div class="touch-pad" id="touch-pad">
+    <div class="dpad">
+      <div></div>
+      <button class="pad-btn" data-key="up">▲</button>
+      <div></div>
+      <button class="pad-btn" data-key="left">◀</button>
+      <button class="pad-btn" data-key="down">▼</button>
+      <button class="pad-btn" data-key="right">▶</button>
+    </div>
+    <div class="action-pad">
+      <button class="pad-btn" data-key="space">BOOST</button>
+    </div>
+  </div>
+
+  <!-- Desktop Bottom HUD -->
+  <div class="bottombar">
+    <span>Bricks: <b id="hud-count">0</b></span>
+    <span>•</span>
+    <span>Pos: <b id="hud-pos">-, -, -</b></span>
+    <span>•</span>
+    <span>Rot: <b id="hud-rot">0°</b></span>
+    <span>•</span>
+    <span><span class="kbd">Tap/Click</span> Place &nbsp;<span class="kbd">R</span> Rotate &nbsp;<span class="kbd">X</span> Delete &nbsp;<span class="kbd">Drag</span> Orbit</span>
+  </div>
+
+  <!-- Help & BrickScript Docs Modal -->
+  <div class="modal-backdrop" id="help-modal">
+    <div class="modal">
+      <h2>🧱 BrickLab 3D & BrickScript</h2>
+      <p><b>Building:</b> Tap/Click to place bricks. 1-finger drag (mobile) or Right-drag (desktop) orbits camera. Pinch or scroll zooms.</p>
+      <p><b>BrickScript Commands:</b></p>
+      <ul style="padding-left:18px;margin:6px 0 12px;">
+        <li><code>forward dist [sec]</code> / <code>back dist [sec]</code></li>
+        <li><code>up dist [sec]</code> / <code>down dist [sec]</code> / <code>move x y z [sec]</code></li>
+        <li><code>turn deg [sec]</code> / <code>pitch deg [sec]</code> / <code>roll deg [sec]</code></li>
+        <li><code>spin @color degPerSec</code> (e.g. <code>spin @black 540</code>)</li>
+        <li><code>pulse @color scale sec</code> / <code>color @color newColor</code></li>
+        <li><code>repeat N { ... }</code> / <code>loop { ... }</code> / <code>wait sec</code></li>
+        <li><code>set v 0.2</code> / <code>set v v + 0.05</code> / <code>if v > 1 { ... }</code></li>
+        <li><code>on start { ... }</code> / <code>on key up|down|left|right|space { ... }</code></li>
+        <li><code>sound beep|launch|click</code> / <code>say "Liftoff!"</code></li>
+      </ul>
+      <button class="btn active" id="btn-close-help" style="width:100%;">Got it!</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+    import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    // =========================================================================
+    // CONSTANTS & CATALOG
+    // =========================================================================
+    const isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
+    const GRID_SIZE = 32;
+    const MAX_HEIGHT_PLATES = 72;
+    const STUD = 1.0;
+    const PLATE_H = 0.4;
+    const STUD_RADIUS = 0.3;
+    const STUD_HEIGHT = 0.21;
+    const BRICK_GAP = 0.02;
+    const STUD_SEGS = isMobile ? 12 : 16;
+
+    const BRICK_TYPES = [
+      { id: 'b1x1', name: '1×1', cat: 'bricks', w: 1, d: 1, h: 3, shape: 'box', studs: true },
+      { id: 'b1x2', name: '1×2', cat: 'bricks', w: 2, d: 1, h: 3, shape: 'box', studs: true },
+      { id: 'b1x3', name: '1×3', cat: 'bricks', w: 3, d: 1, h: 3, shape: 'box', studs: true },
+      { id: 'b1x4', name: '1×4', cat: 'bricks', w: 4, d: 1, h: 3, shape: 'box', studs: true },
+      { id: 'b1x6', name: '1×6', cat: 'bricks', w: 6, d: 1, h: 3, shape: 'box', studs: true },
+      { id: 'b2x2', name: '2×2', cat: 'bricks', w: 2, d: 2, h: 3, shape: 'box', studs: true },
+      { id: 'b2x3', name: '2×3', cat: 'bricks', w: 3, d: 2, h: 3, shape: 'box', studs: true },
+      { id: 'b2x4', name: '2×4', cat: 'bricks', w: 4, d: 2, h: 3, shape: 'box', studs: true },
+
+      { id: 'p1x1', name: '1×1 Plt', cat: 'plates', w: 1, d: 1, h: 1, shape: 'box', studs: true },
+      { id: 'p1x2', name: '1×2 Plt', cat: 'plates', w: 2, d: 1, h: 1, shape: 'box', studs: true },
+      { id: 'p1x4', name: '1×4 Plt', cat: 'plates', w: 4, d: 1, h: 1, shape: 'box', studs: true },
+      { id: 'p2x2', name: '2×2 Plt', cat: 'plates', w: 2, d: 2, h: 1, shape: 'box', studs: true },
+      { id: 'p2x4', name: '2×4 Plt', cat: 'plates', w: 4, d: 2, h: 1, shape: 'box', studs: true },
+      { id: 'p4x4', name: '4×4 Plt', cat: 'plates', w: 4, d: 4, h: 1, shape: 'box', studs: true },
+
+      { id: 't1x1', name: '1×1 Tile', cat: 'tiles', w: 1, d: 1, h: 1, shape: 'box', studs: false },
+      { id: 't1x2', name: '1×2 Tile', cat: 'tiles', w: 2, d: 1, h: 1, shape: 'box', studs: false },
+      { id: 't1x4', name: '1×4 Tile', cat: 'tiles', w: 4, d: 1, h: 1, shape: 'box', studs: false },
+      { id: 't2x2', name: '2×2 Tile', cat: 'tiles', w: 2, d: 2, h: 1, shape: 'box', studs: false },
+
+      { id: 's1x2', name: '1×2 Slope', cat: 'special', w: 1, d: 2, h: 3, shape: 'slope', studs: true },
+      { id: 's2x2', name: '2×2 Slope', cat: 'special', w: 2, d: 2, h: 3, shape: 'slope', studs: true },
+      { id: 'r1x1b', name: '1×1 Round', cat: 'special', w: 1, d: 1, h: 3, shape: 'round', studs: true },
+      { id: 'r1x1p', name: '1×1 Stud', cat: 'special', w: 1, d: 1, h: 1, shape: 'round', studs: true }
+    ];
+
+    const COLORS = [
+      { id: 'red',     name: 'Bright Red',    hex: '#C91A09', trans: false },
+      { id: 'orange',  name: 'Orange',        hex: '#FE8A18', trans: false },
+      { id: 'yellow',  name: 'Yellow',        hex: '#F2CD37', trans: false },
+      { id: 'lime',    name: 'Lime',          hex: '#BBE90B', trans: false },
+      { id: 'green',   name: 'Green',         hex: '#237841', trans: false },
+      { id: 'teal',    name: 'Turquoise',     hex: '#008F9B', trans: false },
+      { id: 'blue',    name: 'Blue',          hex: '#0055BF', trans: false },
+      { id: 'azure',   name: 'Azure',         hex: '#36AEBF', trans: false },
+      { id: 'purple',  name: 'Purple',        hex: '#4B369D', trans: false },
+      { id: 'pink',    name: 'Pink',          hex: '#E4ADC8', trans: false },
+      { id: 'white',   name: 'White',         hex: '#F4F4F4', trans: false },
+      { id: 'lgray',   name: 'Light Gray',    hex: '#A0A5A9', trans: false },
+      { id: 'dgray',   name: 'Dark Gray',     hex: '#5D6164', trans: false },
+      { id: 'black',   name: 'Black',         hex: '#1E242B', trans: false },
+      { id: 'brown',   name: 'Brown',         hex: '#6B3418', trans: false },
+      { id: 'tan',     name: 'Tan',           hex: '#E4CD9E', trans: false },
+      { id: 'tclear',  name: 'Trans-Clear',   hex: '#EBF5FF', trans: true },
+      { id: 'tblue',   name: 'Trans-Blue',    hex: '#52C4FF', trans: true },
+      { id: 'tred',    name: 'Trans-Red',     hex: '#E02414', trans: true },
+      { id: 'tyellow', name: 'Trans-Yellow',  hex: '#FFD426', trans: true }
+    ];
+
+    const BRICK_MAP = Object.fromEntries(BRICK_TYPES.map(b => [b.id, b]));
+    const COLOR_MAP = Object.fromEntries(COLORS.map(c => [c.id, c]));
+
+    // =========================================================================
+    // LIGHTWEIGHT WEB AUDIO SYNTH
+    // =========================================================================
+    class SoundFX {
+      constructor() { this.enabled = true; this.ctx = null; }
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      play(type = 'place') {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        if (type === 'place' || type === 'click') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, t);
+          osc.frequency.exponentialRampToValueAtTime(160, t + 0.045);
+          g.gain.setValueAtTime(0.2, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.06);
+        } else if (type === 'erase') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(270, t);
+          osc.frequency.exponentialRampToValueAtTime(90, t + 0.06);
+          g.gain.setValueAtTime(0.16, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.07);
+        } else if (type === 'rotate' || type === 'beep') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(type === 'beep' ? 880 : 760, t);
+          osc.frequency.exponentialRampToValueAtTime(type === 'beep' ? 880 : 940, t + 0.05);
+          g.gain.setValueAtTime(0.09, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.09);
+        } else if (type === 'launch') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(90, t);
+          osc.frequency.exponentialRampToValueAtTime(320, t + 0.45);
+          g.gain.setValueAtTime(0.14, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.52);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, t);
+          g.gain.setValueAtTime(0.07, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.09);
+        }
+      }
+    }
+    const sfx = new SoundFX();
+
+    // =========================================================================
+    // THREE.JS LIGHTWEIGHT RENDERER & STUDIO SCENE
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.6;
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 350);
+    camera.position.set(17, 15, 20);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.09;
+    controls.maxPolarAngle = Math.PI / 2 - 0.03;
+    controls.minDistance = 6;
+    controls.maxDistance = 85;
+    controls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+    controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+    controls.target.set(0, 1.5, 0);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c7d9, 0.55));
+
+    const dirLight = new THREE.DirectionalLight(0xfffcf2, 1.85);
+    dirLight.position.set(18, 30, 20);
+    dirLight.castShadow = true;
+    const shadowSize = isMobile ? 1024 : 2048;
+    dirLight.shadow.mapSize.set(shadowSize, shadowSize);
+    dirLight.shadow.camera.near = 4;
+    dirLight.shadow.camera.far = 85;
+    const dCam = 24;
+    dirLight.shadow.camera.left = -dCam;
+    dirLight.shadow.camera.right = dCam;
+    dirLight.shadow.camera.top = dCam;
+    dirLight.shadow.camera.bottom = -dCam;
+    dirLight.shadow.bias = -0.0006;
+    scene.add(dirLight);
+
+    // =========================================================================
+    // CACHED GEOMETRY & LIGHTWEIGHT STANDARD MATERIALS
+    // =========================================================================
+    const geometryCache = new Map();
+    const materialCache = new Map();
+
+    function normalizePart(geom) {
+      const g = geom.index ? geom.toNonIndexed() : geom.clone();
+      if (g.hasAttribute('uv')) g.deleteAttribute('uv');
+      return g;
+    }
+
+    function getBrickGeometry(typeId) {
+      if (geometryCache.has(typeId)) return geometryCache.get(typeId);
+      const def = BRICK_MAP[typeId];
+      const width = def.w * STUD - BRICK_GAP;
+      const depth = def.d * STUD - BRICK_GAP;
+      const height = def.h * PLATE_H;
+      const parts = [];
+
+      if (def.shape === 'box') {
+        const body = new RoundedBoxGeometry(width, height, depth, 1, 0.025);
+        parts.push(normalizePart(body));
+        if (def.studs) {
+          for (let ix = 0; ix < def.w; ix++) {
+            for (let iz = 0; iz < def.d; iz++) {
+              const stud = new THREE.CylinderGeometry(STUD_RADIUS, STUD_RADIUS, STUD_HEIGHT, STUD_SEGS);
+              stud.translate(
+                (ix - def.w / 2 + 0.5) * STUD,
+                height / 2 + STUD_HEIGHT / 2 - 0.01,
+                (iz - def.d / 2 + 0.5) * STUD
+              );
+              parts.push(normalizePart(stud));
+            }
+          }
+        }
+      } else if (def.shape === 'round') {
+        const cyl = new THREE.CylinderGeometry(STUD / 2 - 0.02, STUD / 2 - 0.02, height, isMobile ? 16 : 22);
+        parts.push(normalizePart(cyl));
+        const stud = new THREE.CylinderGeometry(STUD_RADIUS, STUD_RADIUS, STUD_HEIGHT, STUD_SEGS);
+        stud.translate(0, height / 2 + STUD_HEIGHT / 2 - 0.01, 0);
+        parts.push(normalizePart(stud));
+      } else if (def.shape === 'slope') {
+        const D = depth, H = height, toeH = 0.2, flatTop = STUD - BRICK_GAP * 0.5;
+        const shape = new THREE.Shape();
+        shape.moveTo(-D / 2, -H / 2);
+        shape.lineTo(D / 2, -H / 2);
+        shape.lineTo(D / 2, -H / 2 + toeH);
+        shape.lineTo(-D / 2 + flatTop, H / 2);
+        shape.lineTo(-D / 2, H / 2);
+        shape.closePath();
+
+        const extrude = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false, steps: 1 });
+        extrude.translate(0, 0, -width / 2);
+        extrude.rotateY(-Math.PI / 2);
+        parts.push(normalizePart(extrude));
+
+        for (let ix = 0; ix < def.w; ix++) {
+          const stud = new THREE.CylinderGeometry(STUD_RADIUS, STUD_RADIUS, STUD_HEIGHT, STUD_SEGS);
+          stud.translate(
+            (ix - def.w / 2 + 0.5) * STUD,
+            H / 2 + STUD_HEIGHT / 2 - 0.01,
+            (-def.d / 2 + 0.5) * STUD
+          );
+          parts.push(normalizePart(stud));
+        }
+      }
+
+      const merged = BufferGeometryUtils.mergeGeometries(parts, false);
+      merged.computeBoundingSphere();
+      geometryCache.set(typeId, merged);
+      return merged;
+    }
+
+    function getBrickMaterial(colorId) {
+      if (materialCache.has(colorId)) return materialCache.get(colorId);
+      const col = COLOR_MAP[colorId] || COLORS[0];
+      const mat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(col.hex),
+        roughness: col.trans ? 0.1 : 0.24,
+        metalness: 0.04,
+        envMapIntensity: col.trans ? 1.1 : 0.75,
+        transparent: col.trans,
+        opacity: col.trans ? 0.7 : 1.0
+      });
+      materialCache.set(colorId, mat);
+      return mat;
+    }
+
+    // =========================================================================
+    // BASEPLATE & DRIVING STUDIO FLOOR
+    // =========================================================================
+    const baseplateMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#2f7d32'),
+      roughness: 0.34,
+      metalness: 0.03
+    });
+
+    const baseSlab = new THREE.Mesh(
+      new THREE.BoxGeometry(GRID_SIZE * STUD, 0.36, GRID_SIZE * STUD),
+      baseplateMat
+    );
+    baseSlab.position.y = -0.18;
+    baseSlab.receiveShadow = true;
+    baseSlab.userData.isBaseplate = true;
+    scene.add(baseSlab);
+
+    const studGeom = new THREE.CylinderGeometry(STUD_RADIUS, STUD_RADIUS, STUD_HEIGHT, STUD_SEGS);
+    const studInstances = new THREE.InstancedMesh(studGeom, baseplateMat, GRID_SIZE * GRID_SIZE);
+    studInstances.receiveShadow = true;
+    studInstances.userData.isBaseplate = true;
+
+    const dummy = new THREE.Object3D();
+    let idx = 0;
+    for (let x = 0; x < GRID_SIZE; x++) {
+      for (let z = 0; z < GRID_SIZE; z++) {
+        dummy.position.set(
+          (x - GRID_SIZE / 2 + 0.5) * STUD,
+          STUD_HEIGHT / 2 - 0.01,
+          (z - GRID_SIZE / 2 + 0.5) * STUD
+        );
+        dummy.updateMatrix();
+        studInstances.setMatrixAt(idx++, dummy.matrix);
+      }
+    }
+    studInstances.instanceMatrix.needsUpdate = true;
+    scene.add(studInstances);
+
+    // Extended studio grid for driving cars beyond the baseplate
+    const studioGrid = new THREE.GridHelper(180, 45, 0x94a3b8, 0xcbd5e1);
+    studioGrid.position.y = -0.37;
+    studioGrid.material.transparent = true;
+    studioGrid.material.opacity = 0.3;
+    scene.add(studioGrid);
+
+    // =========================================================================
+    // BUILD STATE & GRID ENGINE
+    // =========================================================================
+    let currentTool = 'build';
+    let currentCategory = 'bricks';
+    let selectedType = 'b2x4';
+    let selectedColor = 'red';
+    let currentRot = 0;
+
+    const bricks = new Map();
+    const brickMeshes = [];
+    let nextBrickId = 1;
+    const undoStack = [];
+    const redoStack = [];
+
+    function getEffectiveDims(typeId, rot) {
+      const def = BRICK_MAP[typeId];
+      const odd = rot % 2 === 1;
+      return { effW: odd ? def.d : def.w, effD: odd ? def.w : def.d, hPlates: def.h };
+    }
+
+    function gridToWorld(gx, gy, gz, effW, effD, hPlates) {
+      return new THREE.Vector3(
+        (gx + effW / 2 - GRID_SIZE / 2) * STUD,
+        (gy + hPlates / 2) * PLATE_H,
+        (gz + effD / 2 - GRID_SIZE / 2) * STUD
+      );
+    }
+
+    function isValidPlacement(typeId, gx, gy, gz, rot) {
+      const { effW, effD, hPlates } = getEffectiveDims(typeId, rot);
+      if (gx < 0 || gz < 0 || gy < 0) return false;
+      if (gx + effW > GRID_SIZE || gz + effD > GRID_SIZE) return false;
+      if (gy + hPlates > MAX_HEIGHT_PLATES) return false;
+      for (const b of bricks.values()) {
+        if (
+          gx < b.gx + b.effW && gx + effW > b.gx &&
+          gy < b.gy + b.hPlates && gy + hPlates > b.gy &&
+          gz < b.gz + b.effD && gz + effD > b.gz
+        ) return false;
+      }
+      return true;
+    }
+
+    function spawnBrickMesh(record) {
+      const mesh = new THREE.Mesh(getBrickGeometry(record.typeId), getBrickMaterial(record.colorId));
+      mesh.position.copy(gridToWorld(record.gx, record.gy, record.gz, record.effW, record.effD, record.hPlates));
+      mesh.rotation.y = record.rot * (Math.PI / 2);
+      mesh.castShadow = !COLOR_MAP[record.colorId].trans;
+      mesh.receiveShadow = true;
+      mesh.userData.brickId = record.id;
+      scene.add(mesh);
+      brickMeshes.push(mesh);
+      record.mesh = mesh;
+      return mesh;
+    }
+
+    function addBrick(typeId, colorId, gx, gy, gz, rot, recordUndo = true) {
+      if (!isValidPlacement(typeId, gx, gy, gz, rot)) return null;
+      const { effW, effD, hPlates } = getEffectiveDims(typeId, rot);
+      const record = { id: nextBrickId++, typeId, colorId, gx, gy, gz, rot, effW, effD, hPlates, mesh: null };
+      bricks.set(record.id, record);
+      spawnBrickMesh(record);
+      if (recordUndo) pushUndo({ kind: 'add', snapshot: serializeBrick(record) });
+      updateHUD();
+      return record;
+    }
+
+    function removeBrick(id, recordUndo = true) {
+      const record = bricks.get(id);
+      if (!record) return false;
+      scene.remove(record.mesh);
+      const mIdx = brickMeshes.indexOf(record.mesh);
+      if (mIdx !== -1) brickMeshes.splice(mIdx, 1);
+      bricks.delete(id);
+      if (recordUndo) pushUndo({ kind: 'remove', snapshot: serializeBrick(record) });
+      updateHUD();
+      return true;
+    }
+
+    function paintBrick(id, newColorId, recordUndo = true) {
+      const record = bricks.get(id);
+      if (!record || record.colorId === newColorId) return false;
+      const oldColorId = record.colorId;
+      record.colorId = newColorId;
+      record.mesh.material = getBrickMaterial(newColorId);
+      record.mesh.castShadow = !COLOR_MAP[newColorId].trans;
+      if (recordUndo) pushUndo({ kind: 'paint', id, oldColorId, newColorId });
+      return true;
+    }
+
+    function serializeBrick(b) {
+      return { id: b.id, typeId: b.typeId, colorId: b.colorId, gx: b.gx, gy: b.gy, gz: b.gz, rot: b.rot };
+    }
+
+    function pushUndo(action) {
+      undoStack.push(action);
+      if (undoStack.length > 100) undoStack.shift();
+      redoStack.length = 0;
+      syncUndoButtons();
+    }
+
+    function syncUndoButtons() {
+      document.getElementById('btn-undo').disabled = undoStack.length === 0;
+      document.getElementById('btn-redo').disabled = redoStack.length === 0;
+    }
+
+    function restoreExactBrick(s) {
+      const { effW, effD, hPlates } = getEffectiveDims(s.typeId, s.rot);
+      const record = { ...s, effW, effD, hPlates, mesh: null };
+      bricks.set(record.id, record);
+      spawnBrickMesh(record);
+      if (s.id >= nextBrickId) nextBrickId = s.id + 1;
+    }
+
+    function applyUndo() {
+      if (isPlaying) stopScript();
+      const act = undoStack.pop();
+      if (!act) return;
+      if (act.kind === 'add') removeBrick(act.snapshot.id, false);
+      else if (act.kind === 'remove') restoreExactBrick(act.snapshot);
+      else if (act.kind === 'paint') paintBrick(act.id, act.oldColorId, false);
+      else if (act.kind === 'replaceAll') {
+        clearAllBricks(false);
+        for (const s of act.before) restoreExactBrick(s);
+      }
+      redoStack.push(act);
+      syncUndoButtons();
+      updateHUD();
+      sfx.play('rotate');
+    }
+
+    function applyRedo() {
+      if (isPlaying) stopScript();
+      const act = redoStack.pop();
+      if (!act) return;
+      if (act.kind === 'add') restoreExactBrick(act.snapshot);
+      else if (act.kind === 'remove') removeBrick(act.snapshot.id, false);
+      else if (act.kind === 'paint') paintBrick(act.id, act.newColorId, false);
+      else if (act.kind === 'replaceAll') {
+        clearAllBricks(false);
+        for (const s of act.after) restoreExactBrick(s);
+      }
+      undoStack.push(act);
+      syncUndoButtons();
+      updateHUD();
+      sfx.play('place');
+    }
+
+    function clearAllBricks(recordUndo = true) {
+      const before = Array.from(bricks.values()).map(serializeBrick);
+      for (const b of bricks.values()) scene.remove(b.mesh);
+      bricks.clear();
+      brickMeshes.length = 0;
+      if (recordUndo && before.length > 0) pushUndo({ kind: 'replaceAll', before, after: [] });
+      updateHUD();
+    }
+
+    // =========================================================================
+    // GHOST PREVIEW & HOVER HIGHLIGHT
+    // =========================================================================
+    const ghostMatValid = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.56, depthWrite: false });
+    const ghostMatInvalid = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.45, depthWrite: false });
+
+    const ghostMesh = new THREE.Mesh(getBrickGeometry(selectedType), ghostMatValid);
+    ghostMesh.visible = false;
+    ghostMesh.renderOrder = 2;
+    scene.add(ghostMesh);
+
+    const ghostEdgesMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65 });
+    const ghostEdges = new THREE.LineSegments(new THREE.EdgesGeometry(getBrickGeometry(selectedType), 28), ghostEdgesMat);
+    ghostMesh.add(ghostEdges);
+
+    const highlightBox = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
+      new THREE.LineBasicMaterial({ color: 0xef4444 })
+    );
+    highlightBox.visible = false;
+    highlightBox.renderOrder = 3;
+    scene.add(highlightBox);
+
+    function refreshGhostGeometry() {
+      const g = getBrickGeometry(selectedType);
+      ghostMesh.geometry = g;
+      ghostEdges.geometry.dispose();
+      ghostEdges.geometry = new THREE.EdgesGeometry(g, 28);
+      ghostMatValid.color.set(COLOR_MAP[selectedColor].hex);
+    }
+    refreshGhostGeometry();
+
+    // =========================================================================
+    // RAYCASTING & POINTER INTERACTION
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2(-99, -99);
+    let hoverPlacement = null;
+    let hoveredBrickId = null;
+
+    function updateHover() {
+      if (isPlaying || pointer.x < -1 || pointer.x > 1 || pointer.y < -1 || pointer.y > 1) {
+        ghostMesh.visible = false;
+        highlightBox.visible = false;
+        hoverPlacement = null;
+        hoveredBrickId = null;
+        return;
+      }
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects([...brickMeshes, baseSlab, studInstances], false);
+      if (hits.length === 0) {
+        ghostMesh.visible = false;
+        highlightBox.visible = false;
+        hoverPlacement = null;
+        hoveredBrickId = null;
+        document.getElementById('hud-pos').textContent = '-, -, -';
+        return;
+      }
+
+      const hit = hits[0];
+      const hitBrickId = hit.object.userData.brickId || null;
+      hoveredBrickId = hitBrickId;
+
+      if (currentTool !== 'build') {
+        ghostMesh.visible = false;
+        if (hitBrickId && bricks.has(hitBrickId)) {
+          const b = bricks.get(hitBrickId);
+          highlightBox.visible = true;
+          highlightBox.scale.set(b.effW * STUD + 0.06, b.hPlates * PLATE_H + 0.06, b.effD * STUD + 0.06);
+          highlightBox.position.copy(gridToWorld(b.gx, b.gy, b.gz, b.effW, b.effD, b.hPlates));
+          highlightBox.material.color.set(currentTool === 'erase' ? 0xef4444 : currentTool === 'paint' ? 0x38bdf8 : 0xfacc15);
+          document.getElementById('hud-pos').textContent = `${b.gx}, ${b.gy}, ${b.gz}`;
+        } else {
+          highlightBox.visible = false;
+        }
+        return;
+      }
+
+      highlightBox.visible = false;
+      const { effW, effD, hPlates } = getEffectiveDims(selectedType, currentRot);
+      const p = hit.point;
+      let gx, gy, gz;
+
+      if (hit.object.userData.isBaseplate) {
+        gy = 0;
+        gx = Math.round(p.x / STUD + GRID_SIZE / 2 - effW / 2);
+        gz = Math.round(p.z / STUD + GRID_SIZE / 2 - effD / 2);
+      } else {
+        const b = bricks.get(hitBrickId);
+        const brickTop = (b.gy + b.hPlates) * PLATE_H;
+        const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+
+        if (p.y >= brickTop - 0.03 || n.y > 0.6) {
+          gy = b.gy + b.hPlates;
+          gx = Math.round(p.x / STUD + GRID_SIZE / 2 - effW / 2);
+          gz = Math.round(p.z / STUD + GRID_SIZE / 2 - effD / 2);
+        } else if (n.y < -0.6) {
+          gy = b.gy - hPlates;
+          gx = Math.round(p.x / STUD + GRID_SIZE / 2 - effW / 2);
+          gz = Math.round(p.z / STUD + GRID_SIZE / 2 - effD / 2);
+        } else {
+          const fx = p.x / STUD + GRID_SIZE / 2;
+          const fz = p.z / STUD + GRID_SIZE / 2;
+          if (Math.abs(n.x) >= Math.abs(n.z)) {
+            gx = n.x > 0 ? b.gx + b.effW : b.gx - effW;
+            gz = Math.round(fz - effD / 2);
+          } else {
+            gz = n.z > 0 ? b.gz + b.effD : b.gz - effD;
+            gx = Math.round(fx - effW / 2);
+          }
+          const rawPlateY = Math.max(0, Math.floor(p.y / PLATE_H));
+          gy = Math.abs(p.y - b.gy * PLATE_H) < 0.25 ? b.gy : rawPlateY;
+        }
+      }
+
+      gx = Math.max(0, Math.min(GRID_SIZE - effW, gx));
+      gz = Math.max(0, Math.min(GRID_SIZE - effD, gz));
+      gy = Math.max(0, gy);
+
+      const valid = isValidPlacement(selectedType, gx, gy, gz, currentRot);
+      hoverPlacement = { gx, gy, gz, valid };
+
+      ghostMesh.visible = true;
+      ghostMesh.material = valid ? ghostMatValid : ghostMatInvalid;
+      if (valid) ghostMatValid.color.set(COLOR_MAP[selectedColor].hex);
+      ghostEdgesMat.color.set(valid ? 0xffffff : 0xff6b6b);
+      ghostMesh.position.copy(gridToWorld(gx, gy, gz, effW, effD, hPlates));
+      ghostMesh.rotation.y = currentRot * (Math.PI / 2);
+      document.getElementById('hud-pos').textContent = `${gx}, ${gy}, ${gz}`;
+    }
+
+    let downPos = null;
+    let lastMoveTime = 0;
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (isPlaying) return;
+      const now = performance.now();
+      if (now - lastMoveTime < 16) return; // Cap hover raycasts at ~60Hz
+      lastMoveTime = now;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      updateHover();
+    });
+
+    renderer.domElement.addEventListener('pointerleave', () => {
+      pointer.set(-99, -99);
+      updateHover();
+    });
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (e.button === 0 && !isPlaying) downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (isPlaying || e.button !== 0 || !downPos) return;
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      downPos = null;
+      if (dist > (isMobile ? 11 : 6)) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      updateHover();
+
+      if (currentTool === 'build') {
+        if (hoverPlacement && hoverPlacement.valid) {
+          addBrick(selectedType, selectedColor, hoverPlacement.gx, hoverPlacement.gy, hoverPlacement.gz, currentRot, true);
+          sfx.play('place');
+          updateHover();
+        } else if (hoverPlacement) sfx.play('error');
+      } else if (currentTool === 'erase') {
+        if (hoveredBrickId && removeBrick(hoveredBrickId, true)) { sfx.play('erase'); updateHover(); }
+      } else if (currentTool === 'paint') {
+        if (hoveredBrickId && paintBrick(hoveredBrickId, selectedColor, true)) sfx.play('place');
+      } else if (currentTool === 'pick') {
+        if (hoveredBrickId && bricks.has(hoveredBrickId)) {
+          const b = bricks.get(hoveredBrickId);
+          selectBrickType(b.typeId);
+          selectColor(b.colorId);
+          currentRot = b.rot;
+          document.getElementById('hud-rot').textContent = `${currentRot * 90}°`;
+          setTool('build');
+          sfx.play('rotate');
+        }
+      }
+    });
+
+    // =========================================================================
+    // BRICKSCRIPT INTERPRETER (Lightweight Tokenizer, Parser & Async Runner)
+    // =========================================================================
+    let isPlaying = false;
+    let activeRunId = 0;
+    let runtimeRoot = null;
+    let originalStates = [];
+    let activeSpins = [];      // { target, degPerSec }
+    let activeKeyHandlers = new Map(); // keyName -> { stmts, hasWait, busy }
+    const heldKeys = new Set();
+    const frameWaiters = [];
+    let sayTimeout = null;
+
+    class StopSignal {}
+
+    function showSay(msg) {
+      const el = document.getElementById('say-toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(sayTimeout);
+      sayTimeout = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function tokenizeScript(src) {
+      const tokens = [];
+      let line = 1, i = 0;
+      while (i < src.length) {
+        const ch = src[i];
+        if (ch === '\n') { tokens.push({ t: 'NL', v: '\n', line }); line++; i++; continue; }
+        if (ch === ';') { tokens.push({ t: 'NL', v: ';', line }); i++; continue; }
+        if (/\s/.test(ch)) { i++; continue; }
+        if (ch === '#' || (ch === '/' && src[i + 1] === '/')) {
+          while (i < src.length && src[i] !== '\n') i++;
+          continue;
+        }
+        if (ch === '{' || ch === '}') { tokens.push({ t: ch, v: ch, line }); i++; continue; }
+        if (ch === '"') {
+          let str = ''; i++;
+          while (i < src.length && src[i] !== '"') {
+            if (src[i] === '\n') line++;
+            str += src[i++];
+          }
+          if (i >= src.length) throw new Error(`Line ${line}: Unclosed string`);
+          i++;
+          tokens.push({ t: 'STR', v: str, line });
+          continue;
+        }
+        const two = src.slice(i, i + 2);
+        if (['==', '!=', '>=', '<='].includes(two)) {
+          tokens.push({ t: 'OP', v: two, line }); i += 2; continue;
+        }
+        if ('+-*/><'.includes(ch)) {
+          tokens.push({ t: 'OP', v: ch, line }); i++; continue;
+        }
+        if (/[0-9.]/.test(ch)) {
+          let num = '';
+          while (i < src.length && /[0-9.]/.test(src[i])) num += src[i++];
+          if (isNaN(Number(num))) throw new Error(`Line ${line}: Invalid number "${num}"`);
+          tokens.push({ t: 'NUM', v: Number(num), line });
+          continue;
+        }
+        if (/[@a-zA-Z_]/.test(ch)) {
+          let id = '';
+          while (i < src.length && /[@a-zA-Z0-9_]/.test(src[i])) id += src[i++];
+          tokens.push({ t: 'ID', v: id.toLowerCase(), line });
+          continue;
+        }
+        throw new Error(`Line ${line}: Unexpected character "${ch}"`);
+      }
+      tokens.push({ t: 'EOF', v: '', line });
+      return tokens;
+    }
+
+    function parseScript(src) {
+      const tokens = tokenizeScript(src);
+      let pos = 0;
+      const peek = () => tokens[pos];
+      const next = () => tokens[pos++];
+      const skipNL = () => { while (peek().t === 'NL') next(); };
+
+      function parseExpr() {
+        let left = parseTerm();
+        while (peek().t === 'OP' && (peek().v === '+' || peek().v === '-')) {
+          const op = next().v;
+          left = { type: 'bin', op, left, right: parseTerm() };
+        }
+        return left;
+      }
+      function parseTerm() {
+        let left = parseFactor();
+        while (peek().t === 'OP' && (peek().v === '*' || peek().v === '/')) {
+          const op = next().v;
+          left = { type: 'bin', op, left, right: parseFactor() };
+        }
+        return left;
+      }
+      function parseFactor() {
+        const tk = peek();
+        if (tk.t === 'OP' && tk.v === '-') { next(); return { type: 'neg', val: parseFactor() }; }
+        if (tk.t === 'NUM') { next(); return { type: 'num', val: tk.v }; }
+        if (tk.t === 'ID') { next(); return { type: 'var', name: tk.v }; }
+        throw new Error(`Line ${tk.line}: Expected number or variable`);
+      }
+
+      function parseBlock() {
+        skipNL();
+        if (peek().t !== '{') throw new Error(`Line ${peek().line}: Expected "{"`);
+        next();
+        const body = [];
+        skipNL();
+        while (peek().t !== '}' && peek().t !== 'EOF') {
+          body.push(parseStmt());
+          skipNL();
+        }
+        if (peek().t !== '}') throw new Error(`Line ${peek().line}: Missing "}"`);
+        next();
+        return body;
+      }
+
+      function parseStmt() {
+        const tk = next();
+        if (tk.t !== 'ID') throw new Error(`Line ${tk.line}: Expected command`);
+        const cmd = tk.v;
+
+        if (cmd === 'repeat') {
+          const count = parseExpr();
+          return { type: 'repeat', count, body: parseBlock(), line: tk.line };
+        }
+        if (cmd === 'loop') {
+          return { type: 'loop', body: parseBlock(), line: tk.line };
+        }
+        if (cmd === 'if') {
+          const left = parseExpr();
+          const opTk = next();
+          if (opTk.t !== 'OP') throw new Error(`Line ${tk.line}: Expected comparison operator`);
+          const right = parseExpr();
+          return { type: 'if', op: opTk.v, left, right, body: parseBlock(), line: tk.line };
+        }
+        if (cmd === 'set') {
+          const nameTk = next();
+          if (nameTk.t !== 'ID') throw new Error(`Line ${tk.line}: Expected variable name`);
+          if (peek().t === 'OP' && peek().v === '=') next(); // optional '='
+          return { type: 'set', name: nameTk.v, expr: parseExpr(), line: tk.line };
+        }
+        if (cmd === 'on') {
+          const ev = next();
+          if (ev.v === 'start') return { type: 'onStart', body: parseBlock(), line: tk.line };
+          if (ev.v === 'key') {
+            const k = next();
+            if (k.t !== 'ID') throw new Error(`Line ${tk.line}: Expected key name`);
+            return { type: 'onKey', key: k.v, body: parseBlock(), line: tk.line };
+          }
+          throw new Error(`Line ${tk.line}: Unknown event "on ${ev.v}"`);
+        }
+
+        // Command arguments until NL / } / EOF
+        const args = [];
+        while (peek().t !== 'NL' && peek().t !== '}' && peek().t !== 'EOF') {
+          const p = peek();
+          if (p.t === 'STR') args.push({ type: 'str', val: next().v });
+          else if (p.t === 'ID' && p.v.startsWith('@')) args.push({ type: 'target', val: next().v.slice(1) });
+          else if (p.t === 'ID' && (cmd === 'color' || cmd === 'sound')) args.push({ type: 'str', val: next().v });
+          else args.push(parseExpr());
+        }
+        return { type: 'cmd', cmd, args, line: tk.line };
+      }
+
+      const top = [];
+      skipNL();
+      while (peek().t !== 'EOF') {
+        top.push(parseStmt());
+        skipNL();
+      }
+      return top;
+    }
+
+    function evalExpr(node, vars) {
+      if (!node) return 0;
+      if (node.type === 'num') return node.val;
+      if (node.type === 'str') return node.val;
+      if (node.type === 'target') return node.val;
+      if (node.type === 'var') return vars[node.name] ?? 0;
+      if (node.type === 'neg') return -evalExpr(node.val, vars);
+      if (node.type === 'bin') {
+        const l = evalExpr(node.left, vars), r = evalExpr(node.right, vars);
+        if (node.op === '+') return l + r;
+        if (node.op === '-') return l - r;
+        if (node.op === '*') return l * r;
+        if (node.op === '/') return r === 0 ? 0 : l / r;
+      }
+      return 0;
+    }
+
+    function nextFrameWait(runId) {
+      return new Promise((resolve, reject) => {
+        frameWaiters.push((dt) => {
+          if (runId !== activeRunId) reject(new StopSignal());
+          else resolve(dt);
+        });
+      });
+    }
+
+    function getMatchingMeshes(target) {
+      const out = [];
+      for (const b of bricks.values()) {
+        if (!target || target === 'all' || b.colorId === target || b.typeId === target) {
+          out.push({ record: b, mesh: b.mesh });
+        }
+      }
+      return out;
+    }
+
+    async function runSmooth(dur, runId, onStep) {
+      if (dur <= 0) { onStep(1); return; }
+      let elapsed = 0;
+      while (elapsed < dur) {
+        const dt = await nextFrameWait(runId);
+        const step = Math.min(dt, dur - elapsed);
+        elapsed += step;
+        onStep(step / dur);
+      }
+    }
+
+    async function execCommand(stmt, vars, runId, frameScale = 1, isKeyFrame = false) {
+      const a = stmt.args.map(arg => evalExpr(arg, vars));
+      const cmd = stmt.cmd;
+      const defaultDur = isKeyFrame ? 0 : 0.45;
+      const scale = isKeyFrame ? frameScale : 1;
+
+      if (cmd === 'forward' || cmd === 'back') {
+        const dist = (Number(a[0]) || 0) * (cmd === 'back' ? -1 : 1) * scale;
+        const dur = a[1] !== undefined ? Number(a[1]) : defaultDur;
+        await runSmooth(dur, runId, f => runtimeRoot.translateZ(dist * f));
+      } else if (cmd === 'up' || cmd === 'down') {
+        const dist = (Number(a[0]) || 0) * (cmd === 'down' ? -1 : 1) * scale;
+        const dur = a[1] !== undefined ? Number(a[1]) : defaultDur;
+        await runSmooth(dur, runId, f => { runtimeRoot.position.y += dist * f; });
+      } else if (cmd === 'move') {
+        const dx = (Number(a[0]) || 0) * scale;
+        const dy = (Number(a[1]) || 0) * scale;
+        const dz = (Number(a[2]) || 0) * scale;
+        const dur = a[3] !== undefined ? Number(a[3]) : defaultDur;
+        await runSmooth(dur, runId, f => {
+          runtimeRoot.position.x += dx * f;
+          runtimeRoot.position.y += dy * f;
+          runtimeRoot.position.z += dz * f;
+        });
+      } else if (cmd === 'turn' || cmd === 'pitch' || cmd === 'roll') {
+        const rad = THREE.MathUtils.degToRad((Number(a[0]) || 0) * scale);
+        const dur = a[1] !== undefined ? Number(a[1]) : defaultDur;
+        const axis = cmd === 'turn' ? 'y' : cmd === 'pitch' ? 'x' : 'z';
+        await runSmooth(dur, runId, f => { runtimeRoot.rotation[axis] += rad * f; });
+      } else if (cmd === 'spin') {
+        const target = typeof a[0] === 'string' ? a[0] : 'all';
+        const deg = typeof a[0] === 'string' ? (Number(a[1]) || 0) : (Number(a[0]) || 0);
+        if (isKeyFrame) {
+          const rad = THREE.MathUtils.degToRad(deg) * (frameScale / 60);
+          for (const item of getMatchingMeshes(target)) item.mesh.rotation.y += rad;
+        } else {
+          // Set continuous spin speed
+          activeSpins = activeSpins.filter(s => s.target !== target);
+          if (deg !== 0) activeSpins.push({ target, degPerSec: deg });
+        }
+      } else if (cmd === 'pulse') {
+        const target = typeof a[0] === 'string' ? a[0] : 'all';
+        const sc = Number(typeof a[0] === 'string' ? a[1] : a[0]) || 1.2;
+        const dur = Number(typeof a[0] === 'string' ? a[2] : a[1]) || 0.2;
+        const items = getMatchingMeshes(target);
+        await runSmooth(dur / 2, runId, f => {
+          for (const it of items) it.mesh.scale.setScalar(1 + (sc - 1) * f);
+        });
+        await runSmooth(dur / 2, runId, f => {
+          for (const it of items) it.mesh.scale.setScalar(sc - (sc - 1) * f);
+        });
+        for (const it of items) it.mesh.scale.setScalar(1);
+      } else if (cmd === 'color') {
+        const target = typeof a[0] === 'string' ? a[0] : 'all';
+        const newCol = String(a[1] || a[0]);
+        if (COLOR_MAP[newCol]) {
+          const mat = getBrickMaterial(newCol);
+          for (const it of getMatchingMeshes(target)) it.mesh.material = mat;
+        }
+      } else if (cmd === 'wait') {
+        const sec = Math.max(0, Number(a[0]) || 0);
+        let t = 0;
+        while (t < sec) t += await nextFrameWait(runId);
+      } else if (cmd === 'sound') {
+        sfx.play(String(a[0] || 'beep'));
+      } else if (cmd === 'say') {
+        showSay(String(a[0] ?? ''));
+      } else if (cmd === 'reset') {
+        runtimeRoot.position.copy(runtimeRoot.userData.startPos);
+        runtimeRoot.rotation.set(0, 0, 0);
+      }
+    }
+
+    async function execBlock(stmts, vars, runId, frameScale = 1, isKeyFrame = false) {
+      for (const s of stmts) {
+        if (runId !== activeRunId) throw new StopSignal();
+        if (s.type === 'set') {
+          vars[s.name] = evalExpr(s.expr, vars);
+        } else if (s.type === 'if') {
+          const l = evalExpr(s.left, vars), r = evalExpr(s.right, vars);
+          const ok = (s.op === '>' && l > r) || (s.op === '<' && l < r) ||
+                     (s.op === '==' && l === r) || (s.op === '!=' && l !== r) ||
+                     (s.op === '>=' && l >= r) || (s.op === '<=' && l <= r);
+          if (ok) await execBlock(s.body, vars, runId, frameScale, isKeyFrame);
+        } else if (s.type === 'repeat') {
+          const n = Math.min(10000, Math.max(0, Math.floor(evalExpr(s.count, vars))));
+          for (let i = 0; i < n; i++) {
+            const t0 = performance.now();
+            await execBlock(s.body, vars, runId, frameScale, isKeyFrame);
+            if (performance.now() - t0 < 1) await nextFrameWait(runId);
+          }
+        } else if (s.type === 'loop') {
+          while (runId === activeRunId) {
+            const t0 = performance.now();
+            await execBlock(s.body, vars, runId, frameScale, isKeyFrame);
+            if (performance.now() - t0 < 1) await nextFrameWait(runId);
+          }
+        } else if (s.type === 'cmd') {
+          await execCommand(s, vars, runId, frameScale, isKeyFrame);
+        }
+      }
+    }
+
+    function hasWaitStmt(stmts) {
+      return stmts.some(s =>
+        (s.type === 'cmd' && (s.cmd === 'wait' || s.cmd === 'pulse')) ||
+        (s.body && hasWaitStmt(s.body))
+      );
+    }
+
+    function setPlayUI(playing) {
+      const btns = [
+        document.getElementById('btn-play'),
+        document.getElementById('btn-play-panel'),
+        document.getElementById('mob-play')
+      ];
+      for (const b of btns) {
+        b.className = b.className.replace(/\b(play-btn|stop-btn)\b/g, '').trim() + (playing ? ' stop-btn' : ' play-btn');
+        b.textContent = playing ? '■ Stop' : '▶ Run';
+      }
+      document.getElementById('touch-pad').classList.toggle('show', playing && activeKeyHandlers.size > 0);
+    }
+
+    function runScript() {
+      if (isPlaying) { stopScript(); return; }
+      if (bricks.size === 0) { showSay('Place some bricks first!'); return; }
+
+      const errEl = document.getElementById('script-error');
+      errEl.classList.remove('show');
+
+      let ast;
+      try {
+        ast = parseScript(document.getElementById('script-editor').value);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.add('show');
+        document.getElementById('script-panel').classList.remove('hidden-panel');
+        return;
+      }
+
+      isPlaying = true;
+      const runId = ++activeRunId;
+      ghostMesh.visible = false;
+      highlightBox.visible = false;
+      activeSpins = [];
+      activeKeyHandlers.clear();
+
+      // Compute model XZ center so turning/launching pivots cleanly around the model
+      const box = new THREE.Box3();
+      for (const b of bricks.values()) box.expandByObject(b.mesh);
+      const center = new THREE.Vector3();
+      box.getCenter(center);
+
+      runtimeRoot = new THREE.Group();
+      runtimeRoot.position.set(center.x, 0, center.z);
+      runtimeRoot.userData.startPos = runtimeRoot.position.clone();
+      runtimeRoot.userData.prevPos = runtimeRoot.position.clone();
+      scene.add(runtimeRoot);
+
+      originalStates = [];
+      for (const b of bricks.values()) {
+        originalStates.push({
+          record: b,
+          pos: b.mesh.position.clone(),
+          rot: b.mesh.rotation.clone(),
+          mat: b.mesh.material
+        });
+        b.mesh.position.sub(runtimeRoot.position);
+        runtimeRoot.add(b.mesh);
+      }
+
+      const vars = {};
+      const startStmts = [];
+      for (const node of ast) {
+        if (node.type === 'onStart') startStmts.push(...node.body);
+        else if (node.type === 'onKey') {
+          activeKeyHandlers.set(node.key, {
+            stmts: node.body,
+            hasWait: hasWaitStmt(node.body),
+            busy: false,
+            vars
+          });
+        } else {
+          startStmts.push(node);
+        }
+      }
+
+      setPlayUI(true);
+
+      execBlock(startStmts, vars, runId).catch(err => {
+        if (!(err instanceof StopSignal)) console.error(err);
+      });
+    }
+
+    function stopScript() {
+      if (!isPlaying) return;
+      isPlaying = false;
+      activeRunId++;
+      frameWaiters.length = 0;
+      activeSpins = [];
+      activeKeyHandlers.clear();
+      heldKeys.clear();
+
+      if (runtimeRoot) {
+        for (const st of originalStates) {
+          scene.add(st.record.mesh);
+          st.record.mesh.position.copy(st.pos);
+          st.record.mesh.rotation.copy(st.rot);
+          st.record.mesh.scale.setScalar(1);
+          st.record.mesh.material = st.mat;
+        }
+        scene.remove(runtimeRoot);
+        runtimeRoot = null;
+      }
+      originalStates = [];
+      controls.target.set(0, 1.5, 0);
+      setPlayUI(false);
+      updateHover();
+    }
+
+    // =========================================================================
+    // KEYBOARD & TOUCH GAMEPAD INPUTS
+    // =========================================================================
+    function mapKeyName(key) {
+      const k = key.toLowerCase();
+      if (k === 'arrowup' || k === 'w') return 'up';
+      if (k === 'arrowdown' || k === 's') return 'down';
+      if (k === 'arrowleft' || k === 'a') return 'left';
+      if (k === 'arrowright' || k === 'd') return 'right';
+      if (k === ' ') return 'space';
+      return k;
+    }
+
+    function rotateSelected() {
+      currentRot = (currentRot + 1) % 4;
+      document.getElementById('hud-rot').textContent = `${currentRot * 90}°`;
+      sfx.play('rotate');
+      updateHover();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      const mapped = mapKeyName(e.key);
+      if (isPlaying) {
+        if (activeKeyHandlers.has(mapped)) e.preventDefault();
+        heldKeys.add(mapped);
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && key === 'z') { e.preventDefault(); e.shiftKey ? applyRedo() : applyUndo(); return; }
+      if ((e.ctrlKey || e.metaKey) && key === 'y') { e.preventDefault(); applyRedo(); return; }
+      if (key === 'r') rotateSelected();
+      else if (key === '1') setTool('build');
+      else if (key === '2') setTool('erase');
+      else if (key === '3') setTool('paint');
+      else if (key === '4') setTool('pick');
+      else if (key === 'x' || key === 'delete' || key === 'backspace') {
+        if (hoveredBrickId && removeBrick(hoveredBrickId, true)) { sfx.play('erase'); updateHover(); }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => heldKeys.delete(mapKeyName(e.key)));
+
+    // Touch Gamepad listeners
+    document.querySelectorAll('.pad-btn').forEach(btn => {
+      const k = btn.dataset.key;
+      const down = (e) => { e.preventDefault(); heldKeys.add(k); btn.classList.add('pressed'); };
+      const up = (e) => { e.preventDefault(); heldKeys.delete(k); btn.classList.remove('pressed'); };
+      btn.addEventListener('pointerdown', down);
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointercancel', up);
+      btn.addEventListener('pointerleave', up);
+    });
+
+    // =========================================================================
+    // UI PALETTES & BINDINGS
+    // =========================================================================
+    function createBrickSVG(def, colorHex) {
+      const w = 40, h = 30;
+      if (def.shape === 'round') {
+        return `<svg width="${w}" height="${h}" viewBox="0 0 40 30">
+          <ellipse cx="20" cy="22" rx="10" ry="4.5" fill="${colorHex}" stroke="rgba(0,0,0,0.35)"/>
+          <rect x="10" y="${def.h === 1 ? 16 : 10}" width="20" height="${def.h === 1 ? 6 : 12}" fill="${colorHex}"/>
+          <ellipse cx="20" cy="${def.h === 1 ? 16 : 10}" rx="10" ry="4.5" fill="${colorHex}" stroke="rgba(255,255,255,0.35)"/>
+          <ellipse cx="20" cy="${def.h === 1 ? 14 : 8}" rx="5.5" ry="2.5" fill="${colorHex}" stroke="rgba(0,0,0,0.28)"/>
+        </svg>`;
+      }
+      if (def.shape === 'slope') {
+        return `<svg width="${w}" height="${h}" viewBox="0 0 40 30">
+          <polygon points="7,24 33,24 33,20 20,8 7,8" fill="${colorHex}" stroke="rgba(255,255,255,0.35)" stroke-linejoin="round"/>
+          <rect x="10" y="5" width="7" height="3" rx="1" fill="${colorHex}" stroke="rgba(0,0,0,0.3)"/>
+        </svg>`;
+      }
+      const bw = Math.min(32, 9 + def.w * 4), bh = def.h === 1 ? 7 : 13;
+      const x0 = (w - bw) / 2, y0 = 23 - bh;
+      let studs = '';
+      if (def.studs) {
+        const cnt = Math.min(def.w, 6), step = bw / cnt;
+        for (let i = 0; i < cnt; i++) {
+          studs += `<rect x="${x0 + i * step + step * 0.22}" y="${y0 - 3}" width="${Math.max(3, step * 0.56)}" height="3" rx="1" fill="${colorHex}" stroke="rgba(0,0,0,0.25)" stroke-width="0.6"/>`;
+        }
+      }
+      return `<svg width="${w}" height="${h}" viewBox="0 0 40 30">${studs}<rect x="${x0}" y="${y0}" width="${bw}" height="${bh}" rx="2" fill="${colorHex}" stroke="rgba(255,255,255,0.35)"/></svg>`;
+    }
+
+    function renderBrickPalette() {
+      const grid = document.getElementById('brick-grid');
+      const hex = COLOR_MAP[selectedColor].hex;
+      grid.innerHTML = '';
+      for (const def of BRICK_TYPES.filter(b => b.cat === currentCategory)) {
+        const card = document.createElement('div');
+        card.className = 'brick-card' + (def.id === selectedType ? ' active' : '');
+        card.innerHTML = `${createBrickSVG(def, hex)}<span>${def.name}</span>`;
+        card.onclick = () => {
+          selectBrickType(def.id);
+          if (currentTool !== 'build') setTool('build');
+        };
+        grid.appendChild(card);
+      }
+    }
+
+    function renderColorPalette() {
+      const grid = document.getElementById('color-grid');
+      grid.innerHTML = '';
+      for (const c of COLORS) {
+        const sw = document.createElement('div');
+        sw.className = 'swatch' + (c.id === selectedColor ? ' active' : '') + (c.trans ? ' translucent' : '');
+        sw.style.background = c.hex;
+        sw.title = c.name;
+        sw.onclick = () => selectColor(c.id);
+        grid.appendChild(sw);
+      }
+    }
+
+    function selectBrickType(typeId) {
+      selectedType = typeId;
+      const def = BRICK_MAP[typeId];
+      if (def && def.cat !== currentCategory) {
+        currentCategory = def.cat;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === currentCategory));
+      }
+      renderBrickPalette();
+      refreshGhostGeometry();
+      updateHover();
+    }
+
+    function selectColor(colorId) {
+      selectedColor = colorId;
+      document.getElementById('color-name').textContent = COLOR_MAP[colorId].name;
+      renderColorPalette();
+      renderBrickPalette();
+      refreshGhostGeometry();
+      updateHover();
+    }
+
+    function setTool(tool) {
+      currentTool = tool;
+      document.getElementById('tool-build').className = 'btn' + (tool === 'build' ? ' active' : '');
+      document.getElementById('tool-erase').className = 'btn' + (tool === 'erase' ? ' active-danger' : '');
+      document.getElementById('tool-paint').className = 'btn' + (tool === 'paint' ? ' active' : '');
+      document.getElementById('tool-pick').className  = 'btn' + (tool === 'pick' ? ' active' : '');
+      updateHover();
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-count').textContent = bricks.size;
+      document.getElementById('hud-count-mobile').textContent = bricks.size;
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        currentCategory = btn.dataset.cat;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderBrickPalette();
+      };
+    });
+
+    document.getElementById('tool-build').onclick = () => setTool('build');
+    document.getElementById('tool-erase').onclick = () => setTool('erase');
+    document.getElementById('tool-paint').onclick = () => setTool('paint');
+    document.getElementById('tool-pick').onclick  = () => setTool('pick');
+    document.getElementById('btn-rotate').onclick = rotateSelected;
+    document.getElementById('mob-rotate').onclick = rotateSelected;
+    document.getElementById('btn-undo').onclick   = applyUndo;
+    document.getElementById('btn-redo').onclick   = applyRedo;
+
+    document.getElementById('btn-play').onclick = runScript;
+    document.getElementById('btn-play-panel').onclick = runScript;
+    document.getElementById('mob-play').onclick = runScript;
+
+    const sidebar = document.getElementById('sidebar');
+    const scriptPanel = document.getElementById('script-panel');
+
+    function togglePanel(panel, otherPanel) {
+      const opening = panel.classList.contains('hidden-panel');
+      if (isMobile && opening && otherPanel) otherPanel.classList.add('hidden-panel');
+      panel.classList.toggle('hidden-panel');
+    }
+
+    document.getElementById('btn-close-palette').onclick = () => sidebar.classList.add('hidden-panel');
+    document.getElementById('btn-close-script').onclick = () => scriptPanel.classList.add('hidden-panel');
+    document.getElementById('btn-toggle-script').onclick = () => togglePanel(scriptPanel, null);
+    document.getElementById('mob-bricks').onclick = () => togglePanel(sidebar, scriptPanel);
+    document.getElementById('mob-script').onclick = () => togglePanel(scriptPanel, sidebar);
+
+    // Quick-insert script chips (great for mobile typing)
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.onclick = () => {
+        const ta = document.getElementById('script-editor');
+        const txt = chip.dataset.ins.replace(/\\n/g, '\n');
+        const start = ta.selectionStart, end = ta.selectionEnd;
+        const prefix = start > 0 && ta.value[start - 1] !== '\n' ? '\n' : '';
+        ta.value = ta.value.slice(0, start) + prefix + txt + '\n' + ta.value.slice(end);
+        ta.focus();
+      };
+    });
+
+    document.getElementById('select-baseplate').onchange = (e) => baseplateMat.color.set(e.target.value);
+    document.getElementById('btn-sound').onclick = (e) => { sfx.enabled = !sfx.enabled; e.target.textContent = sfx.enabled ? '🔊' : '🔇'; };
+
+    const helpModal = document.getElementById('help-modal');
+    document.getElementById('btn-help').onclick = () => helpModal.classList.add('open');
+    document.getElementById('btn-script-docs').onclick = () => helpModal.classList.add('open');
+    document.getElementById('btn-close-help').onclick = () => helpModal.classList.remove('open');
+    helpModal.onclick = (e) => { if (e.target === helpModal) helpModal.classList.remove('open'); };
+
+    // Save / Load JSON (includes BrickScript!)
+    document.getElementById('btn-save').onclick = () => {
+      const payload = {
+        version: 2,
+        baseplate: '#' + baseplateMat.color.getHexString(),
+        script: document.getElementById('script-editor').value,
+        bricks: Array.from(bricks.values()).map(serializeBrick)
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bricklab-build.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+
+    const fileInput = document.getElementById('file-input');
+    document.getElementById('btn-load').onclick = () => fileInput.click();
+    fileInput.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          if (isPlaying) stopScript();
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.bricks)) throw new Error();
+          const before = Array.from(bricks.values()).map(serializeBrick);
+          clearAllBricks(false);
+          if (data.baseplate) baseplateMat.color.set(data.baseplate);
+          if (typeof data.script === 'string') document.getElementById('script-editor').value = data.script;
+          for (const item of data.bricks) addBrick(item.typeId, item.colorId, item.gx, item.gy, item.gz, item.rot, false);
+          pushUndo({ kind: 'replaceAll', before, after: Array.from(bricks.values()).map(serializeBrick) });
+          sfx.play('place');
+        } catch { alert('Invalid build file.'); }
+      };
+      reader.readAsText(file);
+      fileInput.value = '';
+    };
+
+    document.getElementById('btn-snap').onclick = () => {
+      const gVis = ghostMesh.visible, hVis = highlightBox.visible;
+      ghostMesh.visible = false; highlightBox.visible = false;
+      renderer.render(scene, camera);
+      const a = document.createElement('a');
+      a.href = renderer.domElement.toDataURL('image/png');
+      a.download = 'bricklab-3d.png';
+      a.click();
+      ghostMesh.visible = gVis; highlightBox.visible = hVis;
+    };
+
+    // =========================================================================
+    // PRESET MODELS + SCRIPTS
+    // =========================================================================
+    const PRESET_SCRIPTS = {
+      car: `# Race Car Controls!
+on start {
+  say "Drive with Arrows / WASD or Touch Pad!"
+}
+on key up {
+  forward 0.22
+  spin @black 540
+}
+on key down {
+  back 0.16
+  spin @black -360
+}
+on key left {
+  turn 2.8
+}
+on key right {
+  turn -2.8
+}
+on key space {
+  sound beep
+  forward 0.45
+}`,
+      rocket: `# Rocket Launch Sequence!
+say "3... 2... 1..."
+sound beep
+wait 0.65
+say "LIFTOFF!"
+sound launch
+set v 0.08
+repeat 42 {
+  up v 0.05
+  set v v + 0.045
+  turn 4 0.05
+  pulse @tyellow 1.28 0.05
+}
+say "Orbit Reached!"
+loop {
+  turn 45 0.5
+}`,
+      duck: `# Classic Duck Dance!
+say "Quack!"
+loop {
+  up 0.9 0.22
+  down 0.9 0.22
+  turn 35 0.25
+}`,
+      cottage: `# Cozy Cottage Chimney!
+loop {
+  pulse @white 1.15 0.6
+  wait 0.4
+}`,
+      clear: `# Write your BrickScript here!
+on key up {
+  forward 0.22
+}
+on key left {
+  turn 3
+}
+on key right {
+  turn -3
+}`
+    };
+
+    function buildPreset(name, recordUndo = true) {
+      if (isPlaying) stopScript();
+      const before = Array.from(bricks.values()).map(serializeBrick);
+      clearAllBricks(false);
+      const p = (type, color, gx, gy, gz, rot = 0) => addBrick(type, color, gx, gy, gz, rot, false);
+
+      if (name === 'car') {
+        // 4 Black Wheels
+        p('r1x1b', 'black', 13, 0, 13);
+        p('r1x1b', 'black', 18, 0, 13);
+        p('r1x1b', 'black', 13, 0, 18);
+        p('r1x1b', 'black', 18, 0, 18);
+        // Chassis
+        p('p4x4', 'dgray', 14, 1, 14);
+        p('p2x4', 'dgray', 14, 1, 12);
+        p('p2x4', 'dgray', 14, 1, 18);
+        // Front Headlights & Grille (+Z front)
+        p('p1x1', 'tyellow', 14, 2, 19);
+        p('t1x2', 'lgray', 15, 2, 19);
+        p('p1x1', 'tyellow', 17, 2, 19);
+        // Hood Slopes
+        p('s2x2', 'red', 14, 2, 17, 0);
+        p('s2x2', 'red', 16, 2, 17, 0);
+        // Side Doors & Cockpit
+        p('b1x3', 'red', 14, 2, 14, 1);
+        p('b1x3', 'red', 17, 2, 14, 1);
+        p('b2x2', 'dgray', 15, 2, 14);
+        p('p1x2', 'lgray', 15, 2, 16);
+        // Rear Engine & Spoiler
+        p('b2x4', 'red', 14, 2, 12);
+        p('s2x2', 'tblue', 15, 5, 15, 0);
+        p('b1x2', 'white', 15, 5, 14);
+        p('b1x1', 'dgray', 14, 5, 12);
+        p('b1x1', 'dgray', 17, 5, 12);
+        p('t1x4', 'red', 14, 8, 12);
+      } else if (name === 'rocket') {
+        p('r1x1b', 'tyellow', 15, 0, 15);
+        p('r1x1b', 'tred', 16, 0, 15);
+        p('r1x1b', 'tred', 15, 0, 16);
+        p('r1x1b', 'tyellow', 16, 0, 16);
+        p('b2x2', 'dgray', 15, 3, 15);
+        p('p4x4', 'lgray', 14, 6, 14);
+        p('s1x2', 'red', 15, 7, 17, 0); p('s1x2', 'red', 16, 7, 17, 0);
+        p('s1x2', 'red', 15, 7, 13, 2); p('s1x2', 'red', 16, 7, 13, 2);
+        p('s1x2', 'red', 13, 7, 15, 1); p('s1x2', 'red', 13, 7, 16, 1);
+        p('s1x2', 'red', 17, 7, 15, 3); p('s1x2', 'red', 17, 7, 16, 3);
+        p('b2x2', 'white', 15, 7, 15);
+        p('b2x2', 'blue', 15, 10, 15);
+        p('b2x2', 'white', 15, 13, 15);
+        p('b1x1', 'tblue', 15, 16, 16); p('b1x1', 'white', 16, 16, 16);
+        p('b1x2', 'white', 15, 16, 15);
+        p('b2x2', 'white', 15, 19, 15);
+        p('b2x2', 'red', 15, 22, 15);
+        p('s2x2', 'red', 15, 25, 15, 0);
+        p('r1x1b', 'white', 15, 28, 15);
+        p('r1x1p', 'yellow', 15, 31, 15);
+      } else if (name === 'duck') {
+        p('b2x2', 'red', 15, 0, 14);
+        p('b2x4', 'yellow', 15, 3, 13);
+        p('b2x4', 'yellow', 15, 6, 14);
+        p('s2x2', 'yellow', 15, 9, 13, 2);
+        p('b2x2', 'yellow', 15, 9, 16);
+        p('b2x2', 'yellow', 15, 12, 16);
+        p('b1x2', 'orange', 15, 12, 18);
+        p('s2x2', 'yellow', 15, 15, 16, 0);
+      } else if (name === 'cottage') {
+        p('p4x4', 'lgray', 14, 0, 18);
+        p('b2x4', 'white', 12, 0, 12); p('b2x4', 'white', 16, 0, 12);
+        p('b2x4', 'white', 12, 0, 14, 1); p('b2x4', 'white', 18, 0, 14, 1);
+        p('b1x3', 'white', 12, 0, 17); p('b1x3', 'white', 17, 0, 17);
+        p('b1x2', 'brown', 15, 0, 17); p('b1x2', 'brown', 15, 3, 17);
+        p('b2x4', 'white', 12, 3, 12); p('b2x4', 'white', 16, 3, 12);
+        p('b1x1', 'white', 12, 3, 14); p('b1x2', 'tblue', 12, 3, 15, 1); p('b1x1', 'white', 12, 3, 17);
+        p('b1x1', 'white', 19, 3, 14); p('b1x2', 'tblue', 19, 3, 15, 1); p('b1x1', 'white', 19, 3, 17);
+        p('b1x2', 'white', 13, 3, 17); p('b1x2', 'white', 17, 3, 17);
+        for (let x = 12; x < 20; x += 2) { p('s2x2', 'red', x, 6, 16, 0); p('s2x2', 'red', x, 6, 12, 2); }
+        p('b2x4', 'red', 12, 6, 14); p('b2x4', 'red', 16, 6, 14);
+        p('b1x1', 'dgray', 18, 9, 12); p('r1x1b', 'white', 18, 12, 12);
+      }
+
+      if (PRESET_SCRIPTS[name]) document.getElementById('script-editor').value = PRESET_SCRIPTS[name];
+      if (recordUndo) pushUndo({ kind: 'replaceAll', before, after: Array.from(bricks.values()).map(serializeBrick) });
+      updateHUD();
+    }
+
+    document.getElementById('select-preset').onchange = (e) => {
+      const val = e.target.value;
+      if (!val) return;
+      buildPreset(val, true);
+      sfx.play(val === 'clear' ? 'erase' : 'place');
+      e.target.value = '';
+    };
+
+    // =========================================================================
+    // MAIN ANIMATION LOOP
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (isPlaying && runtimeRoot) {
+        // 1. Advance async script timers
+        const waiters = frameWaiters.splice(0, frameWaiters.length);
+        for (const fn of waiters) fn(dt);
+
+        // 2. Continuous spins
+        for (const sp of activeSpins) {
+          const rad = THREE.MathUtils.degToRad(sp.degPerSec) * dt;
+          for (const it of getMatchingMeshes(sp.target)) it.mesh.rotation.y += rad;
+        }
+
+        // 3. Held keys / touch pad driving
+        const frameScale = dt * 60;
+        for (const k of heldKeys) {
+          const handler = activeKeyHandlers.get(k);
+          if (!handler) continue;
+          if (handler.hasWait) {
+            if (!handler.busy) {
+              handler.busy = true;
+              execBlock(handler.stmts, handler.vars, activeRunId, 1, false)
+                .catch(err => { if (!(err instanceof StopSignal)) console.error(err); })
+                .finally(() => { handler.busy = false; });
+            }
+          } else {
+            execBlock(handler.stmts, handler.vars, activeRunId, frameScale, true);
+          }
+        }
+
+        // 4. Camera Follow (preserves user orbit angle!)
+        if (document.getElementById('chk-follow').checked) {
+          const prev = runtimeRoot.userData.prevPos;
+          const dx = runtimeRoot.position.x - prev.x;
+          const dy = runtimeRoot.position.y - prev.y;
+          const dz = runtimeRoot.position.z - prev.z;
+          camera.position.x += dx; camera.position.y += dy; camera.position.z += dz;
+          controls.target.x += dx; controls.target.y += dy; controls.target.z += dz;
+          prev.copy(runtimeRoot.position);
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Boot cleanly (on mobile start with palette collapsed so canvas is unobstructed)
+    if (isMobile) sidebar.classList.add('hidden-panel');
+    renderBrickPalette();
+    renderColorPalette();
+    buildPreset('car', false);
+    syncUndoButtons();
+    animate();
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Endless Quiz</title>
+<style>
+  body{font:18px system-ui;max-width:550px;margin:12vh auto;padding:20px;background:#111;color:#fff}
+  button{display:block;width:100%;padding:12px;margin:8px 0;cursor:pointer}
+  #status{color:#aaa}
+</style>
+</head>
+<body>
+<h1>Endless Quiz</h1>
+<p id="status">Loading…</p>
+<h2 id="question"></h2>
+<div id="answers"></div>
+<script>
+const $ = id => document.getElementById(id);
+let score = 0, locked = false;
+
+async function next() {
+  locked = true;
+  $("status").textContent = `Score: ${score} · Loading…`;
+
+  try {
+    const r = await fetch("https://opentdb.com/api.php?amount=1&type=multiple");
+    const q = (await r.json()).results[0];
+    const decode = s => {
+      const t = document.createElement("textarea");
+      t.innerHTML = s;
+      return t.value;
+    };
+
+    const correctAnswer = decode(q.correct_answer);
+    $("question").textContent = decode(q.question);
+    $("answers").replaceChildren();
+
+    [q.correct_answer, ...q.incorrect_answers]
+      .sort(() => Math.random() - 0.5)
+      .forEach(answer => {
+        const answerText = decode(answer);
+        const button = document.createElement("button");
+        button.textContent = answerText;
+        button.dataset.answer = answerText;
+
+        button.onclick = () => {
+          if (locked) return;
+          locked = true;
+
+          const isCorrect = answerText === correctAnswer;
+          if (isCorrect) score++;
+
+          [...$("answers").children].forEach(button => {
+            if (button.dataset.answer === correctAnswer) {
+              button.textContent = `✓ ${button.textContent}`;
+            }
+            button.disabled = true;
+          });
+
+          $("status").textContent =
+            `${isCorrect ? "Correct!" : "Not quite."} The answer is: ${correctAnswer} · Score: ${score}`;
+
+          setTimeout(next, 2500);
+        };
+
+        $("answers").append(button);
+      });
+
+    locked = false;
+    $("status").textContent = `Score: ${score}`;
+  } catch {
+    $("status").textContent =
+      "Couldn’t load a question. Check your connection and refresh.";
+  }
+}
+
+next();
+</script>
+            <script src="ai-widget.js">
+                  
+            </script>
+      </body>
+</html>
