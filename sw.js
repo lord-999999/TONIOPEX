@@ -1,5 +1,5 @@
 /* The Commons service worker: fresh when online, still opens offline */
-const CACHE_NAME = 'TONIOPEX-v1';
+const CACHE_NAME = 'TONIOPEX-v2';
 const FIREBASE_BASE = 'https://www.gstatic.com/firebasejs/11.8.1/';
 const APP_SHELL = new URL('./index.html', self.location.href).href;
 
