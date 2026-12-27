@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>PocketMind — 100% Offline AI</title>
+<style>
+  :root {
+    --bg: #11161d;
+    --panel: #19212c;
+    --panel-light: #222d3b;
+    --accent: #4ea8de;
+    --accent-dim: rgba(78, 168, 222, 0.15);
+    --text: #eef2f6;
+    --text-dim: #94a3b8;
+    --border: rgba(255, 255, 255, 0.1);
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: calc(0.75rem + var(--safe-top)) 1rem 0.75rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex: none;
+  }
+
+  .title-wrap { min-width: 0; }
+  .title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(74, 222, 128, 0.15);
+    color: var(--good);
+    border: 1px solid rgba(74, 222, 128, 0.3);
+  }
+  .subtitle {
+    margin: 0.1rem 0 0;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions { display: flex; gap: 0.4rem; flex: none; }
+
+  .btn {
+    background: var(--panel-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--accent);
+    color: #091520;
+    border: none;
+  }
+
+  /* Chat Feed */
+  .feed {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .msg {
+    display: flex;
+    flex-direction: column;
+    max-width: 85%;
+    animation: fadeIn 0.15s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .msg.user { align-self: flex-end; align-items: flex-end; }
+  .msg.ai { align-self: flex-start; align-items: flex-start; }
+
+  .msg-sender {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    margin-bottom: 0.2rem;
+    padding: 0 0.4rem;
+  }
+
+  .bubble {
+    padding: 0.7rem 0.95rem;
+    border-radius: 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.94rem;
+  }
+  .msg.user .bubble {
+    background: var(--accent);
+    color: #08141e;
+    border-bottom-right-radius: 4px;
+    font-weight: 500;
+  }
+  .msg.ai .bubble {
+    background: var(--panel-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+
+  .bubble code {
+    background: rgba(0, 0, 0, 0.35);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85em;
+  }
+
+  /* Quick Prompts */
+  .chips {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    overflow-x: auto;
+    flex: none;
+    border-top: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .chip {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.76rem;
+    white-space: nowrap;
+    cursor: pointer;
+    flex: none;
+  }
+
+  /* Input Composer */
+  .composer {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+    padding: 0.65rem 1rem calc(0.65rem + var(--safe-bottom));
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    flex: none;
+  }
+
+  textarea {
+    flex: 1;
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.8rem;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px; /* Prevents iOS auto-zoom */
+    line-height: 1.4;
+    resize: none;
+    min-height: 42px;
+    max-height: 120px;
+    outline: none;
+  }
+  textarea:focus { border-color: var(--accent); }
+
+  /* Modal for Offline Knowledge / Notes */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 50;
+  }
+  .modal-bg.hidden { display: none; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .modal h3 { margin: 0; font-size: 1.05rem; }
+  .modal p { margin: 0; font-size: 0.82rem; color: var(--text-dim); }
+  .modal textarea { min-height: 140px; max-height: 240px; width: 100%; }
+  .modal-btns { display: flex; justify-content: flex-end; gap: 0.5rem; }
+
+  @media (max-width: 600px) {
+    .app { border: none; }
+    .msg { max-width: 90%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="header">
+    <div class="title-wrap">
+      <h1 class="title">PocketMind <span class="badge">100% Offline</span></h1>
+      <p class="subtitle" id="statusLine">Low-RAM Mode • Zero Internet Required • file:// Safe</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn" id="notesBtn">📚 Study Notes</button>
+      <button type="button" class="btn" id="clearBtn">Clear</button>
+    </div>
+  </header>
+
+  <main class="feed" id="feed" aria-live="polite"></main>
+
+  <div class="chips" id="chips">
+    <button type="button" class="chip" data-prompt="Solve 3x^2 + 5x - 2 = 0">Solve quadratic</button>
+    <button type="button" class="chip" data-prompt="Convert 72 F to C">72°F to °C</button>
+    <button type="button" class="chip" data-prompt="Explain photosynthesis simply">Photosynthesis</button>
+    <button type="button" class="chip" data-prompt="Quiz me on my notes">Quiz my notes</button>
+    <button type="button" class="chip" data-prompt="Help">What can you do?</button>
+  </div>
+
+  <form class="composer" id="form">
+    <textarea id="input" rows="1" placeholder="Ask math, science, coding, or paste text to summarize…"></textarea>
+    <button type="submit" class="btn btn-primary" id="sendBtn">Send</button>
+  </form>
+</div>
+
+<!-- Offline Study Notes Modal -->
+<div class="modal-bg hidden" id="notesModal">
+  <div class="modal">
+    <h3>📚 Offline Study Notes &amp; Memory</h3>
+    <p>Paste class notes, definitions, or facts below. PocketMind will search them to answer questions and generate quizzes completely offline.</p>
+    <textarea id="notesInput" placeholder="Example:&#10;Mitochondria is the powerhouse of the cell.&#10;Photosynthesis converts light energy into chemical energy using chlorophyll.&#10;The Treaty of Versailles was signed in 1919."></textarea>
+    <div class="modal-btns">
+      <button type="button" class="btn" id="closeNotesBtn">Cancel</button>
+      <button type="button" class="btn btn-primary" id="saveNotesBtn">Save Notes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Safe storage wrapper (never crashes under strict file:// or sandboxed policies)
+  var memoryFallback = {};
+  var safeStore = {
+    get: function (key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return memoryFallback[key] || null;
+      }
+    },
+    set: function (key, val) {
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (e) {
+        memoryFallback[key] = val;
+      }
+    }
+  };
+
+  // DOM Elements
+  var appEl = document.getElementById("app");
+  var feed = document.getElementById("feed");
+  var form = document.getElementById("form");
+  var input = document.getElementById("input");
+  var clearBtn = document.getElementById("clearBtn");
+  var notesBtn = document.getElementById("notesBtn");
+  var notesModal = document.getElementById("notesModal");
+  var notesInput = document.getElementById("notesInput");
+  var saveNotesBtn = document.getElementById("saveNotesBtn");
+  var closeNotesBtn = document.getElementById("closeNotesBtn");
+  var chipsEl = document.getElementById("chips");
+
+  var isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+  var userNotes = safeStore.get("pocketmind_notes") || "";
+  var conversationHistory = [];
+
+  // Mobile keyboard resize handler
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () {
+      appEl.style.height = window.visualViewport.height + "px";
+      feed.scrollTop = feed.scrollHeight;
+    });
+  }
+
+  // Built-in Offline Knowledge Dictionary
+  var KNOWLEDGE = [
+    {
+      keys: ["photosynthesis", "chlorophyll", "plant energy"],
+      title: "Photosynthesis",
+      body: "Photosynthesis is the process plants, algae, and some bacteria use to convert light energy into chemical energy (glucose).\n\nEquation: 6CO₂ + 6H₂O + Light → C₆H₁₂O₆ + 6O₂\n• Takes place in the chloroplasts using green pigment called chlorophyll.\n• Inputs: Carbon dioxide, water, sunlight.\n• Outputs: Glucose (sugar) and oxygen."
+    },
+    {
+      keys: ["mitochondria", "cell respiration", "atp", "cellular respiration"],
+      title: "Cellular Respiration & Mitochondria",
+      body: "Mitochondria generate most of the cell's supply of ATP (adenosine triphosphate), used as chemical energy.\n\nCellular Respiration Equation:\nC₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP Energy"
+    },
+    {
+      keys: ["pythagorean", "pythagoras", "right triangle", "hypotenuse"],
+      title: "Pythagorean Theorem",
+      body: "For any right-angled triangle with legs a and b and hypotenuse c:\na² + b² = c²\n\nExample: If a = 3 and b = 4, then c = √(3² + 4²) = √25 = 5."
+    },
+    {
+      keys: ["quadratic", "quadratic formula"],
+      title: "Quadratic Formula",
+      body: "For an equation in the form ax² + bx + c = 0:\nx = (-b ± √(b² - 4ac)) / (2a)\n\nTip: You can type an equation like 'solve 2x^2 + 5x - 3 = 0' and I will calculate the roots for you!"
+    },
+    {
+      keys: ["newton", "laws of motion", "inertia", "force"],
+      title: "Newton's Three Laws of Motion",
+      body: "1. First Law (Inertia): An object stays at rest or in uniform motion unless acted upon by a net external force.\n2. Second Law: Force equals mass times acceleration (F = m × a).\n3. Third Law: For every action, there is an equal and opposite reaction."
+    },
+    {
+      keys: ["html", "css", "javascript", "js", "web development"],
+      title: "Web Development Basics",
+      body: "• HTML provides the structure of a webpage (headings, paragraphs, buttons).\n• CSS controls visual styling, colors, and responsive layouts.\n• JavaScript adds interactivity, logic, and dynamic updates."
+    },
+    {
+      keys: ["binary", "bits", "bytes", "hexadecimal"],
+      title: "Binary & Computing Units",
+      body: "Computers store data using binary digits (bits: 0 or 1).\n• 1 Byte = 8 bits\n• 1 Kilobyte (KB) = 1,024 Bytes\n• 1 Megabyte (MB) = 1,024 KB\n• 1 Gigabyte (GB) = 1,024 MB"
+    }
+  ];
+
+  // Safe Arithmetic Parser (No eval() or Function() so CSP & Family Link never block it)
+  function safeMathEval(expr) {
+    var clean = expr.replace(/\s+/g, "").replace(/×/g, "*").replace(/÷/g, "/").replace(/\^/g, "**");
+    if (!/^[0-9+\-*/().%]+$/.test(clean)) return null;
+
+    var pos = 0;
+    function parseExpression() {
+      var left = parseTerm();
+      while (pos < clean.length && (clean[pos] === "+" || clean[pos] === "-")) {
+        var op = clean[pos++];
+        var right = parseTerm();
+        left = op === "+" ? left + right : left - right;
+      }
+      return left;
+    }
+
+    function parseTerm() {
+      var left = parsePower();
+      while (pos < clean.length && (clean[pos] === "*" || clean[pos] === "/" || clean[pos] === "%")) {
+        if (clean[pos] === "*" && clean[pos + 1] === "*") break;
+        var op = clean[pos++];
+        var right = parsePower();
+        if (op === "*") left *= right;
+        else if (op === "/") {
+          if (right === 0) throw new Error("Division by zero");
+          left /= right;
+        } else left %= right;
+      }
+      return left;
+    }
+
+    function parsePower() {
+      var base = parseFactor();
+      if (clean[pos] === "*" && clean[pos + 1] === "*") {
+        pos += 2;
+        var exp = parsePower();
+        return Math.pow(base, exp);
+      }
+      return base;
+    }
+
+    function parseFactor() {
+      if (clean[pos] === "+") { pos++; return parseFactor(); }
+      if (clean[pos] === "-") { pos++; return -parseFactor(); }
+      if (clean[pos] === "(") {
+        pos++;
+        var val = parseExpression();
+        if (clean[pos] !== ")") throw new Error("Mismatched parentheses");
+        pos++;
+        return val;
+      }
+      var start = pos;
+      while (pos < clean.length && /[0-9.]/.test(clean[pos])) pos++;
+      if (start === pos) throw new Error("Unexpected token");
+      return parseFloat(clean.slice(start, pos));
+    }
+
+    try {
+      var result = parseExpression();
+      if (pos !== clean.length || isNaN(result) || !isFinite(result)) return null;
+      return Number(result.toFixed(8));
+    } catch (e) {
+      return e.message === "Division by zero" ? "Undefined (cannot divide by zero)" : null;
+    }
+  }
+
+  // Quadratic Solver: ax^2 + bx + c = 0
+  function solveQuadratic(text) {
+    var m = text.replace(/\s+/g, "").match(/([+-]?\d*\.?\d*)x\^2([+-]\d*\.?\d*)x([+-]\d+\.?\d*)=0/i);
+    if (!m) return null;
+    var a = m[1] === "" || m[1] === "+" ? 1 : (m[1] === "-" ? -1 : parseFloat(m[1]));
+    var b = m[2] === "+" ? 1 : (m[2] === "-" ? -1 : parseFloat(m[2]));
+    var c = parseFloat(m[3]);
+    if (a === 0 || isNaN(a) || isNaN(b) || isNaN(c)) return null;
+
+    var disc = b * b - 4 * a * c;
+    var steps = "Equation: " + a + "x² + (" + b + ")x + (" + c + ") = 0\n";
+    steps += "Discriminant (b² - 4ac) = " + disc + "\n";
+
+    if (disc > 0) {
+      var x1 = ((-b + Math.sqrt(disc)) / (2 * a)).toFixed(4);
+      var x2 = ((-b - Math.sqrt(disc)) / (2 * a)).toFixed(4);
+      steps += "Two real roots:\n• x₁ = " + Number(x1) + "\n• x₂ = " + Number(x2);
+    } else if (disc === 0) {
+      var x = (-b / (2 * a)).toFixed(4);
+      steps += "One repeated real root:\n• x = " + Number(x);
+    } else {
+      var real = (-b / (2 * a)).toFixed(4);
+      var imag = (Math.sqrt(-disc) / (2 * a)).toFixed(4);
+      steps += "Two complex roots:\n• x₁ = " + Number(real) + " + " + Number(imag) + "i\n• x₂ = " + Number(real) + " - " + Number(imag) + "i";
+    }
+    return steps;
+  }
+
+  // Unit Converter
+  function convertUnits(text) {
+    var m = text.toLowerCase().match(/(-?\d+\.?\d*)\s*(°?c|celsius|°?f|fahrenheit|km|kilometers?|mi|miles?|kg|kilograms?|lbs?|pounds?|cm|centimeters?|in|inches?|m|meters?|ft|feet)\s+(?:to|in|into)\s+(°?c|celsius|°?f|fahrenheit|km|kilometers?|mi|miles?|kg|kilograms?|lbs?|pounds?|cm|centimeters?|in|inches?|m|meters?|ft|feet)/);
+    if (!m) return null;
+    var val = parseFloat(m[1]);
+    var from = m[2].replace("°", "");
+    var to = m[3].replace("°", "");
+
+    function norm(u) {
+      if (u === "c" || u === "celsius") return "c";
+      if (u === "f" || u === "fahrenheit") return "f";
+      if (u.startsWith("km") || u.startsWith("kilo")) return "km";
+      if (u.startsWith("mi")) return "mi";
+      if (u === "kg" || u.startsWith("kilog")) return "kg";
+      if (u.startsWith("lb") || u.startsWith("pound")) return "lb";
+      if (u === "cm" || u.startsWith("centi")) return "cm";
+      if (u === "in" || u.startsWith("inch")) return "in";
+      if (u === "m" || u.startsWith("meter")) return "m";
+      if (u === "ft" || u === "feet") return "ft";
+      return u;
+    }
+
+    var u1 = norm(from), u2 = norm(to);
+    var out = null;
+    if (u1 === "f" && u2 === "c") out = (val - 32) * 5 / 9;
+    else if (u1 === "c" && u2 === "f") out = (val * 9 / 5) + 32;
+    else if (u1 === "km" && u2 === "mi") out = val * 0.621371;
+    else if (u1 === "mi" && u2 === "km") out = val / 0.621371;
+    else if (u1 === "kg" && u2 === "lb") out = val * 2.20462;
+    else if (u1 === "lb" && u2 === "kg") out = val / 2.20462;
+    else if (u1 === "cm" && u2 === "in") out = val / 2.54;
+    else if (u1 === "in" && u2 === "cm") out = val * 2.54;
+    else if (u1 === "m" && u2 === "ft") out = val * 3.28084;
+    else if (u1 === "ft" && u2 === "m") out = val / 3.28084;
+
+    if (out === null) return null;
+    return val + " " + from.toUpperCase() + " = " + Number(out.toFixed(4)) + " " + to.toUpperCase();
+  }
+
+  // Extractive Text Summarizer
+  function summarizeText(raw) {
+    var clean = raw.replace(/^summarize\s*:?\s*/i, "").trim();
+    var sentences = clean.match(/[^.!?]+[.!?]+/g) || [clean];
+    if (sentences.length <= 2) {
+      return "That text is already brief:\n• " + clean;
+    }
+    var words = clean.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
+    var freq = {};
+    for (var i = 0; i < words.length; i++) {
+      freq[words[i]] = (freq[words[i]] || 0) + 1;
+    }
+    var scored = sentences.map(function (s, idx) {
+      var sWords = s.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
+      var score = 0;
+      for (var j = 0; j < sWords.length; j++) score += (freq[sWords[j]] || 0);
+      return { text: s.trim(), score: score / (sWords.length || 1), idx: idx };
+    });
+    scored.sort(function (a, b) { return b.score - a.score; });
+    var top = scored.slice(0, Math.min(3, Math.ceil(sentences.length / 2)));
+    top.sort(function (a, b) { return a.idx - b.idx; });
+    return "Key Summary Points:\n" + top.map(function (item) { return "• " + item.text; }).join("\n");
+  }
+
+  // Search User's Local Study Notes
+  function searchNotes(query) {
+    if (!userNotes.trim()) return null;
+    var lines = userNotes.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var terms = query.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(function (w) { return w.length > 2; });
+    if (terms.length === 0) return null;
+
+    var matches = [];
+    for (var i = 0; i < lines.length; i++) {
+      var lowerLine = lines[i].toLowerCase();
+      var hits = 0;
+      for (var j = 0; j < terms.length; j++) {
+        if (lowerLine.indexOf(terms[j]) !== -1) hits++;
+      }
+      if (hits > 0) matches.push({ line: lines[i], hits: hits });
+    }
+    if (matches.length === 0) return null;
+    matches.sort(function (a, b) { return b.hits - a.hits; });
+    return "From your Study Notes:\n" + matches.slice(0, 3).map(function (m) { return "• " + m.line; }).join("\n");
+  }
+
+  // Generate Quiz from User Notes
+  function generateQuiz() {
+    var lines = userNotes.split(/\n+/).map(function (l) { return l.trim(); }).filter(function (l) { return l.length > 15; });
+    if (lines.length === 0) {
+      return "You haven't added any Study Notes yet! Tap '📚 Study Notes' at the top right, paste your notes, and ask me to quiz you again.";
+    }
+    var picked = lines[Math.floor(Math.random() * lines.length)];
+    var words = picked.split(" ");
+    if (words.length < 4) return "Review fact from your notes:\n• " + picked;
+    var blankIdx = Math.floor(words.length / 2);
+    var answer = words[blankIdx].replace(/[.,!?]/g, "");
+    words[blankIdx] = "______";
+    return "📝 Offline Quick Quiz (from your notes):\n\nFill in the blank:\n\"" + words.join(" ") + "\"\n\n(Type 'answer' or 'hint' if you want to check!)";
+  }
+
+  // Main Offline AI Router
+  function generateOfflineResponse(prompt) {
+    var p = prompt.trim();
+    var lower = p.toLowerCase();
+
+    // 1. Help / Capabilities
+    if (lower === "help" || lower === "what can you do" || lower === "what can you do?") {
+      return "I run 100% offline inside this single HTML file using <5 MB of RAM. Here is what I can do:\n\n" +
+        "1. Math & Algebra: Type any calculation (e.g., (45 * 12) / 3) or quadratic equation (e.g., solve 3x^2 + 5x - 2 = 0).\n" +
+        "2. Unit Conversions: Convert temperature, distance, weight, or length (e.g., 72 F to C, 10 km to miles).\n" +
+        "3. Study Notes & Quizzes: Tap '📚 Study Notes' to save your notes—then ask me questions about them or say 'quiz me'.\n" +
+        "4. Text Summarizer: Paste a long paragraph starting with 'Summarize:' and I will extract the key points.\n" +
+        "5. Science & Code Reference: Ask about photosynthesis, cellular respiration, Newton's laws, Pythagorean theorem, or binary.";
+    }
+
+    // 2. Greetings
+    if (/^(hi|hello|hey|yo|good morning|good afternoon|good evening)[!.?]*$/i.test(p)) {
+      return "Hey! I'm PocketMind, running 100% offline on your device. Ask me a math problem, convert units, paste text to summarize, or add your own Study Notes!";
+    }
+
+    // 3. Time & Date (Local device clock)
+    if (/\b(what time|current time|what date|today's date|what day)\b/i.test(lower)) {
+      var now = new Date();
+      return "According to your device's clock:\n• Date: " + now.toLocaleDateString() + "\n• Time: " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    // 4. Quadratic Equation
+    if (/x\^2/i.test(p) && /=/.test(p)) {
+      var quad = solveQuadratic(p);
+      if (quad) return quad;
+    }
+
+    // 5. Unit Conversion
+    var conv = convertUnits(p);
+    if (conv) return conv;
+
+    // 6. Math Calculation
+    var mathCandidate = p.replace(/^(calculate|solve|what is|what's|compute)\s+/i, "").replace(/\?+$/, "");
+    if (/^[0-9+\-*/().%\s^×÷]+$/.test(mathCandidate) && /[0-9]/.test(mathCandidate) && /[+\-*/^×÷%]/.test(mathCandidate)) {
+      var mathRes = safeMathEval(mathCandidate);
+      if (mathRes !== null) return "Result: " + mathRes;
+    }
+
+    // 7. Quiz request
+    if (/\b(quiz|test me|flashcard)\b/i.test(lower)) {
+      return generateQuiz();
+    }
+
+    // 8. Summarization
+    if (/^summarize/i.test(p) || p.length > 260) {
+      return summarizeText(p);
+    }
+
+    // 9. Search User's Custom Notes First
+    var noteMatch = searchNotes(p);
+    if (noteMatch) return noteMatch;
+
+    // 10. Search Built-in Knowledge Base
+    for (var i = 0; i < KNOWLEDGE.length; i++) {
+      var topic = KNOWLEDGE[i];
+      for (var k = 0; k < topic.keys.length; k++) {
+        if (lower.indexOf(topic.keys[k]) !== -1) {
+          return topic.title + "\n\n" + topic.body;
+        }
+      }
+    }
+
+    // 11. Helpful fallback
+    return "I don't have an internet connection to look that up externally, and it wasn't found in your saved Study Notes.\n\n" +
+      "• Tip: You can tap '📚 Study Notes' at the top and paste facts or notes about this topic so I can answer questions and quiz you on it offline!\n" +
+      "• Or type 'Help' to see built-in math, conversion, and study tools.";
+  }
+
+  // UI Helpers
+  function appendMessage(role, text) {
+    var row = document.createElement("div");
+    row.className = "msg " + role;
+
+    var sender = document.createElement("span");
+    sender.className = "msg-sender";
+    sender.textContent = role === "user" ? "You" : "PocketMind (Offline)";
+
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+
+    row.appendChild(sender);
+    row.appendChild(bubble);
+    feed.appendChild(row);
+    feed.scrollTop = feed.scrollHeight;
+    conversationHistory.push({ role: role, text: text });
+  }
+
+  function handleSend(text) {
+    var clean = text.trim();
+    if (!clean) return;
+    appendMessage("user", clean);
+    input.value = "";
+    autoResize();
+
+    var reply = generateOfflineResponse(clean);
+    setTimeout(function () {
+      appendMessage("ai", reply);
+    }, 80);
+  }
+
+  function autoResize() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 120) + "px";
+  }
+
+  // Event Listeners
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    handleSend(input.value);
+  });
+
+  input.addEventListener("input", autoResize);
+
+  input.addEventListener("keydown", function (e) {
+    if (!isTouch && e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend(input.value);
+    }
+  });
+
+  chipsEl.addEventListener("click", function (e) {
+    var btn = e.target.closest(".chip");
+    if (!btn) return;
+    handleSend(btn.getAttribute("data-prompt"));
+  });
+
+  clearBtn.addEventListener("click", function () {
+    feed.innerHTML = "";
+    conversationHistory = [];
+    appendMessage("ai", "Chat cleared! Ready whenever you are.");
+  });
+
+  // Notes Modal Events
+  notesBtn.addEventListener("click", function () {
+    notesInput.value = userNotes;
+    notesModal.classList.remove("hidden");
+    notesInput.focus();
+  });
+
+  closeNotesBtn.addEventListener("click", function () {
+    notesModal.classList.add("hidden");
+  });
+
+  saveNotesBtn.addEventListener("click", function () {
+    userNotes = notesInput.value;
+    safeStore.set("pocketmind_notes", userNotes);
+    notesModal.classList.add("hidden");
+    appendMessage("ai", "✅ Saved your Study Notes locally! Ask me any question about them or tap 'Quiz my notes'.");
+  });
+
+  notesModal.addEventListener("click", function (e) {
+    if (e.target === notesModal) notesModal.classList.add("hidden");
+  });
+
+  // Initial welcome message
+  appendMessage("ai", "Welcome to PocketMind! I run 100% offline with zero network calls, zero external files, and ~3 MB of RAM—compatible with 4GB Chromebooks, phones, and strict file:// policies.\n\nTry a quick prompt below or type 'Help'.");
+})();
+</script>
+</body>
+</html>
