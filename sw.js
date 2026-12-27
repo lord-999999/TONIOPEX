@@ -32,11 +32,33 @@ const FILES_TO_CACHE = [
           games + singleplayer + 'loyalty.html',
           games + singleplayer + 'chessy.html',
           games + singleplayer + 'QuizBlitz.html',
-          games + singleplayer + 'Gun Runner.html',// offline games category
+          games + singleplayer + 'Gun%20Runner.html',
+          games + singleplayer + 'Swift_Swing.html',
+          games + singleplayer + 'Endless_Quiz.html',
+          games + singleplayer + 'Gods_Arena.html',
+          games + singleplayer + 'Rubiks%20cube.html',
+          games + singleplayer + 'fire.html',
+          games + singleplayer + 'Lord%20Nitro.html',
+          games + singleplayer + 'rubix.html',
+          games + singleplayer + 'StarCatcher.html',
+          games + singleplayer + 'Gamer-t20%20minecraft.html',
+          games + singleplayer + 'Drop%20Four.html',
+          games + singleplayer + 'Foot5.html',
+          games + singleplayer + '2d-Soccer.html',
+          games + singleplayer + 'swarm-arena.html',
+          games + singleplayer + 'BrickLab%203D.html',
+          games + singleplayer + 'VORTEX%20rpg.html',
+          games + singleplayer + 'GTA_6.html',
+          games + singleplayer + 'Html5_tictactoe.html',
+          games + singleplayer + 'Spooky%20Scary%20Halloween%20Game',
+          games + singleplayer + 'three.min.js',
+      // offline games category
 
      apps + learn + 'Learn_HTML5.html',
      apps + learn + 'code-quest.html',
      apps + learn + 'prepforge_ng_v3.html',
+     apps + learn + 'chess_academy_tutor2.html',
+     apps + learn + 'Offline-study-pal.html',
 
      apps + tools + 'calc.html',
      apps + tools + 'markdown.html',
@@ -44,6 +66,14 @@ const FILES_TO_CACHE = [
      apps + tools + 'logo-forge-encoder.html',
      apps + tools + 'logo-forge.html',
      apps + tools + 'gloo-strike-character-customize.html',
+     apps + tools + 'height.html',
+     apps + tools + 'company_name_v2.html',
+     apps + tools + 'name_maker.html',
+     apps + tools + 'company_name.html',
+     apps + tools + 'Tip.html',
+     apps + tools + 'devterm-pro-v2%20(1).html',
+     apps + tools + 'Tip.html',
+     apps + tools + 'three.min.js',
      apps + tools + assets + 'console.js',
 
      apps + messaging + 'The-Commons-Official.html',
@@ -62,7 +92,7 @@ const FILES_TO_CACHE = [
 
      apps + music + 'music.html',
      apps + music + 'Repeat%20Toggle%20music%20player.html',
-     apps + music + 'crate—offline music player.html',
+     apps + music + 'crate—offline%20music%20player.html',
 
       
   `${FIREBASE_BASE}firebase-app.js`,
