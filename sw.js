@@ -106,7 +106,7 @@ self.addEventListener('install', event => {
     await Promise.allSettled(
       FILES_TO_CACHE.map(async file => {
         const request = new Request(file, { cache: 'reload' });
-        const response = await fetch(request);
+        const response = await fetch(request, { cache: 'no-cache' });
 
         if (response.ok) {
           await cache.put(request, response);
