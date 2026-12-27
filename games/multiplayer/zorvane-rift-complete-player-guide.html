@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Zorvane Rift — Complete Player Guide</title>
+<style>
+:root{--bg:#080d19;--panel:#111b30;--panel2:#17243d;--line:#2b3c5c;--text:#edf3ff;--muted:#aab8d0;--gold:#ffc857;--blue:#65b8ff;--green:#58d69a;--red:#ff7777}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;background:radial-gradient(circle at 80% 0%,#172b4b 0,transparent 34%),var(--bg);color:var(--text);font:16px/1.7 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:#8ecbff}.wrap{max-width:1180px;margin:auto;padding:22px}.hero{padding:46px 28px 34px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(130deg,#172847ed,#0c1425f2);box-shadow:0 18px 55px #0006}
+.kicker{color:var(--gold);font-weight:900;letter-spacing:.18em;text-transform:uppercase;font-size:.75rem}.hero h1{font-size:clamp(2.4rem,7vw,5rem);line-height:1.02;margin:12px 0;color:var(--gold);letter-spacing:.04em}.hero p{max-width:850px;color:#d2def1;font-size:1.12rem}.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}.chip{border:1px solid #466084;background:#1a2b47;border-radius:99px;padding:6px 12px;font-size:.82rem;color:#d9eaff}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;margin-top:22px}.side{position:sticky;top:14px;align-self:start;max-height:calc(100vh - 28px);overflow:auto;padding:16px;border:1px solid var(--line);border-radius:18px;background:#0e1728ed}.side strong{display:block;color:var(--gold);margin-bottom:10px}.side a{display:block;text-decoration:none;color:#c8d7ee;padding:6px 8px;border-radius:8px;font-size:.9rem}.side a:hover{background:#1b2b46;color:white}.content{min-width:0}.section{background:linear-gradient(145deg,#121e33,#0d1728);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 10px 30px #0002}.section h2{font-size:1.65rem;margin:0 0 12px;color:var(--gold)}.section h3{font-size:1.13rem;color:#a9d6ff;margin:22px 0 7px}.section h4{margin:12px 0 4px;color:#fff}.muted{color:var(--muted)}.note{border-left:4px solid var(--blue);padding:11px 14px;background:#152945;border-radius:0 10px 10px 0;margin:14px 0}.warn{border-left-color:var(--gold);background:#302817}.good{border-left-color:var(--green);background:#122c29}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.tile{padding:14px;border:1px solid #2c4162;background:#14223a;border-radius:13px}.tile b{color:#fff}.tile p{margin:5px 0 0;color:#bdcbe0;font-size:.94rem}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.93rem}th,td{text-align:left;padding:10px;border-bottom:1px solid #2b3c58;vertical-align:top}th{color:#9ed2ff;background:#14243c}td{color:#d5deec}
+kbd{background:#253653;border:1px solid #52698b;border-bottom-width:3px;border-radius:6px;padding:2px 7px;color:#fff;font:700 .86rem ui-monospace,monospace;white-space:nowrap}
+details{border:1px solid #2a3d5e;border-radius:11px;margin:9px 0;background:#111e33}summary{cursor:pointer;padding:12px 15px;font-weight:800;color:#d8e9ff}details .inside{padding:0 15px 14px;color:#c1cee1}
+.searchbar{display:flex;gap:8px;margin:16px 0}.searchbar input{flex:1;min-width:0;padding:12px 14px;border-radius:10px;border:1px solid #52698b;background:#0a1323;color:white;font:inherit}.searchbar button,.topbtn{border:1px solid #52698b;background:#1c3151;color:white;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer}.topbtn{position:fixed;right:16px;bottom:16px;z-index:10;background:#ffc857;color:#111;border:0}
+.tocmobile{display:none}.footer{padding:25px;text-align:center;color:#8495b0;font-size:.88rem}.tag{display:inline-block;padding:2px 8px;border-radius:6px;background:#203653;color:#a9d6ff;font-size:.8rem;font-weight:800}.step{counter-increment:step;position:relative;padding-left:48px;margin:15px 0}.step:before{content:counter(step);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#111;font-weight:900}.steps{counter-reset:step}
+.hide{display:none!important}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:relative;top:auto;max-height:none}.side nav{columns:2}.wrap{padding:12px}.hero{padding:30px 20px}.section{padding:18px}.tocmobile{display:block}}
+@media(max-width:520px){.side nav{columns:1}.searchbar{flex-direction:column}.section h2{font-size:1.4rem}td,th{padding:8px;font-size:.85rem}}
+@media print{body{background:#fff;color:#111}.hero,.section,.side,.tile,details{background:#fff;color:#111;border-color:#bbb;box-shadow:none}.hero p,.muted,.tile p,td,.inside{color:#333}.side{position:static;max-height:none}.layout{display:block}.side nav{columns:3}a{color:#145a91}.topbtn,.searchbar{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero" id="top">
+<div class="kicker">The beginner-to-confident-player handbook</div>
+<h1>ZORVANE RIFT</h1>
+<p><b>The complete player guide.</b> Learn what to do from the moment you open the game, how to choose a mode, move, fight, loot, protect yourself, use your character power, work with a squad, drive vehicles, improve your loadout and save your progress. The explanations use everyday language and are written for players who are completely new.</p>
+<div class="chips"><span class="chip">Free browser game</span><span class="chip">PC and mobile</span><span class="chip">Third-person shooter</span><span class="chip">Battle Royale + team modes</span><span class="chip">Made by PALMEGA</span></div>
+</header>
+<div class="searchbar"><input id="search" type="search" placeholder="Search this guide: e.g. medkit, gloo wall, sniper, vehicle…"><button onclick="clearSearch()">Clear</button></div>
+<div class="layout">
+<aside class="side"><strong>GUIDE CONTENTS</strong><nav>
+<a href="#start">1. Start here</a><a href="#first-session">2. First match walkthrough</a><a href="#lobby">3. Lobby and profile</a><a href="#modes">4. Every game mode</a><a href="#maps">5. Maps</a><a href="#controls">6. Controls</a><a href="#mobile">7. Mobile controls</a><a href="#hud">8. Screen and HUD</a><a href="#movement">9. Movement</a><a href="#combat">10. Fighting basics</a><a href="#weapons">11. Weapons</a><a href="#inventory">12. Inventory and equipment</a><a href="#loot">13. Loot and supply crates</a><a href="#gloo">14. Gel / gloo walls</a><a href="#healing">15. Health and healing</a><a href="#grenades">16. Grenades</a><a href="#characters">17. Characters and powers</a><a href="#passives">18. Passive skills</a><a href="#pets">19. Pets</a><a href="#vehicles">20. Vehicles</a><a href="#tdm">21. Team Deathmatch and Betrayer</a><a href="#br">22. Battle Royale</a><a href="#economy">23. Coins, shop and armory</a><a href="#rank">24. Ranks and progress</a><a href="#locker">25. Locker and cosmetics</a><a href="#settings">26. Settings and saves</a><a href="#custom">27. Custom maps and skins</a><a href="#friends">28. Friends and communication</a><a href="#strategy">29. Beginner strategy</a><a href="#trouble">30. Problems and fixes</a><a href="#glossary">31. Simple glossary</a><a href="#faq">32. FAQ</a><a href="#limits">33. Important notes</a>
+</nav></aside>
+<main class="content">
+
+<section class="section" id="start"><h2>1. Start here: what is Zorvane Rift?</h2>
+<p>Zorvane Rift is a free 3D shooting game that runs inside a modern web browser. It is a <b>third-person shooter</b>: the camera normally looks at your character from behind, so you can see both your character and the area around them. You do not need to install a traditional game program to start playing. Open the game page and press <b>PLAY</b>.</p>
+<div class="grid">
+<div class="tile"><b>Fight</b><p>Use guns and melee weapons to defeat opponents. Aim carefully, manage ammunition and reload.</p></div>
+<div class="tile"><b>Survive</b><p>In Battle Royale, collect equipment, stay inside the safe area and try to be the last player or squad alive.</p></div>
+<div class="tile"><b>Work together</b><p>In team modes, help teammates, share information, heal nearby allies and avoid wandering off alone.</p></div>
+<div class="tile"><b>Build your fighter</b><p>Choose characters, powers, passive skills, pets, outfits, auras and other unlockable items.</p></div>
+</div>
+<div class="note"><b>Important:</b> the game has different rules in different modes. A weapon-buy round in Team Deathmatch is not the same as finding equipment in Battle Royale. Always check the mode description before a match begins.</div>
+<h3>What you are trying to achieve</h3>
+<p>There is no single objective for every match. In a team match, help your side win the rounds or score race. In Battle Royale, survive until the other players or squads are eliminated. In a duel, defeat the one opponent. In training, practise without the pressure of a normal competitive match.</p>
+</section>
+
+<section class="section" id="first-session"><h2>2. Your first session: from opening the game to finishing a match</h2>
+<div class="steps">
+<div class="step"><b>Open the game.</b><br>Wait for the battlefield and online services to finish loading. If you are on a phone, rotate it sideways into landscape mode. If the screen refuses to rotate, check that automatic screen rotation is enabled on your phone.</div>
+<div class="step"><b>Choose how to play.</b><br>The game offers an offline option that saves on the current device and an online option for multiplayer and cloud-save features. Choose the option that matches what you want to do. Online play needs an internet connection.</div>
+<div class="step"><b>Look around the lobby.</b><br>Find your profile, game modes, squad options, character selection, locker, store and settings. You do not need to buy anything before your first practice match.</div>
+<div class="step"><b>Pick a mode.</b><br>For a complete beginner, start with Static Training or Moving Training. Then try a team mode or Battle Royale once you understand aiming, firing, reloading and healing.</div>
+<div class="step"><b>Choose a map and squad size if the mode allows it.</b><br>Bermuda Yard and Container Port are the standard arena choices. Battle Royale uses its own large island map. Some modes set their map automatically.</div>
+<div class="step"><b>Check your character and equipment.</b><br>Choose a character you own, review its power, equip any useful passive skills or pet you have unlocked, and make sure you understand the controls.</div>
+<div class="step"><b>Start the match.</b><br>Press PLAY or the relevant launch button. During the match, follow the objective for the mode you selected.</div>
+<div class="step"><b>Stay alive and help your team.</b><br>Move between cover, watch your health, reload before a fight when possible, use your equipment and communicate with teammates.</div>
+<div class="step"><b>Finish and review.</b><br>When the match ends, check the result, rewards or progress shown. Return to the lobby to change your setup or play again.</div>
+</div>
+</section>
+
+<section class="section" id="lobby"><h2>3. Understanding the lobby and profile</h2>
+<p>The lobby is the main starting area. It is where you prepare before entering a match.</p>
+<div class="grid">
+<div class="tile"><b>Profile</b><p>Shows your player identity and competitive rank information. The default rank label shown for a new profile is Rookie Operative.</p></div>
+<div class="tile"><b>Modes</b><p>Choose Team Deathmatch, Betrayer, Battle Royale / FFA, Team Battle Royale, 1v1 or a training activity.</p></div>
+<div class="tile"><b>Squad</b><p>Choose the number of players per team where supported, invite friends and use the host-match tools.</p></div>
+<div class="tile"><b>Locker</b><p>Manage character appearance, auras, emotes, pets and other cosmetic or gameplay unlocks.</p></div>
+<div class="tile"><b>Perks & Store</b><p>Spend earned in-game coins on available characters, passive perks, pets, melee options, emotes and appearance items.</p></div>
+<div class="tile"><b>Settings & Save</b><p>Adjust sensitivity, graphics, sound, crosshair, key bindings and mobile button layout. Export or import your save data.</p></div>
+</div>
+<h3>Lobby emotes</h3><p>The lobby includes emotes such as Wave, Dance, Flex and Bow. Other emotes, including Backflip, Push-Ups, Victory Spin and Zen Hover, appear as unlockable store items.</p>
+<h3>Hosting a pit match</h3><p>The host-match panel offers formats including Battle Royale (all vs all), Team (two teams) and 1v1 Pit, followed by a launch option for invited players. The lobby also has an online friends area. The exact people available to invite depends on who is online and the multiplayer service connection.</p>
+</section>
+
+<section class="section" id="modes"><h2>4. Every game mode explained</h2>
+<h3>Team Deathmatch — 4v4</h3><p>Two teams fight in rounds. Your job is to help your team eliminate the opposing side and win the match. The mode uses a tactical armory and a buying period before combat. Use the buying time to choose weapons and equipment instead of running into battle unprepared. The lobby describes this mode as first to five.</p>
+<h3>Betrayer — 4v4</h3><p>This mode looks like a normal four-versus-four team fight, but one player has a secret traitor role. It is played over two rounds. In Round 1, your team is told that one of its three other Blue teammates is secretly working for Orange. Your job is to survive while paying attention to suspicious behaviour. In Round 2, the player is told that they are the sole traitor and must secretly eliminate the Blue team for Orange. Do not assume that every teammate is trustworthy in this special mode.</p>
+<h3>Battle Royale / Free-for-All (FFA)</h3><p>Players parachute onto a large island, search for loot, fight opponents and try to survive while the safe area gets smaller. FFA means every player is fighting for themselves rather than relying on a normal two-team setup. The lobby advertises up to 31 players. The island is selected automatically for this mode.</p>
+<h3>Team Free-for-All / Team Battle Royale</h3><p>This is the squad-based Battle Royale experience. Work with your squad, collect FF Coins, use vending machines and take advantage of revival or buy-back systems where available. The aim is to outlast the other squads, not simply to collect the most loot.</p>
+<h3>1v1 Duel</h3><p>Face one opponent in a small pit. The mode is about aim, movement and decision-making. It includes an armory loadout selection or buy phase, so choose weapons that suit the distance and your comfort level.</p>
+<h3>Training: Static</h3><p>Practise on targets that stay still. Use this to learn how the crosshair works, how quickly a weapon fires, how recoil or spread feels and where your shots land. Try different weapon types.</p>
+<h3>Training: Moving</h3><p>Practise against bots that move from side to side. This teaches you to follow a moving target with your aim instead of firing at the place where the target used to be.</p>
+<div class="note good"><b>Suggested learning order:</b> Static Training → Moving Training → 1v1 Duel → Team Deathmatch → Battle Royale. This is a learning suggestion, not a rule enforced by the game.</div>
+</section>
+
+<section class="section" id="maps"><h2>5. Maps and choosing a battlefield</h2>
+<div class="grid">
+<div class="tile"><b>Bermuda Yard</b><p>An arena with multi-storey houses, trees and open courtyards. Buildings and trees can break up sight lines, while courtyards leave you more exposed.</p></div>
+<div class="tile"><b>Container Port</b><p>A tight arena made from shipping-container lanes. Narrow passages create close fights, while the lanes allow quick flanks around opponents.</p></div>
+<div class="tile"><b>Custom Map</b><p>Allows you to play an imported JSON arena layout. You need a compatible map file created for the game's map format.</p></div>
+<div class="tile"><b>Battle Royale Island</b><p>The large island used for Battle Royale-style matches. The mode selects it automatically rather than asking you to choose a small arena.</p></div>
+</div>
+<h3>How to think about the maps</h3><ul><li>Use houses and solid objects to avoid being visible from every direction.</li><li>Do not stand still in an open courtyard while enemies can see you.</li><li>In Container Port, check corners and side lanes because an enemy can approach from a different container row.</li><li>Remember where you came from so you do not run in circles when escaping.</li></ul>
+</section>
+
+<section class="section" id="controls"><h2>6. PC keyboard and mouse controls</h2>
+<p>The following is the control guide shown by the game. Your settings may have different bindings if you have changed them. Open Settings and use the key-binding area to reassign an action.</p>
+<table><thead><tr><th>Action</th><th>Default key / input</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Move</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Move forward, left, backward and right.</td></tr>
+<tr><td>Aim</td><td>Mouse movement</td><td>Turn your view and point your weapon.</td></tr>
+<tr><td>Fire</td><td>Left mouse button</td><td>Shoot the selected firearm.</td></tr>
+<tr><td>Jump</td><td><kbd>Space</kbd></td><td>Jump. Holding Space at a container can climb it. Holding it while flying a jet makes the jet climb.</td></tr>
+<tr><td>Sprint</td><td><kbd>Shift</kbd></td><td>Move faster while running.</td></tr>
+<tr><td>Auto-run</td><td><kbd>F</kbd></td><td>Toggle auto-run. In a vehicle, turn your view to steer when using the vehicle auto-run control.</td></tr>
+<tr><td>Gloo / gel wall</td><td><kbd>Q</kbd></td><td>Place a temporary wall for cover.</td></tr>
+<tr><td>Medkit</td><td><kbd>H</kbd></td><td>Use a medkit. In a team situation, a nearby teammate who needs healing may be prioritised first.</td></tr>
+<tr><td>Grenade</td><td><kbd>G</kbd></td><td>Throw the selected grenade.</td></tr>
+<tr><td>Frag / smoke toggle</td><td><kbd>K</kbd></td><td>Switch between Frag and Smoke grenade types.</td></tr>
+<tr><td>Crouch</td><td><kbd>C</kbd></td><td>Crouch to make yourself lower while moving or aiming.</td></tr>
+<tr><td>Character power</td><td><kbd>B</kbd></td><td>Activate your selected character's special ability when it is ready.</td></tr>
+<tr><td>Drop weapon</td><td><kbd>X</kbd></td><td>Drop the currently selected weapon, if the inventory rules allow it.</td></tr>
+<tr><td>Enter / exit vehicle</td><td><kbd>E</kbd></td><td>Get into a nearby available vehicle or leave the one you are using.</td></tr>
+<tr><td>Throttle / accelerate</td><td><kbd>↑</kbd></td><td>Accelerate a vehicle.</td></tr>
+<tr><td>Brake</td><td><kbd>↓</kbd></td><td>Slow down or brake a vehicle.</td></tr>
+<tr><td>Weapon selection</td><td><kbd>1</kbd> to <kbd>5</kbd></td><td>Select a weapon slot.</td></tr>
+<tr><td>Sniper scope</td><td><kbd>Z</kbd> or right mouse button</td><td>Use the scope when the selected weapon supports it.</td></tr>
+<tr><td>Reload</td><td><kbd>R</kbd></td><td>Reload the current firearm when it needs ammunition.</td></tr>
+<tr><td>Big map</td><td><kbd>M</kbd></td><td>Open the larger map view.</td></tr>
+<tr><td>Quick team messages</td><td><kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd></td><td>Send preset team messages. The visible quick messages include “Come to me”, “Heal me” and “I’ll heal you”.</td></tr>
+<tr><td>Buy-back</td><td><kbd>H</kbd> when its nearby prompt is available</td><td>In the team Battle Royale context, open the buy-back option near a revival station. This is context-sensitive and shares a key with the medkit action.</td></tr>
+</tbody></table>
+<div class="note warn"><b>Key reminder:</b> the game supports custom key bindings. If a key behaves differently on your copy, check the live Settings panel rather than assuming the default has not been changed.</div>
+</section>
+
+<section class="section" id="mobile"><h2>7. Playing on a phone or tablet</h2>
+<p>Use landscape orientation. The game displays a prompt asking you to turn your phone sideways because the battlefield and touch buttons need the wider screen.</p>
+<h3>Touch basics</h3><ul><li><b>Left thumb:</b> use the on-screen movement joystick to walk in the direction you want.</li><li><b>Right side of screen:</b> drag to turn the camera and aim.</li><li><b>Action buttons:</b> tap the on-screen buttons for firing, jumping, gloo wall, medkit, grenade, crouch, character power, scope, reload, weapon changes, vehicle and other actions.</li><li><b>Minimap:</b> tap the minimap to open the big map on a phone.</li><li><b>Ping:</b> use the map or ping control to mark a location for your team.</li></ul>
+<p>The touch HUD includes controls labelled FIRE, JUMP, GEL, MED, FRAG, CROUCH, POWER, SCOPE, DROP, CHAT, CAR, RUN and EMOTE. Some controls only make sense when the relevant item, ability or vehicle is available.</p>
+<h3>Make the controls comfortable</h3><ol><li>Open Settings in the Locker.</li><li>Choose Edit mobile layout.</li><li>Move a button to a position your thumb can reach comfortably.</li><li>Adjust its size if it is too small or covers too much of the screen.</li><li>Press Done to keep the layout.</li></ol>
+<p>Driving controls on mobile can be configured to use the joystick. The game also offers a minimap size and X/Y position adjustment.</section>
+
+<section class="section" id="hud"><h2>8. Understanding the match screen (HUD)</h2>
+<p>HUD means “heads-up display”. It is the information and buttons drawn over the 3D world while you play.</p>
+<div class="grid">
+<div class="tile"><b>Health bar</b><p>Shows how much health your character has left. When it becomes low, find cover and heal if it is safe to do so.</p></div>
+<div class="tile"><b>Crosshair</b><p>The small marker near the centre of the screen helps you aim. Its shape changes for different weapon types and its colour can be adjusted in Settings.</p></div>
+<div class="tile"><b>Minimap</b><p>Gives a small view of nearby map space. You can adjust its size and position on mobile.</p></div>
+<div class="tile"><b>Team status</b><p>In squad modes, shows how many team members are alive or down. Watch it so you know when teammates need help.</p></div>
+<div class="tile"><b>Kill / event feed</b><p>Shows short messages about important combat events and team activity.</p></div>
+<div class="tile"><b>Weapon and item controls</b><p>Show which weapon or utility item you can select or use.</p></div>
+<div class="tile"><b>Match messages</b><p>Show round starts, objectives, warnings, elimination messages and other short updates.</p></div>
+<div class="tile"><b>Interaction prompts</b><p>Tell you when you are close enough to open a crate, use a vending machine, enter a vehicle or interact with something.</p></div>
+</div>
+</section>
+
+<section class="section" id="movement"><h2>9. Movement, positioning and staying alive</h2>
+<h3>Walk and run</h3><p>Use the movement controls to travel. Sprint when you need to cross a dangerous open space or reach a teammate quickly. Sprinting is not always the best choice: moving more carefully can help you control where you are going and avoid running straight into an opponent.</p>
+<h3>Jump</h3><p>Jump to move over small obstacles or change your movement pattern. The game also describes holding Jump at a container to climb it. When flying a jet, holding Jump makes the jet climb.</p>
+<h3>Crouch</h3><p>Crouch lowers your character. Use it when you want to present a smaller target or move carefully around cover. It does not make you invincible; an enemy can still hit you.</p>
+<h3>Use cover</h3><p>Cover is anything that blocks or interrupts enemy fire, such as a building, container or placed gel wall. Move from one safe piece of cover to another rather than standing in the open.</p>
+<h3>Watch your surroundings</h3><ul><li>Look ahead before crossing a road, yard or open lane.</li><li>Do not focus only on the enemy directly in front of you; another opponent may approach from the side.</li><li>In team modes, stay close enough to support your squad.</li><li>In Battle Royale, keep an eye on the map and the shrinking safe zone.</li></ul>
+</section>
+
+<section class="section" id="combat"><h2>10. Fighting: aiming, firing and winning exchanges</h2>
+<p>A fight is not just about pressing Fire as quickly as possible. You need to point your weapon at the opponent, choose a suitable distance, manage ammunition and avoid taking unnecessary damage.</p>
+<h3>A simple fighting routine</h3><ol><li>Notice the opponent and find cover if possible.</li><li>Turn your camera until the crosshair is on or near the target.</li><li>Choose a weapon that suits the distance. A shotgun is designed for close range; a sniper is for much longer range.</li><li>Fire while keeping your aim on the target.</li><li>Stop to reload when you have a safe moment, not when an opponent is already rushing you.</li><li>If your health drops, move behind cover and use a medkit when safe.</li><li>Change position after a fight so enemies cannot easily predict where you will remain.</li></ol>
+<h3>Headshots and the crosshair</h3><p>The game includes headshot-focused practice and weapons with different headshot behaviour. Aim towards the upper part of an opponent when you can do so accurately. Do not sacrifice all accuracy by moving the mouse or dragging the screen too wildly.</p>
+<h3>Weapon range and spread</h3><p>Each weapon has its own damage, firing speed, range, magazine size and spread. Spread means shots may fan out rather than all travelling to exactly the same point. Shotguns fire multiple pellets and use a wider circular crosshair. Snipers use a fine precision crosshair.</p>
+</section>
+
+<section class="section" id="weapons"><h2>11. Weapons: types and the full listed weapon selection</h2>
+<p>The game contains standard weapon types plus a large collection of additional weapons. The following list is taken from the weapon definitions in the supplied game file. Names are grouped by the kind of job they are suited to; this is a plain-language guide, not a claim that one weapon is always best.</p>
+<h3>Built-in weapon set</h3><table><tr><th>Weapon</th><th>Best understood as</th></tr><tr><td>SMG</td><td>Fast-firing close-to-medium-range weapon.</td></tr><tr><td>Machine Gun</td><td>High-capacity automatic weapon for sustained fire.</td></tr><tr><td>Shotgun</td><td>Close-range weapon that fires several pellets at once.</td></tr><tr><td>Rifle</td><td>General-purpose firearm for a range of encounters.</td></tr><tr><td>Sniper</td><td>Long-range, high-damage weapon with a scope.</td></tr><tr><td>Sword</td><td>Melee weapon: you must get very close to hit.</td></tr><tr><td>Scythe</td><td>Unlockable melee option that can replace the sword.</td></tr></table>
+<h3>Additional pistols</h3><p>USP-45, Glock-18, Desert Eagle, Five-SeveN and R8 Revolver.</p>
+<h3>Additional SMGs</h3><p>P90, MP5, UMP-45, Kriss Vector and MAC-10.</p>
+<h3>Additional rifles</h3><p>M4A1, AK-47, XM8, SCAR-H, AUG, FAMAS and G36C.</p>
+<h3>Additional sniper rifles</h3><p>AWM, Dragunov SVD, Barrett M82 and Kar98k.</p>
+<h3>Additional light machine guns (LMGs)</h3><p>M249 SAW, Negev and PKM.</p>
+<h3>Additional shotguns</h3><p>SPAS-12, AA-12 and Double Barrel.</p>
+<h3>Additional melee weapons</h3><p>Katana, Machete and Battle Axe.</p>
+<div class="note"><b>How to choose:</b> use a shotgun or fast SMG when an opponent is close; use a rifle for flexible everyday fighting; use a sniper when you can keep distance and aim carefully; use melee only when you can safely get close. These are general weapon-role explanations based on their types.</div>
+<h3>Weapon slots and carrying limits</h3><p>The game groups weapons into slot families. The code defines space for up to two A-slot weapons, one B-slot weapon and one S-slot melee weapon. In everyday terms, you cannot carry every weapon at once. If a slot is full, you may need to replace or drop something before taking another weapon. Some modes provide a starting loadout or armory purchase instead of asking you to find every weapon.</p>
+<h3>Reload and scope</h3><p>Reload with <kbd>R</kbd>. Sniper weapons and other supported scoped weapons can use the scope control. The scope is not useful if the target is too close or you cannot keep the target in view.</p>
+</section>
+
+<section class="section" id="inventory"><h2>12. Inventory, armour and equipment</h2>
+<p>Your inventory is the collection of weapons and useful items your character is carrying. Inventory limits matter: the game checks whether you have room before allowing certain pickups.</p>
+<h3>Armour</h3><p>The armory and vending machine lists include body vests and helmets in Levels 1, 2 and 3. Higher levels are presented as stronger equipment. Armour helps protect you, but it does not make you impossible to defeat. The passive skill Andrew can reduce vest and helmet durability loss.</p>
+<h3>Other equipment</h3><ul><li><b>Medkits:</b> restore health.</li><li><b>Gel walls:</b> create temporary cover.</li><li><b>Grenades:</b> give you an explosive or smoke utility option.</li><li><b>FF Coins:</b> used in the team Battle Royale economy for vending machine purchases and some team recovery actions.</li></ul>
+<p>When a supply crate says “Your inventory rules still apply”, it means an item may be unavailable if your carrying slots or item limits are already full.</p>
+</section>
+
+<section class="section" id="loot"><h2>13. Ground loot, supply crates and choosing items</h2>
+<p>In Battle Royale-style play, you need to collect equipment from the battlefield. The game includes supply crates that can be opened when you are close enough. A prompt appears when a crate is nearby, followed by an <b>OPEN CRATE</b> interaction.</p>
+<h3>How to open and loot a crate</h3><ol><li>Move close to the crate until the nearby prompt appears.</li><li>Tap the crate prompt on a phone or use <kbd>F</kbd> on a keyboard.</li><li>Read the list of items inside.</li><li>Choose the item you actually need. The crate lets you choose items rather than forcing you to take everything.</li><li>If an item cannot be taken, check whether your weapon slots or inventory limit are full.</li><li>Close the crate panel when you are finished. On keyboard, the panel can be closed with Escape or the interaction key shown by the game.</li></ol>
+<p>The game code handles crate pickups for weapons and other item types, and checks inventory rules before giving an item. Crates can contain a mixture of useful rewards; the exact contents depend on the crate generated in that match.</p>
+<h3>Looting priorities for a new player</h3><ul><li>First make sure you have a weapon you can use.</li><li>Take ammunition or a replacement weapon when needed.</li><li>Collect healing supplies if you have room.</li><li>Take gel walls so you can create cover during a fight.</li><li>Pick up armour when available.</li><li>Do not spend too long staring at the crate while standing in an exposed place.</li></ul>
+<div class="note warn">The supplied game file confirms the crate interaction and inventory checks, but it does not define one fixed guaranteed list of contents for every crate. Do not assume every crate contains the same items.</div>
+</section>
+
+<section class="section" id="gloo"><h2>14. Gel walls / gloo walls: making emergency cover</h2>
+<p>A gel wall is a temporary wall that you place in the battlefield. It gives you something to hide behind when you are caught in an open area or need a moment to heal or reload.</p>
+<h3>How they work</h3><ul><li>Use <kbd>Q</kbd> on the default keyboard setup, or tap the GEL button on mobile.</li><li>The wall blocks enemy bullets.</li><li>You can shoot through your own wall, but shots fired through your own wall deal <b>25% less damage</b>.</li><li>You can have a maximum of <b>two walls</b> active at once.</li><li>There is a <b>three-second cooldown</b> between placements.</li><li>Walls can be broken, and the game notes that they break faster than ordinary solid map structures.</li></ul>
+<h3>Good times to use a wall</h3><ul><li>When you are caught crossing an open area.</li><li>When you need a short moment to reload or use a medkit.</li><li>When you want to protect a teammate who is down or exposed.</li><li>When you need to interrupt an enemy's clear line of sight.</li></ul>
+<h3>Do not waste your wall</h3><p>Place it where it actually blocks the enemy's view or bullets. A wall behind you will not protect you from an opponent in front. Remember the two-wall limit and the cooldown, so avoid placing one without a reason.</p>
+<p>The Nairi passive skill improves gel walls by giving them extra strength and automatic healing. There is also a perk line that increases wall strength, and a locker category for gloo wall skins.</p>
+</section>
+
+<section class="section" id="healing"><h2>15. Health, medkits, downed teammates and revival</h2>
+<h3>Using a medkit</h3><p>Use the MED button on mobile or <kbd>H</kbd> on the default keyboard controls. A medkit restores health. The Maxim passive skill makes medkit use 35% faster, while a utility perk line can increase how much a medkit heals.</p>
+<h3>Help teammates</h3><p>The game includes team messages for “Heal me” and “I’ll heal you”. The medkit control is described as healing a nearby teammate first when a teammate needs it. Pay attention to team status and do not ignore a nearby ally who needs support.</p>
+<h3>Downed and eliminated players</h3><p>Some team Battle Royale systems allow a fallen teammate to return through a buy-back or revival process. A buy-back interaction appears near a revival station when the conditions are met. The code charges <b>300 FF Coins</b> to buy back a fallen teammate. The option is context-sensitive and only appears in the relevant team Battle Royale situation.</p>
+<p>The game also includes a Revival Beacon / station concept and team recovery features. Being down or eliminated is not always the same as being permanently out in every mode; check the mode's prompts.</p>
+</section>
+
+<section class="section" id="grenades"><h2>16. Grenades: Frag and Smoke</h2>
+<p>The grenade control throws the currently selected grenade. The keyboard guide lists <kbd>G</kbd> to throw and <kbd>K</kbd> to switch between Frag and Smoke.</p>
+<div class="grid"><div class="tile"><b>Frag grenade</b><p>An explosive utility item intended to damage opponents. Use it to pressure an enemy position rather than throwing it randomly.</p></div><div class="tile"><b>Smoke grenade</b><p>Creates smoke that can make it harder to see clearly through an area. It can be useful when moving or changing position.</p></div></div>
+<p>On mobile, use the FRAG / grenade button and the visible grenade-type selector if available. Check which type is selected before throwing.</p>
+</section>
+
+<section class="section" id="characters"><h2>17. Characters and their special powers</h2>
+<p>Characters are not only different appearances. The game defines special active powers for its character roster. Press <kbd>B</kbd> or tap POWER to activate the selected power when it is ready. Powers have a limited duration and a cooldown, meaning you must wait before using them again.</p>
+<table><thead><tr><th>Character</th><th>Power</th><th>Plain-language explanation</th></tr></thead><tbody>
+<tr><td>Ranger</td><td>Camouflage</td><td>Hides the character for 15 seconds. Listed cooldown: 75 seconds. The description notes a reset on kill.</td></tr>
+<tr><td>Specter</td><td>Stealth Cloak</td><td>Provides stealth for 12 seconds. Listed cooldown: 55 seconds.</td></tr>
+<tr><td>Pyro</td><td>Flame Aura</td><td>Activates a flame-style aura for 10 seconds. Listed cooldown: 50 seconds.</td></tr>
+<tr><td>Bolt</td><td>Sprint Surge</td><td>Boosts movement speed for 12 seconds. Listed cooldown: 45 seconds.</td></tr>
+<tr><td>Chrono</td><td>Time Turner</td><td>Creates a 360-degree protective dome for 6 seconds. Listed cooldown: 75 seconds.</td></tr>
+<tr><td>Alok</td><td>Drop the Beat</td><td>Creates a healing and speed effect for 10 seconds. The listed healing is +8 health per second. Cooldown: 45 seconds.</td></tr>
+<tr><td>Clu</td><td>Tracing Steps</td><td>Scans through walls to reveal traces within 75 metres for 10 seconds. Cooldown: 50 seconds.</td></tr>
+<tr><td>Iris</td><td>Wall Brawl</td><td>Allows attacks to pierce gloo walls for 10 seconds. Cooldown: 55 seconds.</td></tr>
+<tr><td>Tatsuya</td><td>Rebel Rush</td><td>Performs a forward dash. The power has two charges and a listed 45-second cooldown.</td></tr>
+<tr><td>Omega</td><td>Omega</td><td>Combines speed and an aura with half damage taken for 12 seconds. Listed cooldown: 60 seconds.</td></tr>
+</tbody></table>
+<p>Ranger is the default character shown in the lobby. Several other characters are unlockable through the store. Omega is listed as a special high-cost character.</p>
+<h3>Using powers sensibly</h3><ul><li>Do not activate a power simply because its button is available. Save it for a fight, escape or team-support moment.</li><li>Learn the duration and cooldown so you know when the effect ends.</li><li>Choose a character whose power suits the way you play.</li><li>Remember that an active power is different from a passive skill: active powers are manually triggered, while passive skills provide their listed benefit when equipped.</li></ul>
+</section>
+
+<section class="section" id="passives"><h2>18. Passive skills (always-on benefits)</h2>
+<p>Passive skills provide a bonus without you pressing the POWER button. The game lists the following passive characters/skills:</p>
+<table><tr><th>Passive</th><th>Benefit</th><th>Price shown in game</th></tr>
+<tr><td>Kelly · Dash</td><td>+10% running and sprinting speed.</td><td>Free / listed as 0</td></tr>
+<tr><td>Jota · Sustained Raids</td><td>Recover +25 health on every kill or down.</td><td>900 coins</td></tr>
+<tr><td>Hayato · Bushido</td><td>+15% damage and armour piercing when health is below 65.</td><td>1,000 coins</td></tr>
+<tr><td>Moco · Hacker's Eye</td><td>Marks enemies you shoot for 5 seconds, allowing them to be tracked through walls.</td><td>1,100 coins</td></tr>
+<tr><td>Maxim · Gluttony</td><td>Use medkits 35% faster.</td><td>850 coins</td></tr>
+<tr><td>Andrew · Armor Spec</td><td>Vest and helmet durability loss is reduced by 25%.</td><td>950 coins</td></tr>
+<tr><td>Nairi · Ice Iron</td><td>Gel walls gain 120 extra health and automatically heal at 15 health per second.</td><td>1,200 coins</td></tr>
+<tr><td>Ford · Iron Will</td><td>Safe-zone damage is reduced by 40%.</td><td>800 coins</td></tr></table>
+<p>The locker allows passive skill slots to be configured. Equip the skills you have unlocked; owning a skill and actively equipping it are not necessarily the same thing.</p>
+</section>
+
+<section class="section" id="pets"><h2>19. Pets and companions</h2>
+<p>Pets follow your character as companions. The game describes the pet system as helping recharge the active character power every 20 seconds. Pets are unlockable through the store.</p>
+<p>The listed pets are: <b>Wolf, Eagle, Tiger, Fox, Rabbit, Bear and Owl.</b> Their listed store prices are 1,200; 1,400; 1,800; 1,500; 800; 2,200; and 1,600 coins respectively.</p>
+<p>The supplied code confirms the pet roster, companion behaviour and the power-recharge system. It does not provide a separate unique combat ability description for each pet in the player-facing information, so this guide does not invent one.</p>
+</section>
+
+<section class="section" id="vehicles"><h2>20. Vehicles: cars, bikes, jets and more</h2>
+<p>Vehicles let you travel across the large battlefield more quickly. The game file describes cars, trucks and vans as vehicles that can seat a squad, while motorbikes are for one player and jets can fly. The game also contains helicopter flight controls for mobile.</p>
+<table><tr><th>Vehicle type</th><th>What to know</th></tr><tr><td>Cars / trucks / vans</td><td>Road vehicles with room for squad members. Enter or leave with <kbd>E</kbd>.</td></tr><tr><td>Motorbike</td><td>Solo vehicle, useful for moving quickly without carrying a full squad.</td></tr><tr><td>Jet</td><td>Flying vehicle. Use throttle and steering; hold Jump to climb.</td></tr><tr><td>Helicopter</td><td>Has dedicated up/down controls on mobile, in addition to its vehicle controls.</td></tr><tr><td>Lamborghini-style car and Mercedes G63</td><td>Special vehicle models included in the supplied game build.</td></tr></table>
+<h3>Basic driving</h3><ul><li>Move close to an unoccupied vehicle.</li><li>Press <kbd>E</kbd> or tap CAR to enter.</li><li>Use the arrow keys or the mobile driving controls to accelerate and brake.</li><li>Steer using the vehicle controls. In the auto-run vehicle setup, turning your view can steer.</li><li>Press <kbd>E</kbd> again to exit.</li></ul>
+<p>On mobile, driving controls may use a joystick. When flying a jet, holding Jump raises the aircraft. The helicopter has separate up and down touch buttons. Vehicle controls only appear or become active when you are in the appropriate vehicle.</p>
+<div class="note warn">A vehicle can make you faster, but it can also make your position obvious. Do not assume a vehicle is safe protection during a firefight.</div>
+</section>
+
+<section class="section" id="tdm"><h2>21. Team Deathmatch and Betrayer: how the rounds work</h2>
+<h3>Team Deathmatch preparation</h3><p>Team Deathmatch has an armory buying period. The game displays “Buy phase active” and a cash amount. Open the Tactical Armory, look through the weapon and gear categories, and buy what you can afford. A round begins after the preparation period and the cages open.</p>
+<h3>Armory equipment</h3><p>The armory includes weapon categories and equipment such as medkits, gel walls, body vests and helmets. The listed equipment prices include: +1 Medkit for $250, +1 Gel Wall for $300, Level 1/2/3 Vests for $400/$800/$1,300 and Level 1/2/3 Helmets for $350/$700/$1,100. Prices are the values in the supplied game's armory data.</p>
+<h3>After each round</h3><p>The round result screen shows the blue and orange team scores, performance information such as kills and damage, and an armory cash reward. The game code lists a cash gain of $1,500 for a win, $1,000 for a loss and $1,200 for a draw. Your next round gives you another chance to buy gear.</p>
+<h3>Betrayer special rules</h3><p>In the first round, one of the Blue team's three bot teammates is secretly made the traitor. In the second round, the player is made the sole traitor and must secretly eliminate Blue for Orange. Watch the round announcement and follow the role instructions shown in the match.</p>
+</section>
+
+<section class="section" id="br"><h2>22. Battle Royale: a beginner's survival plan</h2>
+<p>Battle Royale is a longer survival match on a large island. You arrive by parachute, collect gear and try to remain alive as the safe area shrinks. The shrinking zone makes the playable area smaller over time, so staying far outside it becomes dangerous.</p>
+<div class="steps">
+<div class="step"><b>Land with a plan.</b><br>Choose a landing area that gives you a chance to collect equipment. Avoid rushing directly into a crowded fight if you are still learning.</div>
+<div class="step"><b>Find a usable weapon.</b><br>Search the area and nearby supply crates. Take a weapon you can control and make sure you have ammunition.</div>
+<div class="step"><b>Collect protection and healing.</b><br>Look for a vest, helmet, medkits and gel walls. Keep enough room in your inventory for useful supplies.</div>
+<div class="step"><b>Watch the safe zone.</b><br>Check the minimap and move towards the safe area before you are forced to run through danger.</div>
+<div class="step"><b>Avoid unnecessary fights.</b><br>You do not have to shoot every opponent you see. Fighting can reveal your position and use up health or ammunition.</div>
+<div class="step"><b>Use cover and vehicles wisely.</b><br>Use buildings, containers, terrain and gel walls to break enemy sight lines. Vehicles can help with long travel, but may attract attention.</div>
+<div class="step"><b>Stay ready for the final players.</b><br>Keep your weapon loaded, maintain health and pay attention to where the remaining opponents may be.</div>
+</div>
+<h3>Team Battle Royale extras</h3><p>Team Battle Royale adds squad coordination, FF Coins, vending machines and revival/buy-back features. The buy-back system can cost 300 FF Coins and is available near the relevant station when a teammate has fallen. Your squad should protect its living members and use recovery options carefully.</p>
+</section>
+
+<section class="section" id="economy"><h2>23. Coins, cash, the Tactical Armory and vending machines</h2>
+<h3>Do not confuse the two currencies</h3><ul><li><b>Coins (🪙):</b> your longer-term profile/store currency used for unlocks such as characters, passive skills, pets and cosmetics.</li><li><b>Armory cash ($):</b> match money shown during the Team Deathmatch buying phase. It is used to purchase weapons and equipment for that match.</li><li><b>FF Coins:</b> the Battle Royale team currency shown in the vending machine and buy-back systems.</li></ul>
+<h3>Tactical Armory</h3><p>Open it with the SHOP control or the <kbd>O</kbd> key when available. It is used during the Team Deathmatch buy phase to purchase weapons and gear. The weapon catalogue contains pistols, SMGs, rifles, snipers, LMGs, shotguns and melee options.</p>
+<h3>Vending machine</h3><p>In the Team Battle Royale environment, approach a vending machine until its prompt appears. Use <kbd>F</kbd> or tap the prompt to open it. The listed items include:</p>
+<table><tr><th>Item</th><th>Cost</th><th>Purpose</th></tr><tr><td>+2 Medkits</td><td>200 FF Coins</td><td>Healing supplies.</td></tr><tr><td>+2 Gel Walls</td><td>200 FF Coins</td><td>Temporary cover.</td></tr><tr><td>Level 3 Vest + Helmet</td><td>400 FF Coins</td><td>Heavy protection set.</td></tr></table>
+<h3>Other ways to build your account</h3><p>The lobby includes daily login streak rewards, daily combat bounties, rank milestones and career statistics. Check these panels for available rewards and tasks. The exact reward shown can depend on your current progress.</p>
+</section>
+
+<section class="section" id="rank"><h2>24. Ranks, competitive progress and rewards</h2>
+<p>The game includes a competitive rank ladder. The rank names in the game data run through:</p>
+<p><b>Bronze → Silver → Gold → Platinum → Diamond → Heroic → Elite Heroic → Master → Elite Master → Grandmaster.</b></p>
+<p>Bronze through Diamond are split into numbered divisions with star markers. Your rank progress is tracked through ranked points (RP). The game tracks separate progress values for some competitive modes, including Team Deathmatch, Battle Royale and Betrayer-related progress.</p>
+<p>Rank is a way to show competitive progress. It is not a guarantee that a player will win every match. Learn the mode, play consistently and focus on improving your decisions rather than chasing a rank label alone.</p>
+</section>
+
+<section class="section" id="locker"><h2>25. Locker, appearance, emotes and customisation</h2>
+<p>The Character & Aura Locker is a 3D studio where you can preview and equip appearance options. The model can be rotated and zoomed. The locker includes preview controls, automatic rotation and three save slots for appearance presets.</p>
+<h3>Customisation categories</h3><ul><li><b>Outfits:</b> different clothing colours and looks.</li><li><b>Helmet:</b> helmet appearance options.</li><li><b>Body:</b> different body / character appearance presets.</li><li><b>Trousers and chest clothing:</b> clothing choices including jackets, hoodies, tank tops and tactical plate carrier styles.</li><li><b>Capes:</b> colour variations.</li><li><b>Auras:</b> visual effects around the character or power.</li><li><b>Gun auras:</b> visual effects for weapons.</li><li><b>Gloo wall skins:</b> appearance choices for gel walls.</li><li><b>Pets:</b> companion selection.</li><li><b>Emotes:</b> actions such as Wave, Dance, Flex, Bow, Backflip, Push-Ups, Victory Spin and Zen Hover.</li></ul>
+<p>Some items are free, while others must be unlocked from the store using coins. A cosmetic changes appearance; a passive skill or character power changes gameplay. Check the item's description so you know which type you are buying.</p>
+<h3>Appearance save slots</h3><p>The locker has Save Slot 1, Save Slot 2 and Save Slot 3. Use these to keep different appearance arrangements available without rebuilding each look from scratch.</p>
+</section>
+
+<section class="section" id="settings"><h2>26. Settings, saving and performance</h2>
+<table><tr><th>Setting</th><th>What it changes</th></tr><tr><td>Sensitivity 1 / 2 / 3</td><td>Adjusts how quickly the view responds to your input. Change it gradually until aiming feels controllable.</td></tr><tr><td>Minimap size and X/Y position</td><td>Changes the size and location of the phone HUD minimap.</td></tr><tr><td>Difficulty</td><td>Choose Easy, Normal or Hard for the bot/training challenge where applicable.</td></tr><tr><td>Graphics quality</td><td>Low (Fast), Medium or High (Sharp). Lower settings can help a device run more smoothly; higher settings aim for a sharper look.</td></tr><tr><td>Auto-Loot Weapons</td><td>Turns automatic weapon pickup on or off.</td></tr><tr><td>Driving Controls (mobile)</td><td>Choose the mobile driving control style, including joystick.</td></tr><tr><td>Master Volume</td><td>Adjust sound volume or mute audio.</td></tr><tr><td>Crosshair Colour</td><td>Choose White, Neon, Cyan, Gold or Red.</td></tr><tr><td>Arena Sky</td><td>Choose Day, Sunset or Night Ops for the arena sky setting.</td></tr><tr><td>Key bindings</td><td>Tap an action, then press the key you want to assign.</td></tr><tr><td>Edit mobile layout</td><td>Move and resize touch buttons, then press Done.</td></tr><tr><td>Theme</td><td>Switch between Dark Ops and Daylight / Light Mode.</td></tr></table>
+<h3>Saving your progress</h3><p>The game has an offline mode saved on the device and an online mode with multiplayer and cloud-save features. The Settings & Save panel also provides Export Save and Import Save. Export a copy before moving to another device or experimenting with a new setup. Keep the exported file somewhere you can find it.</p>
+<div class="note warn"><b>Good habit:</b> do not clear your browser's site data or local storage unless you understand that locally saved progress may be affected. Keep an exported save if you want a backup.</div>
+<h3>Performance tips</h3><ul><li>If the game feels slow, try Low (Fast) graphics quality.</li><li>Close other heavy browser tabs and apps.</li><li>Keep the device cool and avoid playing while many demanding apps are running.</li><li>On mobile, use landscape mode and make sure the browser has enough screen space.</li><li>If aiming feels too fast or too slow, adjust sensitivity in small steps rather than making a huge change at once.</li></ul>
+</section>
+
+<section class="section" id="custom"><h2>27. Custom maps and Creator Skin Studio</h2>
+<h3>Importing a custom map</h3><p>The map selection area includes Custom Map and Import Map (.json). A JSON map file is a structured text file that describes an arena layout. Choose the import option and select a compatible JSON map from your device. The game reads the map layout and builds the arena from its data.</p>
+<p>The map loader in the supplied code reads a <code>boxes</code> collection and uses the position, size, height and colour values to create map objects. A random JSON file from the internet will not necessarily be compatible. Use a map made for this game or a format you know matches its map importer.</p>
+<h3>Creator Skin Studio</h3><p>The Creator Skin Studio lets its authorised user upload a picture and apply it as a texture to supported game objects or map parts. The interface lists skin targets such as walls, ground, boxes, bushes, tree leaves, tree trunks, arena walls, grass, stairs, roofs and furniture. Bermuda Yard and Container Port have separate map skin groups.</p>
+<p>The supplied file says this panel is password-protected and hidden from other players. It also provides a Download game with these skins option, which creates a standalone HTML copy with the applied skins. This is a creator tool, not a normal combat ability.</p>
+</section>
+
+<section class="section" id="friends"><h2>28. Friends, squad play and communication</h2>
+<p>The lobby includes a Friends area and options to invite players. You can host a pit match in different formats and launch it for invited players. Online multiplayer and cloud saves require the online play option and a working connection.</p>
+<h3>Useful team messages</h3><ul><li><b>Come to me:</b> ask teammates to move towards your location.</li><li><b>Heal me:</b> tell the squad that you need health support.</li><li><b>I'll heal you:</b> tell a teammate you are going to help them.</li><li><b>Ping:</b> mark a location so the squad can understand where you are pointing their attention.</li></ul>
+<p>Good squad play means sharing information, staying within support distance and not starting a fight when the rest of the team is too far away to help.</p>
+</section>
+
+<section class="section" id="strategy"><h2>29. Practical beginner tips and common mistakes</h2>
+<div class="grid">
+<div class="tile"><b>Do not stand still</b><p>A stationary player is easier to track. Move between cover and change position after firing.</p></div>
+<div class="tile"><b>Reload before trouble</b><p>If the area is safe, reload before entering a fight. An empty magazine at the wrong moment can cost you the encounter.</p></div>
+<div class="tile"><b>Use the right weapon</b><p>Do not try to use a close-range shotgun like a long-range sniper. Match the weapon to the distance.</p></div>
+<div class="tile"><b>Save your power</b><p>Use your character ability when it can help you win a fight, escape danger or support your team.</p></div>
+<div class="tile"><b>Carry utility</b><p>Medkits and gel walls can be just as important as another weapon. They help you survive.</p></div>
+<div class="tile"><b>Watch the zone</b><p>In Battle Royale, do not wait until the safe area is far away before moving.</p></div>
+<div class="tile"><b>Do not over-loot</b><p>Take what you need, then move. Spending too long in a crate or vending menu can leave you exposed.</p></div>
+<div class="tile"><b>Help the squad</b><p>Use pings and quick messages. A teammate who knows where you are can help you much faster.</p></div>
+<div class="tile"><b>Practise aim</b><p>Use Static Training for accuracy and Moving Training for tracking. Practise with more than one weapon.</p></div>
+<div class="tile"><b>Adjust controls</b><p>If the buttons are uncomfortable, change sensitivity, key bindings or mobile layout instead of struggling with them.</p></div>
+</div>
+<h3>A simple practice plan</h3><ol><li>Spend a few minutes in Static Training with a rifle and a shotgun.</li><li>Practise following moving targets in Moving Training.</li><li>Practise jumping, crouching, sprinting and using a gel wall.</li><li>Try a 1v1 to practise staying calm under pressure.</li><li>Play Team Deathmatch to learn the armory and team fights.</li><li>Try Battle Royale once you are comfortable looting, healing and watching the safe zone.</li></ol>
+</section>
+
+<section class="section" id="trouble"><h2>30. Common problems and what to try</h2>
+<details><summary>The game asks me to turn my phone sideways.</summary><div class="inside">Rotate your phone to landscape. If it does not rotate, enable Auto-rotate / screen rotation in your phone's quick settings. Reload the game after changing the orientation if the prompt remains.</div></details>
+<details><summary>The game is lagging or the frame rate is low.</summary><div class="inside">Set Graphics Quality to Low (Fast), close other demanding apps or browser tabs, and try again. If the device is hot, let it cool down.</div></details>
+<details><summary>I cannot pick up a weapon from a crate.</summary><div class="inside">Check whether the relevant weapon slot is already full. The crate system respects inventory limits. Drop or replace an item if the game allows it, then try again.</div></details>
+<details><summary>My gloo wall did not appear.</summary><div class="inside">Check that you have a wall available, that the placement cooldown has finished and that you are using the correct control. You can have only two walls active at once.</div></details>
+<details><summary>My character power will not activate.</summary><div class="inside">The ability may still be on cooldown, the character may not have an active power equipped, or the character may be in a state where the power cannot be used. Wait for it to recharge and try again.</div></details>
+<details><summary>I cannot enter a vehicle.</summary><div class="inside">Move closer to an available, unoccupied vehicle and use E or CAR. A vehicle already occupied by another driver cannot be entered as the driver.</div></details>
+<details><summary>I cannot see my online friends.</summary><div class="inside">Check that you selected online play and that your internet connection is working. The friends list can only show players available through the online service.</div></details>
+<details><summary>I want to change the controls.</summary><div class="inside">Open Locker → Settings & Save → Key bindings. Select an action and press the new key. For mobile, use Edit mobile layout to move and resize buttons.</div></details>
+<details><summary>I am worried about losing progress.</summary><div class="inside">Use Export Save in Settings & Save and keep the exported backup. Online mode also advertises cloud-save support. Do not clear site data without a backup.</div></details>
+</section>
+
+<section class="section" id="glossary"><h2>31. Simple gaming words explained</h2>
+<table><tr><th>Word</th><th>Meaning in everyday language</th></tr>
+<tr><td>Third-person</td><td>The camera shows your character from behind or over their shoulder.</td></tr>
+<tr><td>Battle Royale</td><td>A survival match where players or squads are eliminated until one remains.</td></tr>
+<tr><td>FFA</td><td>Free-for-All: everyone fights for themselves.</td></tr>
+<tr><td>4v4</td><td>Four players on one side fighting four players on the other.</td></tr>
+<tr><td>HUD</td><td>The buttons and information shown on top of the game screen.</td></tr>
+<tr><td>Crosshair</td><td>The small aiming marker that shows where your weapon is pointed.</td></tr>
+<tr><td>Loot</td><td>Weapons, healing items, armour and other useful things collected during a match.</td></tr>
+<tr><td>Loadout</td><td>The weapons and equipment you have selected or are carrying.</td></tr>
+<tr><td>Armour</td><td>Protective equipment such as a vest or helmet.</td></tr>
+<tr><td>Cooldown</td><td>The waiting time before an ability can be used again.</td></tr>
+<tr><td>Passive skill</td><td>A bonus that works automatically while equipped.</td></tr>
+<tr><td>Active power</td><td>A special ability that you manually activate.</td></tr>
+<tr><td>Recoil</td><td>The way a weapon moves or kicks when fired.</td></tr>
+<tr><td>Spread</td><td>How far shots can scatter away from the exact aiming point.</td></tr>
+<tr><td>Headshot</td><td>A hit on an opponent's head.</td></tr>
+<tr><td>Flank</td><td>Move around the side of an opponent instead of approaching from the front.</td></tr>
+<tr><td>Safe zone</td><td>The area where players should remain during Battle Royale.</td></tr>
+<tr><td>Revival / buy-back</td><td>A way to bring a fallen teammate back into the match when the mode allows it.</td></tr>
+<tr><td>Texture / skin</td><td>An image or appearance applied to a character, weapon, vehicle or map object.</td></tr>
+<tr><td>JSON</td><td>A structured text format used here to describe a custom map layout.</td></tr>
+<tr><td>RP</td><td>Ranked points used to track competitive progress.</td></tr>
+</table>
+</section>
+
+<section class="section" id="faq"><h2>32. Frequently asked questions</h2>
+<details><summary>Is Zorvane Rift free?</summary><div class="inside">Yes. The supplied game page describes it as free to play.</div></details>
+<details><summary>Do I need to download or install the game?</summary><div class="inside">No traditional download is required to play in a modern browser. The game also includes an optional install-game feature where supported by the browser.</div></details>
+<details><summary>Can I play on a phone?</summary><div class="inside">Yes. The game has touch controls and is designed to be played in landscape orientation.</div></details>
+<details><summary>Can I play with friends?</summary><div class="inside">Yes. Choose online play, use the lobby friends and squad options, and invite players to a supported match.</div></details>
+<details><summary>Can I play alone?</summary><div class="inside">Yes. Offline play is available, and the training modes let you practise against stationary or moving bots.</div></details>
+<details><summary>Can I change the controls?</summary><div class="inside">Yes. The Settings panel supports key rebinding, and the mobile layout editor lets you move and resize touch buttons.</div></details>
+<details><summary>Can I customise the appearance?</summary><div class="inside">Yes. Use the Character & Aura Locker for outfits, body styles, helmets, auras, gun looks, emotes, pets and other available items.</div></details>
+<details><summary>Does every character have a different power?</summary><div class="inside">The character definitions list different active powers for Ranger, Specter, Pyro, Bolt, Chrono, Alok, Clu, Iris, Tatsuya and Omega.</div></details>
+<details><summary>What happens if I am eliminated?</summary><div class="inside">It depends on the mode. Some modes allow respawning or team buy-back/revival systems; other modes may require you to wait for the match to finish.</div></details>
+<details><summary>Can I create my own map or skins?</summary><div class="inside">The game includes a custom JSON map import option and a password-protected Creator Skin Studio for applying textures and exporting a skinned HTML build.</div></details>
+</section>
+
+<section class="section" id="limits"><h2>33. Important notes about this guide</h2>
+<p>This handbook was written by examining the supplied Zorvane Rift HTML game build and its visible interface, control instructions and gameplay data. It explains the systems that are actually described in that file and avoids inventing extra rules.</p>
+<ul><li>Some options are mode-specific and will not appear in every match.</li><li>Prices and rewards listed here are the values found in the supplied build; a later game update may change them.</li><li>Some game systems generate random contents or rewards, so every crate or match may not be identical.</li><li>Some mechanics are described by the interface but do not have a complete player-facing explanation in the source file. Where that happens, this guide says so rather than guessing.</li><li>Online availability, friends and cloud saves depend on the online service and your connection.</li></ul>
+<div class="note good"><b>Final advice:</b> learn the controls first, practise aiming, use cover, keep healing supplies, understand your character's power and play the objective of the mode you selected. You do not need to master everything in one match.</div>
+</section>
+</main>
+</div>
+<div class="footer">Zorvane Rift Player Guide · Prepared from the supplied game build · PALMEGA</div>
+<button class="topbtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top ↑</button>
+<script>
+const input=document.getElementById('search');
+function clearSearch(){input.value='';filterGuide('')}
+function filterGuide(q){q=q.toLowerCase().trim();document.querySelectorAll('main .section').forEach(s=>{s.classList.toggle('hide',!!q&&!s.innerText.toLowerCase().includes(q))});}
+input.addEventListener('input',e=>filterGuide(e.target.value));
+</script>
+</body></html>
