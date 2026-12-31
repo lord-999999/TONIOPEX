@@ -104,7 +104,7 @@
   .auth-error { margin: 0; color: var(--coral); font-size: 0.85rem; }
   .setup-note { color: var(--paper-dim); font-size: 0.9rem; line-height: 1.6; }
 
-    /* ---------- App shell (Desktop & Mobile Fixed) ---------- */
+  /* ---------- App shell (Desktop & Mobile Fixed) ---------- */
   .app { 
     display: grid; 
     grid-template-columns: 300px minmax(0, 1fr); 
@@ -114,10 +114,7 @@
     width: 100vw; 
     overflow: hidden; 
   }
-  .app.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
-  .app.sidebar-collapsed .sidebar { display: none; }
   .app[hidden] { display: none !important; }
-
 
   .sidebar-backdrop { display: none; }
 
@@ -234,24 +231,10 @@
     display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1.5rem;
     border-bottom: 1px solid var(--line); flex: none; background: var(--ink); z-index: 5;
   }
-    .icon-btn {
-    display: inline-flex;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1px solid #ffe7a6;
-    background: linear-gradient(135deg, #ffe18a, #ffae24 55%, #e76a16);
-    box-shadow: 0 7px 20px rgba(245, 158, 11, 0.25), 0 4px 14px rgba(0, 0, 0, 0.45);
-    color: #111;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    transition: transform 0.12s ease, filter 0.15s ease;
+  .icon-btn {
+    display: none; background: none; border: 1px solid var(--line); border-radius: 8px;
+    width: 38px; height: 38px; color: var(--paper); flex: none; align-items: center; justify-content: center;
   }
-  .icon-btn:hover { filter: brightness(1.06); }
-  .icon-btn:active { transform: scale(0.94); }
-
   .room-header-info { flex: 1; min-width: 0; }
   .room-title { font-family: var(--font-display); font-size: 1.2rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .room-sub { margin: 0; color: var(--paper-dim); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -545,13 +528,8 @@
     </aside>
 
     <main class="room">
-            <header class="room-header">
-        <button id="menuBtn" type="button" class="icon-btn" aria-label="Toggle Chats" aria-expanded="true">
-          <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true">
-            <path d="M3 9h20M3 17h13" stroke="#111" stroke-width="2.6" stroke-linecap="round"/>
-          </svg>
-        </button>
-
+      <header class="room-header">
+        <button id="menuBtn" type="button" class="icon-btn" aria-label="Open Chats">☰</button>
         <div class="room-header-info">
           <p id="roomTitle" class="room-title">Select a chat</p>
           <p id="roomSub" class="room-sub">Start a new conversation or pick one on the left</p>
@@ -1039,27 +1017,18 @@
       });
       updateNotifyBtnUI();
 
-            menuBtn.addEventListener("click", () => {
-        if (window.innerWidth <= 768) {
-          const open = sidebar.classList.toggle("is-open");
-          sidebarBackdrop.classList.toggle("is-open", open);
-          menuBtn.setAttribute("aria-expanded", String(open));
-        } else {
-          const collapsed = appEl.classList.toggle("sidebar-collapsed");
-          menuBtn.setAttribute("aria-expanded", String(!collapsed));
-        }
+      menuBtn.addEventListener("click", () => {
+        sidebar.classList.add("is-open");
+        sidebarBackdrop.classList.add("is-open");
       });
       sidebarBackdrop.addEventListener("click", () => {
         sidebar.classList.remove("is-open");
         sidebarBackdrop.classList.remove("is-open");
-        menuBtn.setAttribute("aria-expanded", "false");
       });
       function closeSidebarOnMobile() {
         sidebar.classList.remove("is-open");
         sidebarBackdrop.classList.remove("is-open");
-        if (window.innerWidth <= 768) menuBtn.setAttribute("aria-expanded", "false");
       }
-
 
       document.querySelectorAll("[data-close-modal]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -3153,5 +3122,282 @@
       });
     }
   </script>
+<style>
+body.tabs{--nav:calc(62px + env(safe-area-inset-bottom,0px))}
+body.tabs #app{height:calc(100dvh - var(--nav))!important;min-height:0!important}
+body.tabs .sidebar,body.tabs .sidebar-backdrop{bottom:var(--nav)!important}
+#tnav{position:fixed;left:0;right:0;bottom:0;height:var(--nav);padding-bottom:env(safe-area-inset-bottom,0px);display:flex;justify-content:center;background:var(--panel);border-top:1px solid var(--line);z-index:30}
+.modal-overlay,.modal,.modal-backdrop{z-index:60!important}
+#tnav button{flex:1;max-width:130px;background:none;border:0;color:var(--paper-dim);font:12px var(--font-body);cursor:pointer}
+#tnav span{display:block;font-size:20px;transition:transform .2s}
+#tnav [aria-current]{color:var(--gold)}#tnav [aria-current] span{transform:translateY(-2px)}
+#tpage{position:fixed;inset:0 0 var(--nav) 0;overflow:auto;background:var(--ink);color:var(--paper);z-index:25;padding:20px 16px;font-family:var(--font-body)}
+#tnav[hidden],#tpage[hidden]{display:none}
+.tw{max-width:600px;margin:auto}.tw h2{font-family:var(--font-display)}
+.tc{border-bottom:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.tw input,.tw textarea{width:100%;box-sizing:border-box;margin:5px 0;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--paper);font:inherit}
+.tw .b{margin:4px 6px 4px 0;padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:var(--gold-dim);color:var(--paper);cursor:pointer}
+.tw img,.tw video,.tw audio{display:block;max-width:100%;margin-top:8px;border-radius:10px}
+.tw .me{margin:0 0 16px}
+</style>
+<nav id="tnav" hidden></nav><section id="tpage" hidden></section>
+<script type="module">
+const V="https://www.gstatic.com/firebasejs/11.8.1/firebase-";
+const {getApp}=await import(V+"app.js");
+const {getAuth,onAuthStateChanged,updatePassword,reauthenticateWithCredential,EmailAuthProvider}=await import(V+"auth.js");
+const F=await import(V+"firestore.js");
+const auth=getAuth(getApp()),db=F.getFirestore(getApp());
+const nav=document.getElementById("tnav"),page=document.getElementById("tpage");
+const account=document.querySelector(".sidebar .me"),extras=[...document.querySelectorAll(".sidebar .notify-row")];
+let me,tab="Messages",users=new Map(),posts=[],subs=[],error="",term="",draft="",link="";
+const el=(t,text,p,c)=>{const e=document.createElement(t);if(text)e.textContent=text;if(c)e.className=c;p?.append(e);return e};
+const fail=e=>alert(e.code==="permission-denied"?"Blocked by your Firestore rules. Add the posts rules.":e.message);
+const btn=(t,p,fn)=>{const b=el("button",t,p,"b");b.type="button";b.onclick=()=>Promise.resolve(fn()).catch(fail);return b};
+const field=(ph,p,type="text",tag="input")=>{const i=el(tag,"",p);if(tag==="input")i.type=type;i.placeholder=i.ariaLabel=ph;return i};
+const name=u=>users.get(u)?.displayName||"Member";
+const following=u=>users.get(u)?.following||[];
+const mine=()=>F.doc(db,"users",me.uid);
+
+// SETUP: paste your Google OAuth web client ID and a Drive API key here
+const CLIENT_ID="631140497420-c8v4gnbejer8m8m8pfc2t3a1osigc38r.apps.googleusercontent.com",API_KEY="";
+const online=location.protocol.startsWith("http"),API="https://www.googleapis.com/drive/v3/";
+const mb=n=>(n/1048576).toFixed(1)+" MB",fileUrl=id=>"https://drive.google.com/file/d/"+id+"/view";
+let token="",expires=0,picked=[],busy=false,urls=[],dbp;
+function loadGoogle(){return window.google?.accounts?Promise.resolve():new Promise((ok,no)=>{const s=el("script","",document.head);s.onload=ok;s.onerror=()=>no(Error("Couldn't reach Google."));s.src="https://accounts.google.com/gsi/client"})}
+if(online&&CLIENT_ID)loadGoogle().catch(()=>{});
+async function getToken(){
+  if(!online)throw Error("This needs the app opened from https:// or localhost. Google sign-in doesn't work from file://.");
+  if(!CLIENT_ID)throw Error("Google Drive isn't set up yet. Add CLIENT_ID in the HTML file.");
+  if(token&&Date.now()<expires)return token;
+  await loadGoogle();
+  return new Promise((ok,no)=>google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:"https://www.googleapis.com/auth/drive.file",
+    callback:r=>r.error?no(Error(r.error)):(expires=Date.now()+(r.expires_in-60)*1000,ok(token=r.access_token)),
+    error_callback:e=>no(Error(e.message||e.type))}).requestAccessToken());
+}
+async function drive(url,o={}){
+  const r=await fetch(url,{...o,headers:{Authorization:"Bearer "+await getToken(),...o.headers}});
+  if(!r.ok&&r.status!==308)throw Error("Google Drive error "+r.status);
+  return r;
+}
+const json={"Content-Type":"application/json"};
+const trash=id=>drive(API+"files/"+id,{method:"PATCH",headers:json,body:'{"trashed":true}'});
+const MAX=10*1048576,PART=900*1024,part=(p,k)=>F.doc(db,"posts",p,"chunks",k);
+async function upload(pid,file,n,status){
+  for(let i=0;i*PART<file.size;i++){
+    status("Uploading "+file.name+": "+Math.round(i*PART/file.size*100)+"%");
+    await F.setDoc(part(pid,n+"_"+i),{data:F.Bytes.fromUint8Array(new Uint8Array(await file.slice(i*PART,(i+1)*PART).arrayBuffer()))});
+  }
+}
+// Offline copies, kept per account
+const cacheDB=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open("commons_social_"+me.uid,1);r.onupgradeneeded=()=>r.result.createObjectStore("m",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function tx(mode,fn){const d=await cacheDB();return new Promise((ok,no)=>{const t=d.transaction("m",mode),q=fn(t.objectStore("m"));t.oncomplete=()=>ok(q.result);t.onabort=()=>no(t.error)})}
+async function fetchFile(f,pid,n){
+  const key=pid+"_"+n,old=await tx("readonly",s=>s.get(key)).catch(()=>null);
+  if(old){
+    if(navigator.onLine){const ok=await F.getDocFromServer(part(pid,n+"_0")).then(d=>d.exists(),e=>e.code!=="permission-denied");if(!ok)throw Error("Removed, or you no longer have access.")}
+    return old;
+  }
+  const bits=[];
+  for(let i=0;i<Math.ceil(f.size/PART);i++){const d=await F.getDoc(part(pid,n+"_"+i));if(!d.exists())throw Error("This file is no longer available.");bits.push(d.data().data.toUint8Array())}
+  const x={id:key,name:f.name,type:f.type,size:f.size,blob:new Blob(bits,{type:f.type}),at:Date.now()};
+  await tx("readwrite",s=>s.put(x)).catch(()=>alert("Device storage is full, so this file wasn't saved offline."));
+  return x;
+}
+function attachment(f,p,pid,n){
+  const box=el("div",f.name+" ("+mb(f.size)+")",p),view=el("div","",box);
+  if(f.id){const a=el("a","Open older Drive file",view);a.href=fileUrl(f.id);a.target="_blank";a.rel="noopener";return}
+  btn("Open and save",box,async()=>{
+    const c=await fetchFile(f,pid,n),u=URL.createObjectURL(c.blob),kind=/^(image|video|audio)\//.exec(c.type)?.[1];
+    view.replaceChildren();const m=el(kind==="image"?"img":kind||"a","",view);
+    if(kind){m.src=u;m.controls=true;m.alt=c.name}else{m.href=u;m.download=c.name;m.textContent="Download "+c.name}
+  });
+}
+const blocked=()=>users.get(me.uid)?.blocked||[];
+const toggleBlock=u=>F.setDoc(mine(),{blocked:(blocked().includes(u)?F.arrayRemove:F.arrayUnion)(u)},{merge:true});
+function avatar(u,p){const src=users.get(u)?.photo;if(/^data:image\/jpeg;/.test(src||"")){const i=el("img","",p);i.src=src;i.alt="";i.style.cssText="width:48px;height:48px;border-radius:50%"}}
+async function setPhoto(file){
+  const img=await createImageBitmap(file),c=el("canvas"),m=Math.min(img.width,img.height);c.width=c.height=128;
+  c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,128,128);
+  await F.setDoc(mine(),{photo:c.toDataURL("image/jpeg",.8)},{merge:true});
+}
+
+function media(url,p){
+  if(!/^https:\/\//.test(url||""))return;
+  const path=url.split("?")[0].toLowerCase();
+  const t=/\.(png|jpe?g|gif|webp)$/.test(path)?"img":/\.(mp4|webm|mov)$/.test(path)?"video":/\.(mp3|ogg|wav|m4a)$/.test(path)?"audio":"a";
+  const m=el(t,t==="a"?"Open attached file":"",p);
+  if(t==="a"){m.href=url;m.target="_blank";m.rel="noopener";m.style.color="var(--gold)"}else{m.src=url;m.controls=true;m.preload="metadata"}
+}
+const report=async(type,target)=>{const why=prompt("Why are you reporting this "+type+"?");if(!why)return;await F.addDoc(F.collection(db,"reports"),{type,target,by:me.uid,why:why.slice(0,500),createdAt:F.serverTimestamp()});alert("Report sent.")};
+function post(x,p){
+  const c=el("article","",p,"tc"),ref=F.doc(db,"posts",x.id),likes=x.likes||[],own=x.uid===me.uid;
+  avatar(x.uid,c);btn(name(x.uid),c,()=>show("Profile",x.uid));
+  el("small",(x.createdAt?.toDate().toLocaleString()||"Sending…")+" · "+(x.vis||"public"),c);
+  el("div",x.text,c);media(x.link,c);(x.files||[]).forEach((f,n)=>attachment(f,c,x.id,n));
+  const liked=likes.includes(me.uid);
+  btn((liked?"♥ ":"♡ ")+likes.length,c,()=>F.updateDoc(ref,{likes:(liked?F.arrayRemove:F.arrayUnion)(me.uid)}));
+  const box=el("div"),col=F.collection(ref,"comments");
+  const load=async()=>{
+    const all=(await F.getDocs(F.query(col,F.orderBy("createdAt")))).docs.map(d=>({id:d.id,...d.data()}));
+    box.replaceChildren();
+    const write=(parent,at)=>{const i=field(parent?"Write a reply":"Write a comment",at);btn("Send",at,async()=>{if(!i.value.trim())return;await F.addDoc(col,{uid:me.uid,parent,text:i.value.trim(),createdAt:F.serverTimestamp()});await load()})};
+    const tree=(parent,at,depth)=>all.filter(m=>(m.parent||"")===parent&&!blocked().includes(m.uid)).forEach(m=>{
+      const d=el("div","",at);d.style.marginLeft=depth&&depth<4?"14px":"0";
+      el("div",name(m.uid)+": "+m.text,d);el("small",(m.createdAt?.toDate().toLocaleString()||"")+(m.editedAt?" (edited)":""),d);
+      btn("Reply",d,()=>write(m.id,d));
+      if(m.uid===me.uid)btn("Edit",d,async()=>{const t=prompt("Edit comment",m.text);if(t?.trim()){await F.updateDoc(F.doc(col,m.id),{text:t.trim(),editedAt:F.serverTimestamp()});await load()}});
+      else btn("Report",d,()=>report("comment",x.id+"/"+m.id));
+      if(m.uid===me.uid||own)btn("Delete",d,async()=>{if(confirm("Delete this comment?")){await F.deleteDoc(F.doc(col,m.id));await load()}});
+      tree(m.id,d,depth+1);
+    });
+    tree("",box,0);write("",box);
+  };
+  btn("Comments",c,load);
+  if(own){
+    btn("Edit",c,async()=>{const t=prompt("Edit your post",x.text);if(t!==null)await F.updateDoc(ref,{text:t})});
+    btn("Delete",c,async()=>{if(!confirm("Delete this post and its files?"))return;
+      for(const [n,f] of (x.files||[]).entries()){
+        if(f.id)await trash(f.id).catch(()=>alert("Delete "+f.name+" in Google Drive yourself; it is still shared there."));
+        else for(let i=0;i<Math.ceil(f.size/PART);i++)await F.deleteDoc(part(x.id,n+"_"+i));
+      }
+      for(const d of (await F.getDocs(col)).docs)await F.deleteDoc(d.ref);
+      await F.deleteDoc(ref)});
+  }else btn("Report",c,()=>report("post",x.id));
+  c.append(box);
+}
+function feed(list,p,empty){list=list.filter(x=>!blocked().includes(x.uid));if(error)el("p",error,p);else if(!list.length)el("p",empty,p);list.forEach(x=>post(x,p))}
+let viewing;
+function show(t,uid){
+  tab=t;viewing=uid||me.uid;
+  [...nav.children].forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  page.hidden=t==="Messages";render();page.scrollTop=0;
+}
+function render(){
+  if(!me||tab==="Messages")return;
+  const w=el("div","",null,"tw");el("h2",tab,w);
+  if(tab==="Social"){
+    const t=field("What's on your mind?",w,"text","textarea"),l=field("Link to a photo, video, audio or file (https, optional)",w,"url");
+    t.value=draft;l.value=link;t.oninput=()=>draft=t.value;l.oninput=()=>link=l.value;
+    const pick=field("Add photos, videos, audio or documents",w,"file");pick.multiple=true;
+    const status=el("p",picked.map(f=>f.name).join(", "),w);status.setAttribute("role","status");
+    pick.onchange=()=>{picked=[...pick.files];status.textContent=picked.map(f=>f.name).join(", ")};
+    el("small","Up to 10 MB per file. Only people allowed to see the post can open them.",w);
+    const vis=el("select","",w);vis.ariaLabel="Who can see this";
+    (users.get(me.uid)?.private?["followers","private"]:["public","followers","private"]).forEach(v=>el("option",v,vis));
+    const pub=btn("Publish",w,async()=>{
+      if(busy||!(draft.trim()||link.trim()||picked.length))return;
+      if(picked.some(f=>!f.size||f.size>MAX))throw Error("Each file must be between 1 byte and 10 MB.");
+      busy=pub.disabled=true;const ref=F.doc(F.collection(db,"posts"));
+      try{
+        await F.setDoc(ref,{uid:me.uid,vis:vis.value,text:draft.trim(),link:link.trim(),files:picked.map(f=>({name:f.name,type:f.type||"application/octet-stream",size:f.size})),likes:[],createdAt:F.serverTimestamp()});
+        for(const [n,f] of picked.entries())await upload(ref.id,f,n,m=>status.textContent=m);
+        draft=link="";picked=[];
+      }catch(e){status.textContent="Upload failed. Delete the incomplete post and try again. "+e.message;throw e}
+      finally{busy=pub.disabled=false}
+      render();
+    });
+    feed(posts,w,"No posts yet. Publish the first one.");
+  }
+  if(tab==="Discover"){
+    const s=field("Search people and recent posts",w,"search"),out=el("div","",w);s.value=term;
+    const draw=()=>{
+      out.replaceChildren();const q=term.toLowerCase();
+      el("h3","People",out);
+      [...users.keys()].filter(u=>u!==me.uid&&name(u).toLowerCase().includes(q)).slice(0,20).forEach(u=>btn(name(u),out,()=>show("Profile",u)));
+      el("h3","Most liked recent posts",out);
+      feed(posts.filter(x=>x.text.toLowerCase().includes(q)).sort((a,b)=>(b.likes?.length||0)-(a.likes?.length||0)).slice(0,20),out,"No matching posts.");
+    };
+    s.oninput=()=>{term=s.value;draw()};draw();
+  }
+  if(tab==="Profile"){
+    const u=viewing,info=users.get(u)||{};
+    avatar(u,w);el("h3",name(u),w);el("p",info.bio||"No bio yet.",w);
+    const count=el("p",following(u).length+" following",w);
+    F.getDocs(F.collection(db,"users",u,"followers")).then(q=>{const ok=q.docs.filter(d=>d.data().ok);count.textContent=ok.length+" followers ("+ok.map(d=>name(d.id)).join(", ")+"), "+following(u).length+" following ("+following(u).map(name).join(", ")+")"}).catch(()=>{});
+    if(u===me.uid){
+      const b=field("Your bio",w);b.value=info.bio||"";b.maxLength=160;
+      const ph=field("Change profile picture",w,"file");ph.accept="image/*";ph.onchange=()=>ph.files[0]&&setPhoto(ph.files[0]).catch(fail);
+      btn("Save bio",w,()=>F.setDoc(mine(),{bio:b.value.trim()},{merge:true}));
+    }else{
+      const r=F.doc(db,"users",u,"followers",me.uid),b=btn("…",w,()=>{});
+      F.getDoc(r).then(d=>{
+        b.textContent=!d.exists()?"Follow":d.data().ok?"Unfollow":"Cancel request";
+        b.onclick=()=>(async()=>{
+          if(d.exists()){await F.deleteDoc(r);await F.setDoc(mine(),{following:F.arrayRemove(u)},{merge:true})}
+          else{await F.setDoc(r,{ok:!users.get(u)?.private});await F.setDoc(mine(),{following:F.arrayUnion(u)},{merge:true})}
+          render();
+        })().catch(fail);
+      }).catch(fail);
+      btn("Report user",w,()=>report("user",u));
+    }
+    if(u!==me.uid)btn(blocked().includes(u)?"Unblock":"Block",w,()=>toggleBlock(u));
+    feed(posts.filter(x=>x.uid===u),w,"No recent posts.");
+  }
+  if(tab==="Settings"){
+    el("p",me.email,w);w.append(account,...extras);
+    el("h3","Change password",w);
+    const a=field("Current password",w,"password"),n=field("New password",w,"password");
+    btn("Change password",w,async()=>{
+      await reauthenticateWithCredential(me,EmailAuthProvider.credential(me.email,a.value));
+      await updatePassword(me,n.value);a.value=n.value="";alert("Password changed.");
+    });
+  }
+  if(tab==="Settings"){
+    const priv=!!users.get(me.uid)?.private;
+    el("h3","Account: "+(priv?"private":"public"),w);
+    btn(priv?"Make public":"Make private",w,async()=>{
+      if(!priv)for(const d of (await F.getDocs(F.query(F.collection(db,"posts"),F.where("uid","==",me.uid),F.where("vis","==","public")))).docs)await F.updateDoc(d.ref,{vis:"followers"});
+      await F.setDoc(mine(),{private:!priv},{merge:true});setTimeout(render,300);
+    });
+    el("h3","Followers and requests",w);const fl=el("div","",w);
+    F.getDocs(F.collection(db,"users",me.uid,"followers")).then(q=>q.docs.forEach(d=>{
+      const row=el("div",name(d.id)+(d.data().ok?"":" wants to follow you"),fl);
+      if(!d.data().ok)btn("Accept",row,async()=>{await F.updateDoc(d.ref,{ok:true});render()});
+      btn(d.data().ok?"Remove":"Reject",row,async()=>{await F.deleteDoc(d.ref);render()});
+    })).catch(fail);
+    el("h3","Blocked users",w);if(!blocked().length)el("p","You haven't blocked anyone.",w);
+    blocked().forEach(u=>btn("Unblock "+name(u),w,async()=>{await toggleBlock(u);setTimeout(render,300)}));
+    el("h3","Storage",w);const q=el("p","",w);
+    btn("Check Google Drive space",w,async()=>{const {storageQuota:d}=await(await drive(API+"about?fields=storageQuota")).json();q.textContent=mb(+d.usage)+" used"+(d.limit?" of "+mb(+d.limit):"")});
+    const c=el("div","",w);
+    tx("readonly",s=>s.getAll()).then(all=>{
+      el("p","Saved posts media: "+mb(all.reduce((n,x)=>n+x.size,0)),c);
+      navigator.storage?.estimate?.().then(e=>el("p","All app storage: "+mb(e.usage)+" of about "+mb(e.quota),c));
+      all.forEach(x=>btn("Remove "+x.name,c,async()=>{await tx("readwrite",s=>s.delete(x.id));render()}));
+      if(all.length)btn("Clear all saved media",c,async()=>{await tx("readwrite",s=>s.clear());render()});
+    }).catch(()=>el("p","Offline storage isn't available in this browser.",c));
+  }
+  urls.splice(0).forEach(URL.revokeObjectURL);
+  page.replaceChildren(w);
+}
+let feeds=[],followKey=null;const sets=new Map();
+function watch(){
+  const key=JSON.stringify(following(me.uid));if(key===followKey)return;
+  feeds.forEach(f=>f());sets.clear();followKey=key;
+  const P=F.collection(db,"posts");
+  const listen=(k,q)=>F.onSnapshot(q,s=>{
+    sets.set(k,s.docs.map(d=>({id:d.id,...d.data()})));
+    if(k==="me")s.docs.filter(d=>!d.data().vis).forEach(d=>F.updateDoc(d.ref,{vis:users.get(me.uid)?.private?"followers":"public"}).catch(()=>{}));
+    posts=[...new Map([...sets.values()].flat().map(x=>[x.id,x])).values()].sort((a,b)=>(b.createdAt?.seconds??1e12)-(a.createdAt?.seconds??1e12));error="";refresh();
+  },e=>{sets.delete(k);if(k==="public"){error="Couldn't load posts: "+e.message;refresh()}});
+  feeds=[listen("public",F.query(P,F.where("vis","==","public"),F.orderBy("createdAt","desc"),F.limit(50))),listen("me",F.query(P,F.where("uid","==",me.uid))),
+    ...following(me.uid).map(u=>listen(u,F.query(P,F.where("uid","==",u),F.where("vis","in",["public","followers"]))))];
+}
+// Don't redraw while someone is typing or reading comments
+const refresh=()=>{if(!busy&&!page.querySelector("iframe,video,audio")&&tab!=="Settings"&&!page.querySelector("input:focus,textarea:focus,article>div input"))render()};
+[["Messages","💬"],["Social","📰"],["Settings","⚙️"],["Discover","🔍"],["Profile","👤"]].forEach(([t,i])=>{
+  const b=el("button","",nav);b.type="button";b.dataset.tab=t;el("span",i,b);b.append(t);b.onclick=()=>show(t);
+});
+onAuthStateChanged(auth,user=>{
+  subs.forEach(f=>f());dbp=null;token="";picked=[];subs=[];me=user;users=new Map();posts=[];error=draft=link=term="";
+  nav.hidden=!user;document.body.classList.toggle("tabs",!!user);
+  if(!user){page.hidden=true;page.replaceChildren();return}
+  show("Messages");
+  subs=[
+    F.onSnapshot(F.collection(db,"users"),s=>{users=new Map(s.docs.map(d=>[d.id,d.data()]));watch();refresh()},()=>{}),
+    ()=>{feeds.forEach(f=>f());feeds=[];sets.clear();followKey=null}
+  ];
+});
+</script>
 </body>
 </html>
