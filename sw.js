@@ -25,6 +25,7 @@ const FILES_TO_CACHE = [
 
   games + multiplayer + 'ZORVANE-RIFT.html',
   games + multiplayer + 'Gloo-Strike-Multiplayer.html',
+  games + multiplayer + 'zorvane-rift-complete-player-guide.html',
 
   games + singleplayer + 'Gloo-strike-op-max-v2.2.0.html',
   games + singleplayer + 'ZORVANE-RIFT.html',
@@ -53,6 +54,7 @@ const FILES_TO_CACHE = [
   games + singleplayer + 'Spooky%20Scary%20Halloween%20Game.html',
   games + singleplayer + 'Stick_Fiesta.html',
   games + singleplayer + 'three.min.js',
+  games + singleplayer + 'zorvane-rift-complete-player-guide.html',
 
   apps + learn + 'Learn_HTML5.html',
   apps + learn + 'code-quest.html',
